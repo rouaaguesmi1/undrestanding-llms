@@ -4,312 +4,401 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LLM from scratch hub</title>
-<meta name="description" content="An interactive study companion for the book Build a Large Language Model (From Scratch). Sample next tokens with temperature and top-k, inspect self-attention weights, size GPT models and trace tensor shapes, plot learning-rate schedules and LoRA savings, then review spaced-repetition flashcards and a searchable glossary. Sky-blue bands, white panels and orange highlights; an interactive textbook and course workbook.">
+<meta name="description" content="An interactive study companion for the book Build a Large Language Model (From Scratch). Sample next tokens with temperature and top-k, inspect self-attention weights, size GPT models and trace tensor shapes, plot learning-rate schedules and LoRA savings, then review spaced-repetition flashcards and a searchable glossary, in day or night mode.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f3f6f1">
+<script>(()=>{let t;try{t=localStorage.getItem('llmfs.theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;document.querySelector('meta[name="theme-color"]').content=t==='dark'?'#141d19':'#f3f6f1'})()</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..600&family=Atkinson+Hyperlegible+Next:wght@400..700&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
 <style>
+/* Day: engineering computation paper. Night: a chalkboard. One raspberry marker for whatever is chosen. */
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e6eef7);--mute:light-dark(#4a5c72,#a5b6ca);
---line:light-dark(#d5dee8,#24384f);--sky:light-dark(#4fb3e8,#123a5c);--acc:#ff7a1a;
---chip:light-dark(#e6f2fb,#15304c);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);
---grid:light-dark(#e7e7e7,#22364d);--axis:light-dark(#c2c2c2,#4a5f78);
---hlo:light-dark(#eef5fd,#10263d);--hhi:light-dark(#0e3d7e,#9dc8f7);--hon:light-dark(#ffffff,#0b1726);
---frz:light-dark(#dfe6ee,#2a3e56)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+--bg:light-dark(#f3f6f1,#141d19);--raise:light-dark(#ffffff,#1b2621);
+--ink:light-dark(#16201b,#e6ece7);--mute:light-dark(#556259,#9fb0a6);
+--line:light-dark(#dbe2d8,#2c3933);--chip:light-dark(#e7ece4,#22302a);
+--acc:light-dark(#c2266e,#e3679a);--acc-ink:light-dark(#ffffff,#141d19);--mark:light-dark(#f6dbe7,#3a2431);
+--s1:light-dark(#2f62c7,#4b9edf);--s2:light-dark(#b86a0a,#c98f2e);
+--grid:light-dark(#e4eae1,#26332d);--axis:light-dark(#b9c3b6,#4a5a51);--paper-grid:light-dark(#e3eae0,#1e2a25);
+--hlo:light-dark(#eef3f8,#1c2733);--hhi:light-dark(#1f3f8f,#8fc6f0);--hon:light-dark(#ffffff,#141d19);
+--frz:light-dark(#dfe5dc,#2b3933);--surface:var(--bg);
+--serif:Literata,Georgia,"Times New Roman",serif;
+--sans:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:"Atkinson Hyperlegible Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+--r1:6px;--r2:10px;--r3:16px;--ease:cubic-bezier(.2,.7,.2,1);--pad:max(5vw,16px);--page-scheme:light dark}
+:root[data-theme=light]{color-scheme:light;--page-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--page-scheme:dark}
+@property --board{syntax:"<color>";inherits:true;initial-value:#1e2f27}
+:root{--board:light-dark(#1e2f27,#0d1713)}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Outfit,Inter,system-ui,sans-serif;font-weight:600;line-height:1.05;margin:0 0 .45em;letter-spacing:-.01em}
-h1{font-size:clamp(34px,5.4vw,52px)}
-h2{font-size:clamp(26px,3.3vw,36px);max-width:30ch}
-h3{font-size:20px;line-height:1.2;margin:1.6em 0 .5em}
-p{margin:0 0 .85em;max-width:68ch}
-a{color:inherit;text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:3px}
-code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
-code{overflow-wrap:anywhere}
+html{scroll-padding-top:84px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip}
+::selection{background:var(--mark);color:var(--ink)}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.1;margin:0 0 .45em;letter-spacing:-.012em;text-wrap:balance}
+h1{font-size:clamp(30px,3.4vw,40px)}
+h2{font-size:clamp(28px,3.3vw,40px);max-width:32ch}
+h3{font-size:21px;line-height:1.25;margin:1.7em 0 .5em;letter-spacing:-.006em}
+p{margin:0 0 .9em;max-width:68ch;text-wrap:pretty}
+a{color:inherit;text-decoration-color:color-mix(in srgb,var(--acc) 55%,transparent);text-decoration-thickness:1.5px;text-underline-offset:.2em;transition:text-decoration-color .16s}
+a:hover{text-decoration-color:var(--acc);text-decoration-thickness:2px}
+code,kbd,pre{font-family:var(--mono)}
+code{font-size:.9em;overflow-wrap:anywhere}
 pre,.scroll{overflow-x:auto}
-pre{background:var(--chip);border-radius:10px;padding:14px 16px;font-size:14px;line-height:1.5;margin:0}
+pre{background:var(--chip);border-radius:var(--r2);padding:14px 16px;font-size:14px;line-height:1.55;margin:0}
+pre code{font-size:inherit}
 svg{max-width:100%}
 figure{margin:0}
 figcaption{font-size:14px;color:var(--mute);margin-top:12px;max-width:68ch}
-.band{padding-block:clamp(32px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.band{padding-block:clamp(48px,6.5vw,96px);padding-left:max(var(--pad),env(safe-area-inset-left,0px));padding-right:max(var(--pad),env(safe-area-inset-right,0px))}
 .in{max-width:1240px;margin-inline:auto}
-.sky{background:var(--sky)}
 .rule{border-top:1px solid var(--line)}
 .small{font-size:14px}
 .mute{color:var(--mute)}
-.sky .mute,.sky figcaption{color:inherit}
-.lede{font-size:clamp(17px,1.6vw,19px)}
-.big{font:600 clamp(26px,3vw,34px)/1.1 Outfit,Inter,sans-serif;margin:.2em 0 .3em}
+.lede{font-size:clamp(17px,1.5vw,19px);line-height:1.55}
+.big{font:600 clamp(28px,3vw,36px)/1.1 var(--serif);font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.012em;margin:.15em 0 .3em}
 .nowrap{white-space:nowrap}
-button,select,input{font:inherit;font-size:16px;color:inherit}
-button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:500;text-decoration:none}
-button:hover,.btn:hover{border-color:var(--ink)}
-.pri,button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.sky .btn:not(.pri){background:transparent;border-color:var(--ink)}
-button.link{display:inline;min-height:0;padding:0 2px;border:0;background:none;color:inherit;text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:3px;font-weight:500}
-select,input[type=number],input[type=text],input[type=search]{min-height:44px;width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-input[type=range]{width:100%;min-height:44px;accent-color:var(--acc);margin:0}
-input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);margin:0;flex:none}
-:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-label,.lab{display:block;font-size:14px;color:var(--mute);font-weight:500}
-.sky label,.sky .lab{color:var(--ink)}
-label.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;color:var(--ink);cursor:pointer}
-output{color:var(--ink);font-weight:600}
-.f{display:grid;gap:2px}
-.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:12px 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ext{display:inline-block;font-size:.85em;margin-left:3px}
+button,select,input,textarea{font:inherit;color:inherit}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:var(--r2);border:1px solid var(--line);background:var(--raise);color:var(--ink);cursor:pointer;font-size:15.5px;font-weight:600;line-height:1.2;text-decoration:none;transition:background-color .16s,border-color .16s,color .16s,transform .12s var(--ease)}
+button:hover,.btn:hover{border-color:color-mix(in srgb,var(--ink) 40%,var(--line))}
+button:active,.btn:active{transform:translateY(1px)}
+.pri{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.pri:hover{background:color-mix(in srgb,var(--ink) 82%,var(--acc));border-color:color-mix(in srgb,var(--ink) 82%,var(--acc))}
+button[aria-pressed=true]{background:var(--mark);border-color:var(--acc);color:var(--ink)}
+button.link{display:inline;min-height:0;padding:0 1px;border:0;border-radius:2px;background:none;color:inherit;font:inherit;font-weight:600;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--acc) 55%,transparent);text-decoration-thickness:1.5px;text-underline-offset:.2em}
+button.link:hover{text-decoration-color:var(--acc);text-decoration-thickness:2px}
+button.link:active{transform:none}
+select,input[type=number],input[type=text],input[type=search],textarea{min-height:44px;width:100%;padding:8px 12px;border-radius:var(--r2);border:1px solid var(--line);background:var(--raise);color:var(--ink);font-size:16px;transition:border-color .16s}
+select{cursor:pointer}
+select:hover,input[type=number]:hover,input[type=text]:hover,input[type=search]:hover,textarea:hover{border-color:color-mix(in srgb,var(--ink) 35%,var(--line))}
+input[type=range]{width:100%;min-height:44px;accent-color:var(--acc);margin:0;cursor:pointer}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);margin:0;flex:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+label,.lab{display:block;font-size:14px;color:var(--mute);font-weight:600}
+label.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;font-weight:400;color:var(--ink);cursor:pointer}
+output{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.f{display:grid;gap:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:end;margin:14px 0}
 .row>.f{flex:1 1 160px}
 .row>.f.narrow{flex:0 1 130px}
 .grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:clamp(24px,4vw,56px);align-items:start}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-kbd{border:1px solid currentColor;border-radius:5px;padding:0 5px;font-size:13px}
-#tip{position:fixed;z-index:50;max-width:300px;padding:8px 10px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;pointer-events:none;white-space:pre-line;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+kbd{border:1px solid currentColor;border-radius:5px;padding:0 5px;font-size:12.5px;line-height:1.5;opacity:.75}
+#tip{position:fixed;z-index:50;max-width:300px;padding:8px 11px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.45;pointer-events:none;white-space:pre-line}
 #tip[hidden]{display:none}
+/* a sheet of paper for anything you can change: the page is the desk */
+.sheet{--surface:var(--raise);background:var(--raise);border:1px solid var(--line);border-radius:var(--r3);padding:clamp(16px,2.2vw,26px)}
+.sheet>:first-child{margin-top:0}.sheet>:last-child{margin-bottom:0}
 
-.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-areas:"intro panel" "more panel";gap:0 clamp(24px,4vw,64px)}
-.intro{grid-area:intro;align-self:end}
-.more{grid-area:more;align-self:start}
-.hero>figure{grid-area:panel;align-self:center}
-@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "panel" "more";row-gap:20px}}
-.panel{background:var(--bg);color:var(--ink);border-radius:18px;padding:clamp(16px,2.4vw,28px);box-shadow:0 24px 48px -28px rgba(8,24,44,.55)}
-.sent{font:600 clamp(24px,3vw,32px)/1.15 Outfit,Inter,sans-serif;margin:0 0 14px}
-.sent b{font-weight:600;border-bottom:5px solid var(--acc)}
-.br{display:grid;grid-template-columns:4.8em minmax(0,1fr) 3.8em 3.2em;gap:10px;align-items:center;min-height:32px;font-variant-numeric:tabular-nums}
-.br.h{min-height:0;font-size:13px;color:var(--mute);margin-bottom:2px}
+/* ---------- the bar: sections, and the day / night switch ---------- */
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;height:60px;padding-left:max(var(--pad),env(safe-area-inset-left,0px));padding-right:max(var(--pad),env(safe-area-inset-right,0px));background:color-mix(in srgb,var(--bg) 84%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);border-bottom:1px solid transparent;transition:border-color .25s}
+.bar.stuck{border-bottom-color:var(--line)}
+.brand{flex:none;font:600 18px/1 var(--serif);letter-spacing:-.01em;text-decoration:none;padding:12px 0;margin-right:4px;white-space:nowrap}
+.bar nav{position:relative;flex:1;display:flex;gap:2px;margin-left:-12px;padding:0 28px 0 12px;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 28px),transparent)}
+.bar nav::-webkit-scrollbar{display:none}
+.bar nav a{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 9px;border-radius:999px;color:var(--mute);font-size:15px;font-weight:600;text-decoration:none;transition:color .16s,background-color .25s}
+.bar nav a:hover{color:var(--ink)}
+.bar nav a.on{color:var(--ink);background:var(--mark)}
+@media(max-width:1180px){.brand{display:none}}
+.theme{position:relative;flex:none;width:44px;height:44px;min-height:0;padding:0;border-radius:50%}
+.theme[aria-pressed]{background:var(--raise);border-color:var(--line);color:var(--ink)}
+.theme:hover{border-color:var(--acc)}
+.theme svg{position:absolute;inset:0;margin:auto;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:opacity .3s var(--ease),transform .5s var(--ease)}
+.theme .sun,:root[data-theme=dark] .theme .moon{opacity:0;transform:rotate(-90deg) scale(.4)}
+:root[data-theme=dark] .theme .sun{opacity:1;transform:none}
+:root:not([data-theme]) .theme{display:none}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.42s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+
+/* ---------- the hero: a GPT finishing the book's sentence ---------- */
+.paper{position:relative;isolation:isolate}
+.paper::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(var(--paper-grid) 1px,transparent 1px),linear-gradient(90deg,var(--paper-grid) 1px,transparent 1px);background-size:28px 28px;background-position:-1px -1px;-webkit-mask-image:linear-gradient(180deg,#000 25%,transparent 92%);mask-image:linear-gradient(180deg,#000 25%,transparent 92%)}
+.hero{padding-top:clamp(24px,3vw,44px)}
+.masthead{max-width:780px}
+.masthead .lede{margin-bottom:0}
+.sent{font:500 clamp(40px,6.4vw,86px)/1.06 var(--serif);letter-spacing:-.028em;margin:clamp(26px,3.6vw,48px) 0 clamp(20px,2.6vw,36px);max-width:none;text-wrap:wrap}
+.tokw{display:inline-block;min-width:calc(7ch + .44em);padding:.04em .22em .1em;border-radius:.14em;background:var(--mark);color:var(--acc);font:500 .8em/1.12 var(--mono);letter-spacing:-.02em;text-align:center;vertical-align:.05em}
+.deck{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,4vw,64px);align-items:start}
+@media(max-width:900px){.deck{grid-template-columns:minmax(0,1fr)}}
+.more .cta{margin:20px 0 22px}
+.br{display:grid;grid-template-columns:5.6em minmax(0,1fr) 4em 3.4em;gap:10px;align-items:center;min-height:29px;font-variant-numeric:tabular-nums}
+.br>span:first-child{font:14.5px var(--mono)}
+.br.h{min-height:0;margin-bottom:4px;font-size:13px;font-weight:600;color:var(--mute)}
+.br.h>span:first-child{font:inherit}
 .br .v{text-align:right}
 .tr{height:14px;border-left:1px solid var(--axis)}
 .tr i{display:block;height:100%;background:var(--s1);border-radius:0 4px 4px 0}
+.br .tr{height:10px}
 .br.on i{background:var(--acc)}
 .br.on>span:first-child{font-weight:700}
 .br.cut{color:var(--mute)}
 
-nav.scroll{display:flex;gap:2px;white-space:nowrap;background:var(--bg);border-bottom:1px solid var(--line);padding-inline:max(5vw,16px)}
-nav.scroll a{flex:none;display:inline-flex;align-items:center;min-height:48px;padding:0 12px;text-decoration:none;font-weight:500}
-nav.scroll a:hover{text-decoration:underline;text-decoration-color:var(--acc)}
-@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
-
-.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:40px 28px;margin-top:28px}
-.step{border-top:2px solid var(--ink);padding-top:14px;display:flex;flex-direction:column}
-.step h3{margin:.3em 0 .45em}
-.step .k{font-size:14px;color:var(--mute);margin:0}
-.step .k a{color:var(--ink);font-weight:500;white-space:nowrap}
-.step .sum{font-weight:600;margin-top:-.3em}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.ext{font-size:.85em;margin-left:2px}
-.step .num b{font:600 18px/1.2 Outfit,Inter,sans-serif}
-.step .links{font-size:14px}
+/* ---------- the roadmap ---------- */
+.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:52px 32px;margin-top:40px}
+.step{display:flex;flex-direction:column;padding-top:14px;border-top:1px solid var(--ink)}
+.step .k{display:flex;align-items:baseline;gap:8px;margin:0;font-size:14px;font-weight:600;color:var(--mute)}
+.step .no{font:500 46px/1 var(--serif);color:var(--ink);letter-spacing:-.02em;font-variant-numeric:lining-nums}
+.step h3{margin:.45em 0 .4em;font-size:22px}
+.step .num b{font:600 19px/1.2 var(--serif);font-variant-numeric:lining-nums}
+.go2{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 .7em;font-weight:600}
+.res{list-style:none;padding:0;margin:0 0 1em;font-size:14.5px;color:var(--mute)}
+.res li{margin:0 0 .3em}
+.res a{color:var(--ink)}
 .step .prog{margin-top:auto;padding-top:6px}
-.step .prog .row{margin:8px 0 0}
-.pb{height:8px;background:var(--chip);border-radius:4px;overflow:hidden;margin-bottom:6px}
-.pb i{display:block;height:100%;background:var(--acc)}
+.step .prog .row{margin:10px 0 0}
+.step .prog button{min-height:40px;padding:6px 14px;font-size:14.5px}
+.cells{display:flex;gap:2px;height:10px;margin:0 0 8px}
+.cells i{flex:1 1 0;border-radius:2px;background:var(--chip)}
+.cells .b1{background:color-mix(in oklch,var(--hhi) 22%,var(--hlo))}
+.cells .b2{background:color-mix(in oklch,var(--hhi) 40%,var(--hlo))}
+.cells .b3{background:color-mix(in oklch,var(--hhi) 58%,var(--hlo))}
+.cells .b4{background:color-mix(in oklch,var(--hhi) 80%,var(--hlo))}
+.cells .b5{background:var(--hhi)}
 
+/* ---------- explorers ---------- */
 .hm{display:grid;grid-template-columns:auto repeat(6,minmax(38px,1fr));gap:3px;font-variant-numeric:tabular-nums;min-width:320px}
 .hm .hd{text-align:center;color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;padding-bottom:4px;align-self:end}
-.hm .rh{min-height:40px;padding:0 10px 0 0;border:0;border-radius:0;background:none;color:var(--ink);justify-content:flex-end}
-.hm .rh[aria-pressed=true]{background:none;color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:3px;text-underline-offset:4px}
+.hm .rh{min-height:40px;padding:0 10px 0 0;border:0;border-radius:0;background:none;color:var(--ink);justify-content:flex-end;font-weight:500}
+.hm .rh[aria-pressed=true]{background:none;color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:3px;text-underline-offset:5px}
 .hm .c{display:grid;place-items:center;min-height:40px;border-radius:4px;background:color-mix(in oklch,var(--hhi) var(--f),var(--hlo));font-size:13px}
 .hm .c.hi{color:var(--hon)}
 .hm .c.sel{box-shadow:inset 0 0 0 2px var(--acc)}
 .hm .c.m{background:repeating-linear-gradient(135deg,var(--line) 0 2px,transparent 2px 7px)}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
-th,td{text-align:left;padding:7px 12px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:14px;color:var(--mute);font-weight:500}
+th,td{text-align:left;padding:8px 14px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13.5px;color:var(--mute);font-weight:600}
 td.n,th.n{text-align:right}
 td.wb{width:38%;vertical-align:middle}
-td.wb i{display:block;height:12px;background:var(--s1);border-radius:0 4px 4px 0}
-
-.hr{margin:0 0 12px}
+td.wb i{display:block;height:10px;background:var(--s1);border-radius:0 4px 4px 0}
+.hr{margin:0 0 14px}
 .hl{display:flex;justify-content:space-between;gap:12px;font-size:15px}
 .hl .v{font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
-.hr .tr{height:12px;margin-top:4px}
+.hr .tr{height:10px;margin-top:5px}
 .hr.acc .tr i{background:var(--acc)}
-.sky .hr .tr i{background:var(--ink)}
-.sky .hr.acc .tr i{background:var(--acc)}
-
-.tok{display:inline-block;margin:2px 3px 2px 0;padding:2px 7px;border-radius:6px;background:var(--chip);font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre}
-.tok.new{background:var(--acc);color:#10223a}
+.tok{display:inline-block;margin:2px 3px 2px 0;padding:2px 7px;border-radius:6px;background:var(--chip);font:14px/1.5 var(--mono);white-space:pre}
+.tok.new{background:var(--acc);color:var(--acc-ink)}
 .pair{display:grid;grid-template-columns:1.4em minmax(0,1fr);gap:4px 8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-.pair .lab{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.pair .lab{font-family:var(--mono)}
 .mat{display:inline-grid;grid-template-columns:repeat(var(--c),minmax(3.6em,auto));gap:3px;margin:4px 0 14px}
-.mat span{padding:6px;text-align:center;border-radius:6px;font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.mat span{padding:6px;text-align:center;border-radius:6px;font:14px var(--mono)}
 .mat .t{background:var(--chip)}
 .mat .p{border:1px dashed var(--axis);color:var(--mute)}
-.mat .e{background:var(--acc);color:#10223a}
+.mat .e{background:var(--acc);color:var(--acc-ink)}
 .mat .x{color:var(--mute);background:repeating-linear-gradient(135deg,var(--line) 0 2px,transparent 2px 7px)}
-.key span{display:inline-block;padding:0 6px;border-radius:5px;font:13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-
+.key span{display:inline-block;padding:0 6px;border-radius:5px;font:13px var(--mono)}
 svg.ch{display:block;width:100%;overflow:visible;touch-action:pan-y}
-.ch text{fill:var(--mute);font:13px Inter,system-ui,sans-serif}
-.ch .dl{fill:var(--ink);font-weight:600}
+.ch text{fill:var(--mute);font:13px var(--sans)}
+.ch .dl{fill:var(--ink);font-weight:700}
 .ch .gl{stroke:var(--grid)}
 .ch .ax{stroke:var(--axis)}
-.ch .mk{stroke:var(--ink);stroke-dasharray:4 4;opacity:.55}
+.ch .mk{stroke:var(--ink);stroke-dasharray:4 4;opacity:.5}
 .ch path{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .ch .s1{stroke:var(--s1)}.ch .s2{stroke:var(--s2)}
 .ch .hd.s1{fill:var(--s1)}.ch .hd.s2{fill:var(--s2)}
-.ch .hd{stroke:var(--bg);stroke-width:2}
-.ch .dot{fill:var(--bg);stroke-width:2}
+.ch .hd{stroke:var(--surface);stroke-width:2}
+.ch .dot{fill:var(--surface);stroke-width:2}
 .ch .xh{stroke:var(--mute);stroke-dasharray:3 3}
 svg.lora{display:block;width:100%}
 .lora .w{fill:var(--frz);stroke:var(--ink)}
 .lora .a{fill:var(--acc);stroke:var(--ink)}
-.lora text{fill:var(--ink);font:13px Inter,system-ui,sans-serif}
-.lora .op{font:600 22px Inter,system-ui,sans-serif}
+.lora text{fill:var(--ink);font:13px var(--sans)}
+.lora text.mute{fill:var(--mute)}
+.lora .op{font:600 22px var(--sans)}
 
-.qz{align-items:center}
+/* ---------- the quiz: a card on a chalkboard, by day and by night ---------- */
+.board{--surface:var(--board);color-scheme:dark;background:var(--board);color:var(--ink)}
+.board .panel{color-scheme:var(--page-scheme);--surface:var(--raise)}
+.panel{background:var(--raise);color:var(--ink);border:1px solid var(--line);border-radius:var(--r3);padding:clamp(18px,2.6vw,30px)}
+.qz{align-items:start}
+#qMeta{display:flex;flex-wrap:wrap;gap:6px}
+#qMeta .tag{margin:0}
 #qPanel{min-height:340px;display:flex;flex-direction:column}
 #qPanel:focus{outline:none}
-#qPanel:focus-visible{outline:3px solid var(--acc)}
-.qq{font:500 clamp(20px,2.2vw,24px)/1.35 Outfit,Inter,sans-serif;margin:.3em 0 .8em}
-.ans{border-top:1px solid var(--line);padding-top:12px;font-size:17px}
+#qPanel:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.qq{font:500 clamp(21px,2.3vw,26px)/1.35 var(--serif);letter-spacing:-.006em;margin:.35em 0 .8em}
+.ans{border-top:1px solid var(--line);padding-top:14px;font-size:17px}
 #qBtns{margin-top:auto}
 
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
-.chips button{padding:6px 12px}
+/* ---------- look it up ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.chips button{min-height:40px;padding:6px 14px;border-radius:999px;font-size:14.5px}
 details.cx{border-bottom:1px solid var(--line)}
-details.cx summary{cursor:pointer;padding:11px 0;min-height:44px}
-.tag{font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:0 8px;margin:0 4px;white-space:nowrap}
+details.cx>summary{position:relative;display:block;cursor:pointer;list-style:none;padding:11px 4px 11px 26px;min-height:44px}
+details.cx>summary::-webkit-details-marker{display:none}
+details.cx>summary::before{content:"";position:absolute;left:5px;top:20px;width:7px;height:7px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(-45deg);transition:transform .25s var(--ease),border-color .16s}
+details.cx[open]>summary::before{transform:translate(1px,-2px) rotate(45deg)}
+details.cx>summary:hover::before{border-color:var(--acc)}
+.tag{display:inline-block;font-size:12.5px;line-height:1.5;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:0 8px;margin:0 8px;white-space:nowrap;vertical-align:1px}
 .sh{color:var(--mute)}
-details.cx .body{padding:0 0 14px 18px}
-.letter{font:600 22px Outfit,Inter,sans-serif;margin:26px 0 2px}
+details.cx .body{padding:0 0 16px 26px}
+details:not(.cx)>summary{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;font-weight:600}
+.letter{font:600 26px/1 var(--serif);margin:30px 0 6px}
 ol,ul{padding-left:1.3em;margin:0 0 1em}
 li{margin:0 0 .5em;max-width:68ch}
-@media(prefers-reduced-motion:no-preference){.tr i,.pb i{transition:width .25s ease}}
+li::marker{color:var(--mute)}
+.foot{border-top:1px solid var(--line);padding-block:44px 60px;color:var(--mute)}
+.foot a,.foot code,.foot cite{color:var(--ink)}
+
+/* ---------- motion: one opening, then only answers to what you do ---------- */
+@media(prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth}
+  .tr i,td.wb i{transition:width .4s var(--ease),background-color .25s}
+  .hero.intro #ntBars .tr i{transition:none;transform-origin:left;animation:grow .9s var(--ease) both;animation-delay:calc(var(--i,0) * 60ms + .15s)}
+  .hero.intro .tokw{animation:tokIn .7s var(--ease) .8s both}
+  .tokw.swap{animation:swap .34s var(--ease)}
+  .ans:not([hidden]),#qPanel.turn .qq{animation:rise .34s var(--ease)}
+  @keyframes grow{from{transform:scaleX(0)}}
+  @keyframes tokIn{from{opacity:0;transform:translateY(.3em)}}
+  @keyframes swap{from{opacity:.1;transform:translateY(.24em)}}
+  @keyframes rise{from{opacity:0;transform:translateY(6px)}}
+  @supports (interpolate-size:allow-keywords){
+    details.cx{interpolate-size:allow-keywords}
+    details.cx::details-content{height:0;overflow:clip;transition:height .3s var(--ease),content-visibility .3s allow-discrete}
+    details.cx[open]::details-content{height:auto}
+  }
+}
+@media(prefers-reduced-motion:reduce){.theme svg{transition:opacity .2s}.theme .sun,:root[data-theme=dark] .theme .moon{transform:none}}
+@media(max-width:640px){.bar{height:56px}.step .no{font-size:40px}}
 </style>
 </head>
 <body>
-<header class="band sky" id="top">
-<div class="in hero">
-  <div class="intro">
+<div class="bar" id="bar">
+  <a class="brand" href="#top">LLM from scratch</a>
+  <nav aria-label="Sections">
+    <a href="#roadmap">Roadmap</a><a href="book.html">Summaries</a><a href="#attention">Attention</a><a href="#sizes">Sizes and shapes</a><a href="#text">Text to data</a><a href="#training">Training</a><a href="#finetune">Fine-tuning</a><a href="#quiz">Quiz</a><a href="#lookup">Look it up</a><a href="#watch">Watch and build</a>
+  </nav>
+  <button class="theme" type="button" aria-label="Night mode" aria-pressed="false" title="Switch to night mode"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.6 12h2.2M19.2 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg></button>
+</div>
+
+<header class="band hero paper intro" id="top">
+<div class="in">
+  <div class="masthead">
     <h1>LLM from scratch hub</h1>
     <p class="lede">Sebastian Raschka's <cite>Build a Large Language Model (From Scratch)</cite> (Manning, 2025) builds a GPT in about 370 pages. This hub turns those pages into things you can run, change and be tested on: ten notebooks, a live demo of each mechanism, <span id="nCards">184</span> spaced-repetition flashcards and a glossary of <span id="nConcepts">137</span> concepts.</p>
   </div>
-  <div class="more">
-    <p>The panel shows a GPT's whole job: score every possible next token, then choose one. Lower the temperature and the choice hardens; raise it and the long tail wakes up.</p>
-    <div class="row"><a class="btn pri" href="#roadmap">Start the roadmap</a><a class="btn" href="book.html">Read the chapter summaries</a><a class="btn" href="#quiz">Quiz me</a></div>
-    <p class="small">An unofficial study companion. The demos run the book's own example numbers, so you can check your notebooks against them.</p>
-  </div>
-  <figure class="panel" id="nt">
-    <p class="sent" aria-live="polite">Every effort moves you <b id="ntWord">forward</b></p>
-    <div class="br h" aria-hidden="true"><span>Token</span><span style="grid-column:2/4">Probability</span><span class="v">Draws</span></div>
-    <div id="ntBars"></div>
-    <div class="row">
-      <div class="f"><label for="ntT">Temperature <output id="ntTv">1.0</output></label><input type="range" id="ntT" min="0.1" max="5" step="0.1" value="1"></div>
-      <div class="f narrow"><label for="ntK">Top-k</label><select id="ntK"><option value="9">all 9</option><option value="5">5</option><option value="3">3</option><option value="2">2</option><option value="1">1, greedy</option></select></div>
+  <p class="sent" aria-live="polite">Every effort moves you <b id="ntWord" class="tokw">forward</b></p>
+  <div class="deck">
+    <figure class="sheet" id="nt">
+      <div class="br h" aria-hidden="true"><span>Next word</span><span style="grid-column:2/4">Probability</span><span class="v">Draws</span></div>
+      <div id="ntBars"></div>
+      <div class="row">
+        <div class="f"><label for="ntT">Temperature <output id="ntTv">1.0</output></label><input type="range" id="ntT" min="0.1" max="5" step="0.1" value="1"></div>
+        <div class="f narrow"><label for="ntK">Top-k</label><select id="ntK"><option value="9">all 9</option><option value="5">5</option><option value="3">3</option><option value="2">2</option><option value="1">1, greedy</option></select></div>
+      </div>
+      <div class="row"><button id="ntOne" class="pri">Sample a token</button><button id="ntGreedy">Most likely</button></div>
+      <figcaption>The nine-word vocabulary and its logits are the book's toy example from section 5.3. Draws count how often each word comes up in 1,000 samples at these settings. The book's own 1,000 draws at temperature 1: forward 582, toward 343, closer 73, inches 2. At temperature 5, pizza turns up about 4% of the time.</figcaption>
+    </figure>
+    <div class="more">
+      <p>That is a GPT's whole job: score every possible next token, then pick one. Lower the temperature and the choice hardens; raise it and the long tail wakes up.</p>
+      <div class="row cta"><a class="btn pri" href="#roadmap">Start the roadmap</a><a class="btn" href="book.html">Chapter summaries</a><a class="btn" href="#quiz">Quiz me</a></div>
+      <p class="small mute">An unofficial study companion. The demos run the book's own example numbers, so you can check your notebooks against them.</p>
     </div>
-    <div class="row"><button id="ntOne" class="pri">Sample a token</button><button id="ntGreedy">Most likely</button></div>
-    <figcaption>The nine-word vocabulary and its logits are the book's toy example from section 5.3. Draws count how often each word comes up in 1,000 samples at these settings. The book's own 1,000 draws at temperature 1: forward 582, toward 343, closer 73, inches 2. At temperature 5, pizza turns up about 4% of the time.</figcaption>
-  </figure>
+  </div>
 </div>
 </header>
-
-<nav class="scroll" aria-label="Sections">
-  <a href="#roadmap">Roadmap</a><a href="book.html">Chapter summaries</a><a href="#attention">Attention</a><a href="#sizes">Sizes and shapes</a><a href="#text">Text to data</a><a href="#training">Training</a><a href="#finetune">Fine-tuning</a><a href="#quiz">Quiz</a><a href="#lookup">Look it up</a><a href="#watch">Watch and build</a>
-</nav>
 
 <section class="band" id="roadmap">
 <div class="in">
   <h2>Eleven stops, one model</h2>
-  <p>Each stop has a full summary, the chapter told as one story, on <a href="book.html">the book as a scroll</a>, and a notebook in the repository that opens on GitHub in a new tab. Read the summary, run the notebook, then quiz that chapter until most of its cards reach box 4. Tick a stop when you have run its notebook; ticks and quiz progress stay in this browser.</p>
+  <p>Each stop has a full summary, the chapter told as one story, on <a href="book.html">the book as a scroll</a>, and a notebook in the repository that opens on GitHub in a new tab. Read the summary, run the notebook, then quiz that chapter until most of its cards reach box 4. Quiz progress stays in this browser.</p>
   <div class="steps">
     <article class="step" data-ch="A">
-      <p class="k">Appendix A · <a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/00_pytorch_primer.ipynb" target="_blank" rel="noopener">notebook 00_pytorch_primer<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
+      <p class="k">Appendix <span class="no">A</span></p>
       <h3>PyTorch in an afternoon</h3>
       <p>Tensors hold the numbers, autograd computes the gradients, <code>nn.Module</code> organises the model, and the training loop is five lines.</p>
-      <p class="sum"><a href="book.html#ch-A">Read the full summary →</a></p>
       <p class="num"><b>2,213</b> parameters in the appendix's 50 → 30 → 20 → 3 network</p>
-      <p class="links">Read <a href="https://pytorch.org/tutorials/beginner/basics/intro.html" target="_blank" rel="noopener">PyTorch, Learn the Basics</a> · Build <a href="https://github.com/karpathy/micrograd" target="_blank" rel="noopener">micrograd</a></p>
+      <p class="go2"><a href="book.html#ch-A">Read the summary</a><a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/00_pytorch_primer.ipynb" target="_blank" rel="noopener">Notebook 00_pytorch_primer<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
+      <ul class="res"><li>Read <a href="https://pytorch.org/tutorials/beginner/basics/intro.html" target="_blank" rel="noopener">PyTorch, Learn the Basics</a></li><li>Build <a href="https://github.com/karpathy/micrograd" target="_blank" rel="noopener">micrograd</a></li></ul>
       <div class="prog"></div>
     </article>
     <article class="step" data-ch="1">
-      <p class="k">Chapter 1 · <a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/01_understanding_llms.ipynb" target="_blank" rel="noopener">notebook 01_understanding_llms<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
+      <p class="k">Chapter <span class="no">1</span></p>
       <h3>What an LLM is</h3>
       <p>A deep network trained to predict the next token on huge amounts of text: pretrained once at great cost, then fine-tuned cheaply for a task.</p>
-      <p class="sum"><a href="book.html#ch-1">Read the full summary →</a></p>
       <p class="num"><b>175 billion</b> parameters and 300 billion training tokens in GPT-3</p>
-      <p class="links">Watch <a href="https://www.youtube.com/watch?v=wjZofJX0v4M" target="_blank" rel="noopener">3Blue1Brown, Transformers, the tech behind LLMs</a> · Read <a href="https://jalammar.github.io/illustrated-gpt2/" target="_blank" rel="noopener">The Illustrated GPT-2</a></p>
+      <p class="go2"><a href="book.html#ch-1">Read the summary</a><a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/01_understanding_llms.ipynb" target="_blank" rel="noopener">Notebook 01_understanding_llms<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
+      <ul class="res"><li>Watch <a href="https://www.youtube.com/watch?v=wjZofJX0v4M" target="_blank" rel="noopener">3Blue1Brown, Transformers, the tech behind LLMs</a></li><li>Read <a href="https://jalammar.github.io/illustrated-gpt2/" target="_blank" rel="noopener">The Illustrated GPT-2</a></li></ul>
       <div class="prog"></div>
     </article>
     <article class="step" data-ch="2">
-      <p class="k">Chapter 2 · <a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/02_working_with_text.ipynb" target="_blank" rel="noopener">notebook 02_working_with_text<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
+      <p class="k">Chapter <span class="no">2</span></p>
       <h3>Text to tensors</h3>
       <p>Split text into tokens, map them to IDs, cut the ID stream into input–target windows shifted by one, and look up a trainable vector for each token and each position.</p>
-      <p class="sum"><a href="book.html#ch-2">Read the full summary →</a></p>
       <p class="num"><b>50,257</b> tokens in GPT-2's vocabulary; <code>&lt;|endoftext|&gt;</code> is 50256</p>
-      <p class="links">Watch <a href="https://www.youtube.com/watch?v=zduSFxRajkE" target="_blank" rel="noopener">Karpathy, Let's build the GPT Tokenizer</a> · Play <a href="https://tiktokenizer.vercel.app/" target="_blank" rel="noopener">tiktokenizer</a></p>
+      <p class="go2"><a href="book.html#ch-2">Read the summary</a><a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/02_working_with_text.ipynb" target="_blank" rel="noopener">Notebook 02_working_with_text<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
+      <ul class="res"><li>Watch <a href="https://www.youtube.com/watch?v=zduSFxRajkE" target="_blank" rel="noopener">Karpathy, Let's build the GPT Tokenizer</a></li><li>Play <a href="https://tiktokenizer.vercel.app/" target="_blank" rel="noopener">tiktokenizer</a></li></ul>
       <div class="prog"></div>
     </article>
     <article class="step" data-ch="3">
-      <p class="k">Chapter 3 · <a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/03_attention.ipynb" target="_blank" rel="noopener">notebook 03_attention<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
+      <p class="k">Chapter <span class="no">3</span></p>
       <h3>Attention</h3>
       <p>Each token rebuilds its vector as a weighted average of the value vectors of the tokens it can see; the weights are softmax-normalised query·key scores.</p>
-      <p class="sum"><a href="book.html#ch-3">Read the full summary →</a></p>
       <p class="num"><b>12 heads × 64</b> dimensions = 768 in GPT-2 small</p>
-      <p class="links">Watch <a href="https://www.youtube.com/watch?v=eMlx5fFNoYc" target="_blank" rel="noopener">3Blue1Brown, Attention in transformers</a> · Play <a href="https://poloclub.github.io/transformer-explainer/" target="_blank" rel="noopener">Transformer Explainer</a></p>
+      <p class="go2"><a href="book.html#ch-3">Read the summary</a><a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/03_attention.ipynb" target="_blank" rel="noopener">Notebook 03_attention<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
+      <ul class="res"><li>Watch <a href="https://www.youtube.com/watch?v=eMlx5fFNoYc" target="_blank" rel="noopener">3Blue1Brown, Attention in transformers</a></li><li>Play <a href="https://poloclub.github.io/transformer-explainer/" target="_blank" rel="noopener">Transformer Explainer</a></li></ul>
       <div class="prog"></div>
     </article>
     <article class="step" data-ch="4">
-      <p class="k">Chapter 4 · <a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/04_gpt_model.ipynb" target="_blank" rel="noopener">notebook 04_gpt_model<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
+      <p class="k">Chapter <span class="no">4</span></p>
       <h3>The GPT architecture</h3>
       <p>Wrap attention and a feed-forward network in layer norms, dropout and shortcuts to make a transformer block; stack twelve between the embeddings and a linear output head.</p>
-      <p class="sum"><a href="book.html#ch-4">Read the full summary →</a></p>
       <p class="num"><b>163,009,536</b> parameters, or 124,412,160 with weight tying</p>
-      <p class="links">Watch <a href="https://www.youtube.com/watch?v=kCc8FmEb1nY" target="_blank" rel="noopener">Karpathy, Let's build GPT</a> · Play <a href="https://bbycroft.net/llm" target="_blank" rel="noopener">LLM Visualization</a></p>
+      <p class="go2"><a href="book.html#ch-4">Read the summary</a><a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/04_gpt_model.ipynb" target="_blank" rel="noopener">Notebook 04_gpt_model<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
+      <ul class="res"><li>Watch <a href="https://www.youtube.com/watch?v=kCc8FmEb1nY" target="_blank" rel="noopener">Karpathy, Let's build GPT</a></li><li>Play <a href="https://bbycroft.net/llm" target="_blank" rel="noopener">LLM Visualization</a></li></ul>
       <div class="prog"></div>
     </article>
     <article class="step" data-ch="5">
-      <p class="k">Chapter 5 · <a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/05_pretraining.ipynb" target="_blank" rel="noopener">notebook 05_pretraining<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
+      <p class="k">Chapter <span class="no">5</span></p>
       <h3>Pretraining</h3>
       <p>Minimise cross-entropy on the next token, watch training and validation loss, tame randomness with temperature and top-k, then load OpenAI's weights instead of paying for pretraining.</p>
-      <p class="sum"><a href="book.html#ch-5">Read the full summary →</a></p>
       <p class="num"><b>10.8</b> loss for an untrained model: the natural log of 50,257, as if guessing uniformly</p>
-      <p class="links">Watch <a href="https://www.youtube.com/watch?v=l8pRSuU81PU" target="_blank" rel="noopener">Karpathy, Let's reproduce GPT-2 (124M)</a> · Build <a href="https://github.com/karpathy/nanoGPT" target="_blank" rel="noopener">nanoGPT</a></p>
+      <p class="go2"><a href="book.html#ch-5">Read the summary</a><a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/05_pretraining.ipynb" target="_blank" rel="noopener">Notebook 05_pretraining<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
+      <ul class="res"><li>Watch <a href="https://www.youtube.com/watch?v=l8pRSuU81PU" target="_blank" rel="noopener">Karpathy, Let's reproduce GPT-2 (124M)</a></li><li>Build <a href="https://github.com/karpathy/nanoGPT" target="_blank" rel="noopener">nanoGPT</a></li></ul>
       <div class="prog"></div>
     </article>
     <article class="step" data-ch="6">
-      <p class="k">Chapter 6 · <a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/06_finetune_classification.ipynb" target="_blank" rel="noopener">notebook 06_finetune_classification<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
+      <p class="k">Chapter <span class="no">6</span></p>
       <h3>Fine-tuning for classification</h3>
       <p>Swap the 50,257-way head for a 2-way head, freeze most of the network, and train on labelled messages using the last token's output.</p>
-      <p class="sum"><a href="book.html#ch-6">Read the full summary →</a></p>
       <p class="num"><b>95.67%</b> test accuracy on spam detection</p>
-      <p class="links">Build <a href="https://github.com/rasbt/LLMs-from-scratch/tree/main/ch06/03_bonus_imdb-classification" target="_blank" rel="noopener">movie-review classifier (repo bonus)</a></p>
+      <p class="go2"><a href="book.html#ch-6">Read the summary</a><a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/06_finetune_classification.ipynb" target="_blank" rel="noopener">Notebook 06_finetune_classification<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
+      <ul class="res"><li>Build <a href="https://github.com/rasbt/LLMs-from-scratch/tree/main/ch06/03_bonus_imdb-classification" target="_blank" rel="noopener">movie-review classifier (repo bonus)</a></li></ul>
       <div class="prog"></div>
     </article>
     <article class="step" data-ch="7">
-      <p class="k">Chapter 7 · <a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/07_finetune_instructions.ipynb" target="_blank" rel="noopener">notebook 07_finetune_instructions<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
+      <p class="k">Chapter <span class="no">7</span></p>
       <h3>Fine-tuning to follow instructions</h3>
       <p>Format instruction–response pairs with a fixed template, batch them with a collate function that pads and masks, fine-tune the whole model, then let a bigger LLM grade the answers.</p>
-      <p class="sum"><a href="book.html#ch-7">Read the full summary →</a></p>
       <p class="num"><b>50.32</b> average judge score for the fine-tuned GPT-2 medium</p>
-      <p class="links">Play <a href="https://ollama.com" target="_blank" rel="noopener">Ollama</a> · Build <a href="https://github.com/rasbt/LLMs-from-scratch/tree/main/ch07/04_preference-tuning-with-dpo" target="_blank" rel="noopener">preference tuning with DPO (repo bonus)</a></p>
+      <p class="go2"><a href="book.html#ch-7">Read the summary</a><a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/07_finetune_instructions.ipynb" target="_blank" rel="noopener">Notebook 07_finetune_instructions<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
+      <ul class="res"><li>Play <a href="https://ollama.com" target="_blank" rel="noopener">Ollama</a></li><li>Build <a href="https://github.com/rasbt/LLMs-from-scratch/tree/main/ch07/04_preference-tuning-with-dpo" target="_blank" rel="noopener">preference tuning with DPO (repo bonus)</a></li></ul>
       <div class="prog"></div>
     </article>
     <article class="step" data-ch="D">
-      <p class="k">Appendix D · <a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/08_training_loop_extras.ipynb" target="_blank" rel="noopener">notebook 08_training_loop_extras<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
+      <p class="k">Appendix <span class="no">D</span></p>
       <h3>Better training loops</h3>
       <p>Warm the learning rate up, decay it along a cosine, and clip the gradient norm to 1 so no single step blows up.</p>
-      <p class="sum"><a href="book.html#ch-D">Read the full summary →</a></p>
       <p class="num"><b>27 of 135</b> steps spent warming up (20%)</p>
-      <p class="links">Read <a href="https://arxiv.org/abs/1608.03983" target="_blank" rel="noopener">SGDR, the cosine schedule paper</a> · Build <a href="https://github.com/rasbt/LLMs-from-scratch/tree/main/ch05/04_learning_rate_schedulers" target="_blank" rel="noopener">schedulers (repo bonus)</a></p>
+      <p class="go2"><a href="book.html#ch-D">Read the summary</a><a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/08_training_loop_extras.ipynb" target="_blank" rel="noopener">Notebook 08_training_loop_extras<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
+      <ul class="res"><li>Read <a href="https://arxiv.org/abs/1608.03983" target="_blank" rel="noopener">SGDR, the cosine schedule paper</a></li><li>Build <a href="https://github.com/rasbt/LLMs-from-scratch/tree/main/ch05/04_learning_rate_schedulers" target="_blank" rel="noopener">schedulers (repo bonus)</a></li></ul>
       <div class="prog"></div>
     </article>
     <article class="step" data-ch="E">
-      <p class="k">Appendix E · <a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/09_lora.ipynb" target="_blank" rel="noopener">notebook 09_lora<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
+      <p class="k">Appendix <span class="no">E</span></p>
       <h3>LoRA</h3>
       <p>Freeze every weight and learn a low-rank update A·B beside each linear layer, with B starting at zero so training begins from the original model.</p>
-      <p class="sum"><a href="book.html#ch-E">Read the full summary →</a></p>
       <p class="num"><b>2,666,528</b> trainable parameters instead of 124 million</p>
-      <p class="links">Read <a href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener">the LoRA paper</a> · <a href="https://magazine.sebastianraschka.com/p/lora-and-dora-from-scratch" target="_blank" rel="noopener">LoRA and DoRA from scratch</a></p>
+      <p class="go2"><a href="book.html#ch-E">Read the summary</a><a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/09_lora.ipynb" target="_blank" rel="noopener">Notebook 09_lora<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
+      <ul class="res"><li>Read <a href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener">the LoRA paper</a></li><li>Read <a href="https://magazine.sebastianraschka.com/p/lora-and-dora-from-scratch" target="_blank" rel="noopener">LoRA and DoRA from scratch</a></li></ul>
       <div class="prog"></div>
     </article>
     <article class="step" data-ch="X">
-      <p class="k">Beyond the book · <a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/docs/PAPER.md#8-what-changed-after-gpt-2" target="_blank" rel="noopener">docs/PAPER.md §8<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
+      <p class="k">Beyond the book <span class="no" aria-hidden="true">+</span></p>
       <h3>What changed after GPT-2</h3>
       <p>Today's open models keep the same skeleton and swap parts: rotary positions, RMSNorm, SwiGLU feed-forwards, grouped-query attention, KV caches and mixtures of experts.</p>
-      <p class="sum"><a href="book.html#ch-X">Read the full summary →</a></p>
-      <p class="links">Read <a href="https://magazine.sebastianraschka.com/p/the-big-llm-architecture-comparison" target="_blank" rel="noopener">The Big LLM Architecture Comparison</a> · Build <a href="https://github.com/rasbt/LLMs-from-scratch/tree/main/ch05/07_gpt_to_llama" target="_blank" rel="noopener">GPT to Llama (repo bonus)</a></p>
+      <p class="go2"><a href="book.html#ch-X">Read the summary</a><a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/docs/PAPER.md#8-what-changed-after-gpt-2" target="_blank" rel="noopener">PAPER.md, section 8<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
+      <ul class="res"><li>Read <a href="https://magazine.sebastianraschka.com/p/the-big-llm-architecture-comparison" target="_blank" rel="noopener">The Big LLM Architecture Comparison</a></li><li>Build <a href="https://github.com/rasbt/LLMs-from-scratch/tree/main/ch05/07_gpt_to_llama" target="_blank" rel="noopener">GPT to Llama (repo bonus)</a></li></ul>
       <div class="prog"></div>
     </article>
   </div>
@@ -321,9 +410,9 @@ li{margin:0 0 .5em;max-width:68ch}
   <h2>Attention: each word becomes a weighted average of the words it can see</h2>
   <p>The book's six-word sentence, each word a 3-number embedding. Pick a query word: its scores against every word go through softmax, and the resulting weights mix the value vectors into a new context vector. Switch to the trainable projections of section 3.4, scale by √d<sub>k</sub>, or add the causal mask of section 3.5.</p>
   <div class="two">
-    <figure>
+    <figure class="sheet">
       <div class="scroll"><div id="hm" class="hm" role="group" aria-label="Attention weights between the six words of Your journey starts with one step"></div></div>
-      <figcaption>Rows are queries, columns are the words they attend to, and each row sums to 1. Darker means more attention; hatched cells are hidden by the mask. Select a word on the left to inspect its row.</figcaption>
+      <figcaption>Rows are queries, columns are the words they attend to, and each row sums to 1. The stronger the blue, the more attention; hatched cells are hidden by the mask. Select a word on the left to inspect its row.</figcaption>
     </figure>
     <div>
       <span class="lab">Scores from</span>
@@ -354,7 +443,7 @@ li{margin:0 0 .5em;max-width:68ch}
       <label class="chk"><input type="checkbox" id="szTie"> Tie the output head to the token embedding</label>
       <label class="chk"><input type="checkbox" id="szBias"> Bias in query, key and value (OpenAI's weights have it)</label>
     </div>
-    <div>
+    <div class="sheet">
       <p class="big"><span id="szTotal">163,009,536</span> parameters</p>
       <p id="szMem" class="mute"></p>
       <div id="szBars"></div>
@@ -379,14 +468,14 @@ li{margin:0 0 .5em;max-width:68ch}
         <div class="f"><label for="wL">Window length (max_length) <output id="wLv">4</output></label><input type="range" id="wL" min="2" max="8" value="4"></div>
         <div class="f"><label for="wS">Stride <output id="wSv">1</output></label><input type="range" id="wS" min="1" max="8" value="1"></div>
       </div>
-      <div id="win"></div>
+      <div id="win" class="sheet"></div>
     </div>
     <div>
       <h3 style="margin-top:0">Byte pair encoding, merge by merge</h3>
       <p>BPE starts from single characters and keeps merging the most frequent neighbouring pair into a new token. Trained here on the story's opening paragraphs, lower-cased; ▁ marks a space.</p>
       <div class="f"><label for="bM">Merges learned <output id="bMv">20</output></label><input type="range" id="bM" min="0" max="120" value="20"></div>
       <div class="f" style="margin-top:8px"><label for="bIn">Text to encode</label><input type="text" id="bIn" value="The height of his glory" autocomplete="off"></div>
-      <div id="bpe" style="margin-top:12px"></div>
+      <div id="bpe" class="sheet" style="margin-top:14px"></div>
     </div>
   </div>
 </div>
@@ -396,7 +485,7 @@ li{margin:0 0 .5em;max-width:68ch}
 <div class="in">
   <h2 id="lossTitle">Pretraining: training loss falls to 0.39, validation loss stops improving at 6.13</h2>
   <p>Ten epochs of section 5.2 on a 5,145-token story. After step 55 every gain on the training text is memorisation: validation loss creeps back up while the model learns to recite the story. That is why the book then loads OpenAI's pretrained weights. Hover or use the arrow keys for exact values and the perplexity, e<sup>loss</sup>.</p>
-  <figure>
+  <figure class="sheet">
     <svg id="lossCh" class="ch" tabindex="0" role="img" aria-label="Training and validation loss over 85 steps of pretraining"></svg>
     <figcaption id="lossCap">Lines: the losses at every fifth step. Circles: the checkpoints the book prints.</figcaption>
   </figure>
@@ -415,7 +504,7 @@ li{margin:0 0 .5em;max-width:68ch}
       <label class="chk"><input type="checkbox" id="lrCos" checked> Cosine decay after warmup</label>
       <p class="small">Clipping rescales the whole gradient whenever its L2 norm exceeds a limit. The book's matrix [[1, 2], [2, 4]] has norm √(1 + 4 + 4 + 16) = 5, so clipping to 1 divides every entry by 5. In its GPT example the largest single gradient drops from 0.0411 to 0.0185.</p>
     </div>
-    <figure>
+    <figure class="sheet">
       <svg id="lrCh" class="ch" tabindex="0" role="img" aria-label="Learning rate at each training step"></svg>
       <figcaption id="lrCap"></figcaption>
     </figure>
@@ -427,7 +516,7 @@ li{margin:0 0 .5em;max-width:68ch}
 <div class="in">
   <h2>Fine-tuning: training 2% of the weights matched training all of them</h2>
   <p>Three ways the book and its exercises teach GPT-2 small to flag spam. The bars show how many weights each method trains; the right-hand figure is test accuracy on 300 held-out messages.</p>
-  <div id="ftBars"></div>
+  <div id="ftBars" class="sheet"></div>
   <p class="small mute">Single runs from the book: a point or two is within run-to-run noise. LoRA trained 12.10 minutes against 5.65 for chapter 6 in the book's runs: fewer weights to update does not mean a faster forward pass.</p>
 
   <h3>LoRA: a thin A times a thin B instead of a full update</h3>
@@ -440,7 +529,7 @@ li{margin:0 0 .5em;max-width:68ch}
       <div class="f" style="margin-top:12px"><label for="loR">Rank r <output id="loRv">16</output></label><input type="range" id="loR" min="1" max="64" value="16"></div>
       <div id="loNums"></div>
     </div>
-    <figure>
+    <figure class="sheet">
       <svg id="loSvg" class="lora" role="img" aria-label="The frozen weight matrix W beside the two thin LoRA matrices A and B, drawn to scale"></svg>
       <figcaption>Drawn to scale. The frozen W stays as it is; only A and B train, and their product A·B has W's shape. The book scales the update by alpha; the LoRA paper uses alpha / r.</figcaption>
     </figure>
@@ -455,9 +544,9 @@ li{margin:0 0 .5em;max-width:68ch}
         <div class="f"><label for="co1">Length of example 2</label><input type="number" id="co1" min="1" max="8" value="2"></div>
         <div class="f"><label for="co2">Length of example 3</label><input type="number" id="co2" min="1" max="8" value="3"></div>
       </div>
-      <p class="small key">Cells: <span class="t" style="background:var(--chip)">7</span> a real token · <span style="border:1px dashed var(--axis)">50256</span> padding · <span style="background:var(--acc);color:#10223a">50256</span> the end-of-text it must learn to predict · <span style="background:repeating-linear-gradient(135deg,var(--line) 0 2px,transparent 2px 7px)">−100</span> ignored by the loss</p>
+      <p class="small key">Cells: <span class="t" style="background:var(--chip)">7</span> a real token; <span style="border:1px dashed var(--axis)">50256</span> padding; <span style="background:var(--acc);color:var(--acc-ink)">50256</span> the end-of-text it must learn to predict; <span style="background:repeating-linear-gradient(135deg,var(--line) 0 2px,transparent 2px 7px)">−100</span> ignored by the loss</p>
     </div>
-    <div id="coll" class="scroll"></div>
+    <div id="coll" class="scroll sheet"></div>
   </div>
   <h3>The prompt format the model learns (Alpaca style)</h3>
   <pre>Below is an instruction that describes a task. Write a response that appropriately completes the request.
@@ -474,7 +563,7 @@ The correct spelling is 'Occasion.'</pre>
 </div>
 </section>
 
-<section class="band sky" id="quiz">
+<section class="band board" id="quiz">
 <div class="in two qz">
   <div class="panel" id="qPanel" tabindex="-1">
     <p class="small mute" id="qMeta">Loading cards…</p>
@@ -503,7 +592,7 @@ The correct spelling is 'Occasion.'</pre>
   <h2>Look it up</h2>
   <p>Search every concept and flashcard. Plain questions, abbreviations such as qkv, ffn or lr, and small typos all work. Clear the box to browse the whole glossary from A to Z.</p>
   <div class="f"><label for="find">Search the book's concepts</label><input type="search" id="find" placeholder="why divide by the square root of d_k?" autocomplete="off"></div>
-  <p class="small" style="margin-top:8px">Try <button class="link" data-q="why scale by sqrt dk">why scale by √d<sub>k</sub></button> · <button class="link" data-q="causal mask">causal mask</button> · <button class="link" data-q="perplexity">perplexity</button> · <button class="link" data-q="weight tying">weight tying</button> · <button class="link" data-q="ignore index -100">ignore index −100</button></p>
+  <p class="small" style="margin-top:8px">Try <button class="link" data-q="why scale by sqrt dk">why scale by √d<sub>k</sub></button>, <button class="link" data-q="causal mask">causal mask</button>, <button class="link" data-q="perplexity">perplexity</button>, <button class="link" data-q="weight tying">weight tying</button> or <button class="link" data-q="ignore index -100">ignore index −100</button></p>
   <div id="gChips" class="chips" role="group" aria-label="Filter by chapter"></div>
   <p id="fInfo" class="mute small"></p>
   <div id="fRes"></div>
@@ -554,10 +643,10 @@ The correct spelling is 'Occasion.'</pre>
 </div>
 </section>
 
-<footer class="band sky">
+<footer class="band foot">
 <div class="in small">
   <p>An unofficial study companion to <cite>Build a Large Language Model (From Scratch)</cite> by Sebastian Raschka (Manning, 2025). Summaries, demos and figures are original; numbers quoted from the book are there to check your own runs against. The book's code is published by its author under the Apache License 2.0 at github.com/rasbt/LLMs-from-scratch. <cite>The Verdict</cite> (Edith Wharton, 1908) is in the public domain.</p>
-  <p>Built from <code>study/kb.py</code> by <code>scripts/build_study_assets.py</code>. Quiz progress and ticks are saved in this browser only.</p>
+  <p>Built from <code>study/kb.py</code> by <code>scripts/build_study_assets.py</code>. Quiz progress is saved in this browser only.</p>
 </div>
 </footer>
 <div id="tip" role="tooltip" hidden></div>
@@ -579,6 +668,21 @@ const today = () => isoDay(new Date());
 const addDays = (iso, n) => { const [y, m, d] = iso.split('-').map(Number); return isoDay(new Date(y, m - 1, d + n)); };
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const go = id => $(id).scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'});
+
+/* ---------- day and night: a choice is kept in this browser; without one the system decides ---------- */
+const THEME = 'llmfs.theme', darkQ = matchMedia('(prefers-color-scheme: dark)');
+function paintTheme(t) {
+  document.documentElement.dataset.theme = t;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#141d19' : '#f3f6f1');
+  for (const b of document.querySelectorAll('.theme')) { b.setAttribute('aria-pressed', String(t === 'dark')); b.title = t === 'dark' ? 'Switch to day mode' : 'Switch to night mode'; }
+}
+function setTheme(t) {
+  try { localStorage.setItem(THEME, t); } catch (e) { /* no storage: the choice lasts for this visit */ }
+  if (reduced || !document.startViewTransition) paintTheme(t); else document.startViewTransition(() => paintTheme(t));
+}
+paintTheme(document.documentElement.dataset.theme || (darkQ.matches ? 'dark' : 'light'));
+for (const b of document.querySelectorAll('.theme')) b.addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+darkQ.addEventListener('change', e => { let t = null; try { t = localStorage.getItem(THEME); } catch (err) { /* none kept */ } if (t !== 'light' && t !== 'dark') paintTheme(e.matches ? 'dark' : 'light'); });
 function mulberry(seed) {
   let a = seed >>> 0;
   return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -709,19 +813,33 @@ function probs(T, k) {
 }
 function draw(p, r) { let u = r(), last = 0; for (let i = 0; i < p.length; i++) { if (p[i] > 0) last = i; u -= p[i]; if (u < 0) return i; } return last; }
 const oneRng = mulberry(Date.now() % 2147483647);
-function renderNT() {
+/* the nine rows are built once, so the bars glide when the temperature moves */
+const ntRows = BYLOGIT.map((i, k) => {
+  const row = document.createElement('div');
+  row.className = 'br'; row.tabIndex = 0;
+  row.innerHTML = `<span>${VOC[i]}</span><span class="tr"><i style="--i:${k}"></i></span><span class="v"></span><span class="v"></span>`;
+  $('ntBars').append(row);
+  return {i, row, bar: row.querySelector('i'), pv: row.children[2], dv: row.children[3]};
+});
+function renderNT(sampled) {
   const p = probs(S.T, S.k), top = p.indexOf(Math.max(...p));
   const pick = S.pick != null && p[S.pick] > 0 ? S.pick : top;
   const r = mulberry(123), counts = VOC.map(() => 0);
-  for (let i = 0; i < 1000; i++) counts[draw(p, r)]++;
-  $('ntWord').textContent = VOC[pick];
+  for (let n = 0; n < 1000; n++) counts[draw(p, r)]++;
+  const word = $('ntWord');
+  if (word.textContent !== VOC[pick] || sampled) {
+    word.textContent = VOC[pick];
+    if (!reduced && !$('top').classList.contains('intro')) { word.classList.remove('swap'); void word.offsetWidth; word.classList.add('swap'); }
+  }
   $('ntTv').textContent = S.T.toFixed(1);
-  $('ntBars').innerHTML = BYLOGIT.map(i => {
+  for (const {i, row, bar, pv, dv} of ntRows) {
     const pc = 100 * p[i], cut = p[i] === 0;
-    const val = cut ? 'cut' : pc < 0.1 ? '<0.1%' : pc.toFixed(1) + '%';
-    const t = cut ? `${VOC[i]}: removed by top-k` : `${VOC[i]}: logit ${LOGITS[i].toFixed(2)}, divided by the temperature ${(LOGITS[i] / S.T).toFixed(2)}, probability ${p[i].toFixed(4)}`;
-    return `<div class="br${i === pick ? ' on' : ''}${cut ? ' cut' : ''}" tabindex="0" data-tip="${esc(t)}"><span>${VOC[i]}</span><span class="tr"><i style="width:${pc.toFixed(2)}%"></i></span><span class="v">${val}</span><span class="v">${fmt(counts[i])}</span></div>`;
-  }).join('');
+    row.className = 'br' + (i === pick ? ' on' : '') + (cut ? ' cut' : '');
+    row.dataset.tip = cut ? `${VOC[i]}: removed by top-k` : `${VOC[i]}: logit ${LOGITS[i].toFixed(2)}, divided by the temperature ${(LOGITS[i] / S.T).toFixed(2)}, probability ${p[i].toFixed(4)}`;
+    bar.style.width = pc.toFixed(2) + '%';
+    pv.textContent = cut ? 'cut' : pc < 0.1 ? '<0.1%' : pc.toFixed(1) + '%';
+    dv.textContent = fmt(counts[i]);
+  }
 }
 
 /* ---------- attention (sections 3.3 to 3.5) ---------- */
@@ -775,7 +893,7 @@ function renderSz() {
   const c = S.cfg, r = count(c), max = Math.max(...r.parts.map(x => x[1]));
   $('szTotal').textContent = fmt(r.total);
   const mb = r.total * c.bytes / 1024 ** 2;
-  $('szMem').textContent = `${mb.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} MB of weights in ${c.bytes === 4 ? 'float32' : 'bfloat16'} · ` + (c.d % c.h ? `${c.d} does not divide into ${c.h} heads` : `${c.h} heads of ${c.d / c.h} dimensions`);
+  $('szMem').textContent = `${mb.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} MB of weights in ${c.bytes === 4 ? 'float32' : 'bfloat16'}; ` + (c.d % c.h ? `${c.d} does not divide into ${c.h} heads` : `${c.h} heads of ${c.d / c.h} dimensions`);
   $('szBars').innerHTML = r.parts.map(([n, v], k) => `<div class="hr${k === 3 ? ' acc' : ''}" tabindex="0" data-tip="${esc(`${n}: ${fmt(v)} parameters, ${(100 * v / r.total).toFixed(1)}% of the model`)}"><div class="hl"><span>${esc(n)}</span><span class="v">${fmt(v)}</span></div><div class="tr"><i style="width:${(100 * v / max).toFixed(2)}%"></i></div></div>`).join('');
   $('szBlock').textContent = `One block: attention ${fmt(r.att)} + feed-forward ${fmt(r.ff)} + two layer norms ${fmt(r.ln)} = ${fmt(r.block)}. The feed-forward network holds about two thirds of every block.`;
   const {b, n, d, h, V} = c, hd = d % h ? +(d / h).toFixed(2) : d / h;
@@ -840,7 +958,7 @@ function renderBpe() {
   const recent = MERGES.slice(Math.max(0, n - 5), n).reverse();
   $('bMv').textContent = n;
   $('bpe').innerHTML = `<div>${toks.map(t => chip(t)).join('') || '<span class="mute">Type some text.</span>'}</div>
-    <p class="small" style="margin-top:8px">${[...S.bin].length} characters → <b>${toks.length}</b> tokens · vocabulary: ${BASE} characters + ${n} merges = ${BASE + n}. GPT-2 made 50,000 merges on top of 256 bytes, so every possible text still has a spelling.</p>
+    <p class="small" style="margin-top:8px">${[...S.bin].length} characters → <b>${toks.length}</b> tokens. Vocabulary: ${BASE} characters + ${n} merges = ${BASE + n}. GPT-2 made 50,000 merges on top of 256 bytes, so every possible text still has a spelling.</p>
     ${recent.length ? `<p class="small">Latest merges: ${recent.map(([a, b, c]) => `<span class="nowrap">${chip(a)}+${chip(b)}→${chip(a + b, ' new')}<span class="mute">${c}×</span></span>`).join(' ')}</p>` : ''}`;
 }
 
@@ -887,7 +1005,7 @@ function renderLR() {
 /* ---------- fine-tuning (chapters 6, 7 and appendix E) ---------- */
 const FT = [['Every weight (exercise 6.2)', 124441346, '96.67%'], ['Last block, final norm and new head (chapter 6)', 7090946, '95.67%'], ['LoRA at rank 16 (appendix E)', 2666528, '98.00%']];
 function renderFT() {
-  $('ftBars').innerHTML = FT.map(([n, v, acc], k) => `<div class="hr${k === 2 ? ' acc' : ''}" tabindex="0" data-tip="${esc(`${n}: ${fmt(v)} trainable weights, ${(100 * v / FT[0][1]).toFixed(1)}% of the model; test accuracy ${acc}`)}"><div class="hl"><span>${esc(n)}</span><span class="v">${fmt(v)} · <b>${acc}</b></span></div><div class="tr"><i style="width:${(100 * v / FT[0][1]).toFixed(2)}%"></i></div></div>`).join('');
+  $('ftBars').innerHTML = FT.map(([n, v, acc], k) => `<div class="hr${k === 2 ? ' acc' : ''}" tabindex="0" data-tip="${esc(`${n}: ${fmt(v)} trainable weights, ${(100 * v / FT[0][1]).toFixed(1)}% of the model; test accuracy ${acc}`)}"><div class="hl"><span>${esc(n)}</span><span class="v">${fmt(v)}<b style="margin-left:1em">${acc}</b></span></div><div class="tr"><i style="width:${(100 * v / FT[0][1]).toFixed(2)}%"></i></div></div>`).join('');
 }
 function renderLora() {
   const {din, dout, r} = S.lora, full = din * dout, lo = r * (din + dout), gpt = 166658 * r;
@@ -926,11 +1044,10 @@ function renderColl() {
 }
 
 /* ---------- knowledge base: roadmap progress, quiz, look-up ---------- */
-const QK = 'llmfs.quiz.v1', DK = 'llmfs.done.v1', INTERVAL = {1: 1, 2: 2, 3: 4, 4: 8, 5: 16};
+const QK = 'llmfs.quiz.v1', INTERVAL = {1: 1, 2: 2, 3: 4, 4: 8, 5: 16};
 const KIND = {recall: 'recall', number: 'number', why: 'explain why', predict: 'predict', bug: 'find the bug', order: 'put in order'};
 let QS = store.get(QK, null);
 if (!QS || typeof QS !== 'object' || !QS.cards || !QS.days) QS = {cards: {}, days: {}};
-const DONE = store.get(DK, {}) || {};
 let DB = {chapters: [], concepts: [], cards: []}, ORDER = [], CHT = {}, CON = new Map(), CARD = new Map();
 const chName = ch => /\d/.test(ch) ? `Chapter ${ch}` : ch === 'X' ? 'Beyond the book' : `Appendix ${ch}`;
 const chTag = ch => /\d/.test(ch) ? `ch ${ch}` : ch === 'X' ? 'beyond' : `app ${ch}`;
@@ -976,8 +1093,10 @@ function answer(a) {
   z.i += 1; z.shown = false;
   renderQuiz(); renderProgress();
 }
+let lastCard = null;
 function renderQuiz() {
   const z = S.qz, c = CARD.get(z.queue[z.i]);
+  if ((c ? c.id : '') !== lastCard) { lastCard = c ? c.id : ''; const qp = $('qPanel'); qp.classList.remove('turn'); void qp.offsetWidth; qp.classList.add('turn'); }
   if (!c) {
     $('qMeta').textContent = z.queue.length ? 'Session done' : 'Nothing due';
     $('qQ').textContent = z.queue.length ? `${z.done} cards, ${z.known} known the first time. Come back tomorrow for the ones that fall due.` : 'No cards are due for this selection. Try another chapter, a cram round, or come back tomorrow.';
@@ -986,14 +1105,14 @@ function renderQuiz() {
     $('qPos').textContent = '';
   } else {
     const e = QS.cards[c.id];
-    $('qMeta').textContent = `${chName(c.ch)} · ${KIND[c.kind] || c.kind} · ${e ? 'box ' + e.box : 'new card'}`;
+    $('qMeta').innerHTML = [chName(c.ch), KIND[c.kind] || c.kind, e ? 'box ' + e.box : 'new card'].map(t => `<span class="tag">${esc(t)}</span>`).join('');
     $('qQ').textContent = c.q;
     $('qA').textContent = c.a;
     $('qA').hidden = !z.shown;
     $('qBtns').innerHTML = z.shown
       ? '<button data-a="n">Again <kbd>1</kbd></button><button class="pri" data-a="y">Good <kbd>2</kbd></button><button data-a="e">Easy <kbd>3</kbd></button><button data-a="s">Skip <kbd>S</kbd></button>'
       : '<button class="pri" data-a="show">Show answer <kbd>Space</kbd></button>';
-    $('qPos').textContent = `Card ${z.i + 1} of ${z.queue.length}${z.again.includes(c.id) ? ' · second try, practice only' : ''}`;
+    $('qPos').textContent = `Card ${z.i + 1} of ${z.queue.length}${z.again.includes(c.id) ? ' (a second try, for practice only)' : ''}`;
   }
   renderStats();
 }
@@ -1003,16 +1122,18 @@ function renderStats() {
   for (const c of cards) { const e = QS.cards[c.id]; if (!e) cnt[0]++; else { cnt[e.box]++; if (e.due <= day) due++; } }
   const names = ['New', 'Box 1', 'Box 2', 'Box 3', 'Box 4', 'Box 5'], max = Math.max(1, ...cnt), st = streak();
   $('qStats').innerHTML = cnt.map((n, b) => `<div class="hr${b >= 4 ? ' acc' : ''}"><div class="hl"><span>${names[b]}${b ? `, back in ${INTERVAL[b]} day${b > 1 ? 's' : ''}` : ''}</span><span class="v">${n}</span></div><div class="tr"><i style="width:${(100 * n / max).toFixed(1)}%"></i></div></div>`).join('');
-  $('qSum').innerHTML = `<b>${due}</b> due today · <b>${cnt[4] + cnt[5]}</b> of ${cards.length} mastered (box 4 or 5) · study streak ${st} day${st === 1 ? '' : 's'}`;
+  $('qSum').innerHTML = `<b>${due}</b> due today, <b>${cnt[4] + cnt[5]}</b> of ${cards.length} mastered (box 4 or 5), and a study streak of ${st} day${st === 1 ? '' : 's'}.`;
 }
 function renderProgress() {
   for (const el of document.querySelectorAll('.step')) {
     const ch = el.dataset.ch, cards = DB.cards.filter(c => c.ch === ch), nCon = DB.concepts.filter(c => c.ch === ch).length;
-    const mastered = cards.filter(c => (QS.cards[c.id]?.box || 0) >= 4).length, pct = cards.length ? 100 * mastered / cards.length : 0;
-    el.querySelector('.prog').innerHTML = `<div class="pb" tabindex="0" data-tip="${esc(`${mastered} of ${cards.length} cards in box 4 or 5`)}"><i style="width:${pct.toFixed(1)}%"></i></div>
-      <p class="small mute" style="margin:0">${mastered} of ${cards.length} cards mastered · ${nCon} concepts</p>
-      <div class="row"><button data-go="quiz" data-ch="${ch}">Quiz</button><button data-go="find" data-ch="${ch}">Concepts</button>
-      <label class="chk"><input type="checkbox" id="done-${ch}" data-done="${ch}"${DONE[ch] ? ' checked' : ''}> Notebook run</label></div>`;
+    const boxes = cards.map(c => QS.cards[c.id]?.box || 0).sort((a, b) => b - a);
+    const mastered = boxes.filter(b => b >= 4).length, started = boxes.filter(b => b > 0 && b < 4).length;
+    const say = `${mastered} of ${cards.length} cards mastered (box 4 or 5), ${started} on the way, ${cards.length - mastered - started} not seen yet`;
+    /* one cell per card, a stronger blue the higher its box */
+    el.querySelector('.prog').innerHTML = (cards.length ? `<div class="cells" tabindex="0" role="img" aria-label="${esc(say)}" data-tip="${esc(say)}">${boxes.map(b => `<i class="b${b}"></i>`).join('')}</div>` : '') +
+      `<p class="small mute" style="margin:0">${mastered} of ${cards.length} cards mastered</p>
+      <div class="row"><button data-go="quiz" data-ch="${ch}">Quiz</button><button data-go="find" data-ch="${ch}">${nCon} concepts</button></div>`;
   }
 }
 
@@ -1134,7 +1255,7 @@ function syncControls() {
 }
 $('ntT').addEventListener('input', e => { S.T = +e.target.value; renderNT(); });
 $('ntK').addEventListener('change', e => { S.k = +e.target.value; S.pick = null; renderNT(); });
-$('ntOne').addEventListener('click', () => { S.pick = draw(probs(S.T, S.k), oneRng); renderNT(); });
+$('ntOne').addEventListener('click', () => { S.pick = draw(probs(S.T, S.k), oneRng); renderNT(true); });
 $('ntGreedy').addEventListener('click', () => { S.pick = null; renderNT(); });
 
 $('hm').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (b) { S.q = +b.dataset.q; renderAtt(); $('hm').querySelector(`[data-q="${S.q}"]`)?.focus(); } });
@@ -1180,7 +1301,6 @@ $('roadmap').addEventListener('click', e => {
   if (b.dataset.go === 'quiz') { S.qz.ch = b.dataset.ch; $('qCh').value = S.qz.ch; newSession(false); go('quiz'); }
   else { S.gch = b.dataset.ch; S.find = ''; $('find').value = ''; renderChips(); renderFind(); go('lookup'); }
 });
-$('roadmap').addEventListener('change', e => { const c = e.target.closest('[data-done]'); if (c) { DONE[c.dataset.done] = c.checked; store.set(DK, DONE); } });
 
 $('qBtns').addEventListener('click', e => {
   const b = e.target.closest('button');
@@ -1240,6 +1360,30 @@ async function start(data) {
   renderProgress(); renderChips(); renderFind();
   if (S.qz.queue.length) renderQuiz(); else newSession(false);
 }
+/* ---------- the bar: a hairline once the page moves, and the section you are in ---------- */
+const bar = $('bar'), navEl = bar.querySelector('nav');
+const navLinks = [...navEl.querySelectorAll('a[href^="#"]')].map(a => [a, $(a.getAttribute('href').slice(1))]).filter(x => x[1]);
+let navCur = null, navQueued = false;
+function navWhere() {
+  navQueued = false;
+  bar.classList.toggle('stuck', scrollY > 8);
+  let cur = null;
+  for (const [a, sec] of navLinks) if (sec.getBoundingClientRect().top <= 100) cur = a;
+  if (cur && scrollY + innerHeight >= document.documentElement.scrollHeight - 4) cur = navLinks[navLinks.length - 1][0];
+  if (cur === navCur) return;
+  if (navCur) { navCur.classList.remove('on'); navCur.removeAttribute('aria-current'); }
+  navCur = cur;
+  if (!cur) return;
+  cur.classList.add('on'); cur.setAttribute('aria-current', 'true');
+  const l = cur.offsetLeft, r = l + cur.offsetWidth, vl = navEl.scrollLeft;
+  if (l < vl + 12 || r > vl + navEl.clientWidth - 28) navEl.scrollTo({left: l - 24, behavior: reduced ? 'auto' : 'smooth'});
+}
+addEventListener('scroll', () => { if (!navQueued) { navQueued = true; requestAnimationFrame(navWhere); } }, {passive: true});
+addEventListener('resize', navWhere);
+navWhere();
+/* the one opening: the bars fill, then the sentence gets its word */
+setTimeout(() => $('top').classList.remove('intro'), reduced ? 0 : 1900);
+
 start({});
 }
 </script>

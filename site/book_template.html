@@ -4,159 +4,183 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The book as a scroll · LLM from scratch hub</title>
-<meta name="description" content="Every chapter of Build a Large Language Model (From Scratch) told as one illustrated story in plain words: what each section does and why, the figures that explain it, live demos of attention, embeddings, layer normalization, cross-entropy, prompt templates and gradient clipping, numbers to remember, common mistakes and self-test questions, with a link to each chapter's notebook. Sky-blue bands, white panels and orange highlights; a long-form study guide.">
+<meta name="description" content="Every chapter of Build a Large Language Model (From Scratch) told as one illustrated story in plain words: what each section does and why, the figures that explain it, live demos of attention, embeddings, layer normalization, cross-entropy, prompt templates and gradient clipping, numbers to remember, common mistakes and self-test questions, with a link to each chapter's notebook. Readable in day or night mode.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f3f6f1">
+<script>(()=>{let t;try{t=localStorage.getItem('llmfs.theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;document.querySelector('meta[name="theme-color"]').content=t==='dark'?'#141d19':'#f3f6f1'})()</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..600&family=Atkinson+Hyperlegible+Next:wght@400..700&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
 <style>
 /*__SHARED_CSS__*/
-/* ---------- the scroll ---------- */
-html{scroll-padding-top:24px}
-.progress{position:fixed;top:0;left:0;right:0;height:4px;z-index:30;pointer-events:none}
+/* ---------- the scroll: a book page, set in Literata ---------- */
+html{scroll-padding-top:28px}
+.progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:30;pointer-events:none}
 .progress i{display:block;height:100%;width:0;background:var(--acc)}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.ext{font-size:.85em;margin-left:2px}
-.back{display:inline-flex;align-items:center;min-height:44px;font-weight:500}
-.book{display:grid;grid-template-columns:250px minmax(0,1fr);gap:clamp(28px,4vw,64px);max-width:1240px;margin-inline:auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-main{max-width:780px;padding-bottom:48px}
-.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;padding:28px 0 28px;font-size:15px}
-.toch{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 8px;font-weight:600}
+.back{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600;text-decoration:none}
+.back:hover{text-decoration:underline;text-decoration-color:var(--acc)}
+.head{padding-top:clamp(18px,3vw,40px)}
+.head h1{font-size:clamp(42px,6.6vw,84px);line-height:1;letter-spacing:-.028em;margin:.3em 0 .38em;max-width:none}
+.book{display:grid;grid-template-columns:264px minmax(0,1fr);gap:clamp(28px,4.5vw,72px);max-width:calc(1240px + 2 * var(--pad));margin-inline:auto;padding-left:max(var(--pad),env(safe-area-inset-left,0px));padding-right:max(var(--pad),env(safe-area-inset-right,0px))}
+main{max-width:740px;padding-bottom:56px}
+.side{position:sticky;top:0;align-self:start;max-height:100vh;display:flex;flex-direction:column;padding:26px 0 16px}
+.sidehead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;padding-left:8px}
+.toch{font:600 21px/1.2 var(--serif);letter-spacing:-.01em;margin:0}
+.toc{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;font-size:15px;margin:0 -6px;padding:0 6px 8px}
 .toc ol{list-style:none;padding:0;margin:0}
 .toc li{margin:0;max-width:none}
-.toc .top>li>a{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:6px;padding:7px 8px;border-radius:8px;text-decoration:none;line-height:1.3}
-.toc .tk{color:var(--mute);font-size:13px;padding-top:1px;font-variant-numeric:tabular-nums}
-.toc a:hover{background:var(--chip)}
-.toc li.on>a{background:var(--chip);font-weight:600;box-shadow:inset 3px 0 0 var(--acc)}
-.toc .sub{display:none;margin:2px 0 8px 4.9em;border-left:1px solid var(--line)}
+.toc .top>li>a{display:grid;grid-template-columns:1.6em minmax(0,1fr);gap:10px;align-items:baseline;padding:7px 10px 7px 8px;border-radius:var(--r2);text-decoration:none;line-height:1.3;transition:background-color .2s}
+.toc .no{font:500 19px/1 var(--serif);color:var(--mute);text-align:center;font-variant-numeric:lining-nums;transition:color .2s}
+.toc .tk{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.toc .top>li>a:hover{background:var(--chip)}
+.toc li.on>a{background:var(--mark)}
+.toc li.on>a .no{color:var(--acc)}
+.toc li.on>a .tn{font-weight:700}
+.toc .sub{display:none;margin:4px 0 12px calc(1.6em + 18px);border-left:1px solid var(--line)}
 .toc li.on .sub{display:block}
-.toc .sub a{display:block;padding:4px 10px;font-size:13.5px;color:var(--mute);text-decoration:none;line-height:1.35}
-.toc .sub a.on{color:var(--ink);font-weight:600;box-shadow:inset 2px 0 0 var(--acc)}
+.toc .sub a{display:grid;grid-template-columns:2.3em minmax(0,1fr);gap:4px;margin-left:-1px;padding:4px 10px;border-left:2px solid transparent;font-size:13.5px;line-height:1.35;color:var(--mute);text-decoration:none;transition:color .16s,border-color .2s}
+.toc .sub a:hover{color:var(--ink)}
+.toc .sub a.on{color:var(--ink);font-weight:700;border-left-color:var(--acc)}
+.sn{font-variant-numeric:tabular-nums lining-nums}
 @media(max-width:960px){
-  html{scroll-padding-top:72px}
+  html{scroll-padding-top:76px}
   .book{grid-template-columns:minmax(0,1fr);gap:0}
-  .toc{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding:0;max-height:none;overflow:visible;margin-inline:calc(-1 * max(5vw,16px))}
+  .side{z-index:10;flex-direction:row;align-items:center;gap:6px;max-height:none;margin-inline:calc(-1 * var(--pad));padding:6px var(--pad);background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);border-bottom:1px solid var(--line)}
+  .sidehead{order:2;margin:0;padding:0}
   .toch{display:none}
-  .toc .top{display:flex;overflow-x:auto;scrollbar-width:thin;padding:6px max(5vw,16px)}
+  .toc{flex:1;overflow:visible;margin:0;padding:0}
+  .toc .top{position:relative;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-left:-12px;padding:0 24px 0 12px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 24px),transparent)}
+  .toc .top::-webkit-scrollbar{display:none}
   .toc .top>li{flex:none}
-  .toc .top>li>a{display:flex;gap:6px;align-items:center;white-space:nowrap;min-height:44px;padding:0 12px}
-  .toc .tn{display:none}
+  .toc .top>li>a{display:flex;align-items:center;min-height:44px;padding:0 13px;border-radius:999px;white-space:nowrap}
+  .toc .no,.toc .tn{display:none}
+  .toc .tk{position:static;width:auto;height:auto;overflow:visible;clip-path:none;font-weight:600}
   .toc li.on .sub{display:none}
 }
-.chap{padding:clamp(40px,6vw,76px) 0 8px;border-top:1px solid var(--line)}
-.chap:first-child{border-top:0}
-.chap>.k{font-size:15px;color:var(--mute);margin:0 0 6px}
-.chap>.k a{color:var(--ink);font-weight:500}
-.chap h2{font-size:clamp(30px,4vw,44px);max-width:22ch;margin-bottom:.35em}
-.one{font:500 clamp(20px,2.3vw,25px)/1.38 Outfit,Inter,sans-serif;border-left:5px solid var(--acc);padding:2px 0 2px 18px;margin:16px 0 26px;max-width:46ch}
-.onel{display:block;font:600 12px/1.4 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.09em;color:var(--mute);margin-bottom:6px}
-.bnn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin:0 0 10px}
-.bnn>div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.45}
-.bnn .now{border:2px solid var(--ink)}
-.bnn b{display:block;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
-.chap h3{font:600 13px/1.2 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.09em;color:var(--mute);margin:52px 0 6px;padding-top:12px;border-top:2px solid var(--ink);max-width:none}
-.chap h4{font:600 clamp(21px,2.2vw,24px)/1.2 Outfit,Inter,sans-serif;margin:34px 0 10px;letter-spacing:-.01em}
-.chap h3+h4{margin-top:18px}
-.chap p,.chap li{font-size:17px;line-height:1.62}
-.chap li::marker{color:var(--mute)}
+.chap{padding:clamp(52px,7vw,100px) 0 8px;border-top:1px solid var(--line)}
+.chap:first-child{border-top:0;padding-top:36px}
+.chap>.k{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 12px;font-family:var(--sans);font-size:15px;font-weight:600;color:var(--mute)}
+.nb{display:inline-flex;align-items:center;min-height:36px;padding:2px 13px;border:1px solid var(--line);border-radius:999px;background:var(--raise);color:var(--ink);font-size:14px;font-weight:600;text-decoration:none;transition:border-color .16s}
+.nb:hover{border-color:var(--acc)}
+.chap h2{font-size:clamp(34px,4.6vw,54px);line-height:1.04;letter-spacing:-.024em;max-width:20ch;margin-bottom:.42em}
+.chap>p,.chap>ul li,.chap>ol li,.chap .cx .body p,.chap .cx .body li{font-family:var(--serif);font-size:18px;line-height:1.72}
+.chap>.one{font:italic 400 clamp(21px,2.4vw,27px)/1.42 var(--serif);letter-spacing:-.004em;margin:16px 0 38px;max-width:40ch}
+/* before, this chapter, next: three stops on one line */
+.bnn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;margin:0 0 14px}
+.bnn>div{position:relative;padding-top:28px;font-size:15.5px;line-height:1.5}
+.bnn>div::before{content:"";position:absolute;top:3px;left:0;width:14px;height:14px;border-radius:50%;border:2px solid var(--axis);background:var(--bg)}
+.bnn>.now::before{border-color:var(--acc);background:var(--acc)}
+.bnn>div:not(:last-child)::after{content:"";position:absolute;top:9px;left:22px;right:-20px;height:2px;border-radius:1px;background:var(--line)}
+.bnn b{display:block;margin-bottom:4px;font-size:14px;font-weight:700;color:var(--mute)}
+.bnn .now b{color:var(--ink)}
+@media(max-width:640px){
+  .bnn{grid-template-columns:minmax(0,1fr);gap:18px}
+  .bnn>div{padding:0 0 0 30px}
+  .bnn>div::before{top:4px}
+  .bnn>div:not(:last-child)::after{top:24px;left:6px;right:auto;bottom:-14px;width:2px;height:auto}
+}
+.chap h3{font:600 clamp(25px,2.7vw,31px)/1.15 var(--serif);letter-spacing:-.014em;margin:76px 0 14px;max-width:none}
+.chap h4{font:600 clamp(20px,2.1vw,23px)/1.28 var(--serif);letter-spacing:-.008em;margin:46px 0 10px}
+.chap h4 .sn{font:700 .74em var(--sans);color:var(--mute);margin-right:.45em;letter-spacing:0}
+.chap h3+h4{margin-top:20px}
 .chap table{margin:6px 0 4px}
 .chap td,.chap th{font-size:15.5px}
-.fig{margin:26px 0}
-.fig img{display:block;max-width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:#fff}
-.fig figcaption{font-size:15px}
-.flow{list-style:none;padding:0;margin:10px 0 4px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 0}
-.flow li{margin:0;padding:9px 13px;border-radius:10px;background:var(--chip);font-size:15px;line-height:1.3;max-width:24ch}
-.flow li:not(:last-child)::after{content:"→";position:relative;left:16px;margin-right:16px;color:var(--acc);font-weight:700}
-.flow li:not(:last-child){margin-right:22px}
-.flow li:last-child{background:var(--ink);color:var(--bg);font-weight:600}
-details.cx summary{font-weight:500}
-details.cx .body p{font-size:16px}
-.go{margin:30px 0 0}
+.chap>ul li,.chap>ol li{margin-bottom:.3em}
+.fig{margin:32px 0}
+.fig img{display:block;max-width:100%;height:auto;border-radius:var(--r2);border:1px solid var(--line);background:#fff}
+:root[data-theme=dark] .fig img{filter:brightness(.88)}
+@media(prefers-color-scheme:dark){:root:not([data-theme]) .fig img{filter:brightness(.88)}}
+.fig figcaption{font-size:14.5px}
+.flow{list-style:none;padding:0;margin:16px 0 8px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 30px}
+.chap .flow li{position:relative;margin:0;padding:8px 13px;border:1px solid var(--line);border-radius:var(--r2);background:var(--raise);font:500 15px/1.3 var(--sans);max-width:24ch}
+.chap .flow li:not(:last-child)::after{content:"";position:absolute;left:calc(100% + 7px);top:50%;width:16px;height:10px;margin-top:-5px;background:var(--acc);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 10'%3E%3Cpath d='M1 5h12.5M9.5 1.2 13.5 5l-4 3.8' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 10'%3E%3Cpath d='M1 5h12.5M9.5 1.2 13.5 5l-4 3.8' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.chap .flow li:last-child{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700}
+.chap details.cx>summary{font-weight:600}
+.go{margin:34px 0 0}
 .go .btn{font-size:15px}
 
-/* ---------- interactive figures ---------- */
-.viz{margin:28px 0;border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.6vw,26px);background:var(--bg);box-shadow:0 18px 40px -30px rgba(8,24,44,.5)}
-.viz>.vk{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute);font-weight:600;margin:0 0 4px}
-.viz>.vk::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:1px}
-.viz>.vt{font:600 clamp(20px,2vw,23px)/1.2 Outfit,Inter,sans-serif;margin:0 0 8px}
+/* ---------- interactive figures: a sheet with a live experiment on it ---------- */
+.viz{--surface:var(--raise);margin:34px 0;border:1px solid var(--line);border-radius:var(--r3);padding:clamp(18px,2.8vw,28px);background:var(--raise)}
+.viz>.vk{float:right;margin:3px 0 10px 16px;padding:3px 11px;border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:600;line-height:1.3;color:var(--mute)}
+@media(max-width:560px){.viz>.vk{float:none;display:inline-block;margin:0 0 10px}}
+.viz>.vt{font:600 clamp(21px,2.2vw,25px)/1.2 var(--serif);letter-spacing:-.012em;margin:0 0 10px}
 .viz p,.viz li{font-size:15.5px}
 .viz figcaption{font-size:14px}
 .viz .two{gap:20px 32px;margin-top:8px}
 .viz .seg{margin-bottom:6px}
-.viz .seg button{min-height:40px;padding:6px 12px;font-size:15px}
+.viz .seg button{min-height:40px;padding:6px 13px;font-size:15px}
 .calc{font-size:14px;margin:4px 0}
 .calc td,.calc th{font-size:14px;padding:6px 10px 6px 0;white-space:nowrap}
-.calc td.m,.calc .m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+.calc td.m,.calc .m{font-family:var(--mono);font-size:13px}
 .calc tr.sep td{border-top:2px solid var(--line)}
-.calc tfoot td{font-weight:600;border-bottom:0}
+.calc tfoot td{font-weight:700;border-bottom:0}
 .calc tr.off td{color:var(--mute)}
 .calc td.wb{width:34%;min-width:90px}
-.stp{font:600 15px/1.3 Inter,system-ui,sans-serif;margin:18px 0 4px}
-.stp b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:13px;margin-right:8px}
+.stp{font:600 15px/1.3 var(--sans);margin:20px 0 6px}
+.stp b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--surface);font-size:13px;margin-right:9px}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;color:var(--mute);margin:4px 0 10px}
 .sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .sw.s1{background:var(--s1)}.sw.s2{background:var(--s2)}.sw.ac{background:var(--acc)}.sw.ig{background:repeating-linear-gradient(135deg,var(--axis) 0 2px,transparent 2px 6px);border:1px solid var(--axis)}
-.dm{display:grid;grid-template-columns:minmax(9em,1.1fr) minmax(0,2fr);grid-template-rows:auto auto;gap:3px 14px;width:100%;min-height:0;padding:8px 10px;margin:0 0 4px;border-radius:10px;border:1px solid transparent;background:none;text-align:left;font-weight:400;justify-content:stretch;align-items:center}
+.dm{display:grid;grid-template-columns:minmax(9em,1.1fr) minmax(0,2fr);grid-template-rows:auto auto;gap:3px 14px;width:100%;min-height:0;padding:8px 10px;margin:0 0 4px;border-radius:var(--r2);border:1px solid transparent;background:none;text-align:left;font-weight:400;justify-content:stretch;align-items:center}
 .dm:hover{border-color:var(--line)}
-.dm.on{border-color:var(--ink);background:var(--hlo)}
-.dm .dmn{grid-row:1/3;font-weight:500;font-size:15px}
+.dm.on{border-color:var(--acc);background:var(--mark)}
+.dm .dmn{grid-row:1/3;font-weight:600;font-size:15px}
 .dmb{display:grid;grid-template-columns:minmax(0,1fr) 3.6em;gap:8px;align-items:center;font-variant-numeric:tabular-nums;font-size:13.5px}
 .dmb .tr{height:10px}
 .dmb .tr i{min-width:2px}
 .dmb .tr i.b2{background:var(--s2)}
 .dmb .v{text-align:right}
-.mx{display:grid;grid-template-columns:auto repeat(3,minmax(4.4em,auto));gap:3px;font:13.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;justify-content:start}
+.mx{display:grid;grid-template-columns:auto repeat(3,minmax(4.4em,auto));gap:3px;font:13.5px var(--mono);font-variant-numeric:tabular-nums;justify-content:start}
 .mx span{padding:6px 8px;border-radius:6px;text-align:right}
-.mx .rl{color:var(--mute);text-align:left;padding-left:0;font-family:Inter,system-ui,sans-serif;font-size:13px;white-space:nowrap}
+.mx .rl{color:var(--mute);text-align:left;padding-left:0;font-family:var(--sans);font-size:13px;white-space:nowrap}
 .mx .cl{background:var(--chip)}
-.mx .use{background:color-mix(in oklch,var(--s1) 22%,var(--bg))}
-.mx .hit{background:var(--acc);color:#10223a}
+.mx .use{background:color-mix(in srgb,var(--s1) 22%,var(--surface))}
+.mx .hit{background:var(--acc);color:var(--acc-ink)}
 .mx button.rl{min-height:0;padding:6px 8px 6px 0;border:0;background:none;justify-content:flex-start;font-weight:400;color:var(--ink)}
 .mx button.rl[aria-pressed=true]{font-weight:700;text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:3px;text-underline-offset:4px;background:none;color:var(--ink)}
 .grid6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 @media(max-width:560px){.grid6{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .grid6 input{padding:8px 6px;text-align:right;font-variant-numeric:tabular-nums}
 svg.vb{display:block;width:100%;overflow:visible}
-.vb text{fill:var(--mute);font:13px Inter,system-ui,sans-serif}
-.vb .dl{fill:var(--ink);font-weight:600}
+.vb text{fill:var(--mute);font:13px var(--sans)}
+.vb .dl{fill:var(--ink);font-weight:700}
 .vb .gl{stroke:var(--grid)}
 .vb .ax{stroke:var(--axis)}
-.vb .mk{stroke:var(--ink);stroke-dasharray:4 4;opacity:.6}
+.vb .mk{stroke:var(--ink);stroke-dasharray:4 4;opacity:.55}
 .vb .b1{fill:var(--s1)}.vb .b2{fill:var(--s2)}.vb .bac{fill:var(--acc)}
 .vb .l1{stroke:var(--s1);stroke-width:2.5}.vb .l2{stroke:var(--s2);stroke-width:2.5}
-.vb .d1{fill:var(--s1);stroke:var(--bg);stroke-width:2}.vb .d2{fill:var(--s2);stroke:var(--bg);stroke-width:2}
-.vb .ring{fill:none;stroke:var(--ink);stroke-dasharray:5 4;opacity:.55}
+.vb .d1{fill:var(--s1);stroke:var(--surface);stroke-width:2}.vb .d2{fill:var(--s2);stroke:var(--surface);stroke-width:2}
+.vb .ring{fill:none;stroke:var(--ink);stroke-dasharray:5 4;opacity:.5}
 .vb .join{stroke:var(--axis);stroke-width:2}
 .vb .hitbox{fill:transparent}
-.big2{font:600 clamp(24px,2.6vw,30px)/1.1 Outfit,Inter,sans-serif;margin:.2em 0 .25em}
-.big2 small{font:400 15px Inter,system-ui,sans-serif;color:var(--mute)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}
-.kpis div{border-top:2px solid var(--ink);padding-top:6px}
-.kpis b{display:block;font:600 22px/1.15 Outfit,Inter,sans-serif;font-variant-numeric:tabular-nums}
+.big2{font:600 clamp(24px,2.6vw,30px)/1.1 var(--serif);font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.01em;margin:.2em 0 .25em}
+.big2 small{font:400 15px var(--sans);color:var(--mute);letter-spacing:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px 18px;margin:12px 0}
+.kpis b{display:block;font:600 24px/1.15 var(--serif);font-variant-numeric:lining-nums tabular-nums}
 .kpis span{font-size:13.5px;color:var(--mute)}
 .lt{display:grid;gap:3px;font-size:13.5px;min-width:300px}
 .lt .hd{color:var(--mute);text-align:center;padding-bottom:4px;align-self:end;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lt .hd.pad,.lt .rh.pad{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+.lt .hd.pad,.lt .rh.pad{font-family:var(--mono);font-size:12px}
 .lt .rh{min-height:36px;padding:0 10px 0 0;border:0;border-radius:0;background:none;color:var(--ink);justify-content:flex-end;font-weight:400;white-space:nowrap}
 .lt .rh[aria-pressed=true]{font-weight:700;background:none;color:var(--ink);text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:3px;text-underline-offset:4px}
 .lt .c{min-height:36px;border-radius:5px;background:var(--chip);display:grid;place-items:center;color:var(--mute);font-size:12px}
 .lt .c.on{background:color-mix(in oklch,var(--hhi) 70%,var(--hlo));color:var(--hon)}
 .lt .c.m{background:repeating-linear-gradient(135deg,var(--line) 0 2px,transparent 2px 7px)}
-.lt .tag2{justify-self:start;align-self:center;font-size:12px;color:var(--ink);background:var(--acc);border-radius:999px;padding:1px 8px;white-space:nowrap;color:#10223a}
+.lt .tag2{justify-self:start;align-self:center;font-size:12px;font-weight:600;background:var(--acc);color:var(--acc-ink);border-radius:999px;padding:1px 8px;white-space:nowrap}
 pre.tpl{white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.55;margin:10px 0}
-pre.tpl .rp{background:color-mix(in oklch,var(--acc) 28%,var(--bg));border-radius:4px;padding:1px 2px}
+pre.tpl .rp{background:color-mix(in srgb,var(--acc) 24%,var(--surface));border-radius:4px;padding:1px 2px}
 pre.tpl.mask .pp{color:var(--mute);background:repeating-linear-gradient(135deg,var(--line) 0 2px,transparent 2px 7px)}
-pre.tpl .eot{display:inline-block;padding:0 6px;border-radius:5px;background:var(--acc);color:#10223a;font-weight:600}
-textarea{font:inherit;font-size:15px;width:100%;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+pre.tpl .eot{display:inline-block;padding:0 6px;border-radius:5px;background:var(--acc);color:var(--acc-ink);font-weight:600}
+textarea{font-size:15px;resize:vertical}
 .tplf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin:8px 0}
 .note{font-size:14px;color:var(--mute)}
-@media(prefers-reduced-motion:no-preference){.dmb .tr i{transition:width .25s ease}}
 </style>
 </head>
 <body>
 <div class="progress" aria-hidden="true"><i id="prog"></i></div>
-<header class="band sky" id="top">
+<header class="band head paper" id="top">
 <div class="in">
-  <p class="small" style="margin:0 0 10px"><a class="back" href="index.html">← LLM from scratch hub</a></p>
+  <p style="margin:0"><a class="back" href="index.html"><span aria-hidden="true">←</span> LLM from scratch hub</a></p>
   <h1>The book as a scroll</h1>
   <p class="lede">All eleven stops of Sebastian Raschka's <cite>Build a Large Language Model (From Scratch)</cite>, told one after another as a story in plain words. For each section: what it does, why, and how it leads to the next. With the figures that explain it, ten live demos, the numbers worth remembering, the usual mistakes and questions to test yourself.</p>
   <p>Each chapter links to its notebook, which opens on GitHub in a new tab. The same summaries are in the repository's <a href="https://github.com/rouaaguesmi1/undrestanding-llms/tree/main/docs/summaries" target="_blank" rel="noopener">docs/summaries</a> folder.</p>
@@ -165,13 +189,16 @@ textarea{font:inherit;font-size:15px;width:100%;min-height:44px;padding:8px 10px
 </header>
 
 <div class="book">
-  <nav class="toc" id="contents" aria-label="Chapters"><!--__TOC__--></nav>
+  <div class="side">
+    <div class="sidehead"><p class="toch">Contents</p><button class="theme" type="button" aria-label="Night mode" aria-pressed="false" title="Switch to night mode"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.6 12h2.2M19.2 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg></button></div>
+    <nav class="toc" id="contents" aria-label="Chapters"><!--__TOC__--></nav>
+  </div>
   <main id="main">
 <!--__CHAPTERS__-->
   </main>
 </div>
 
-<footer class="band sky">
+<footer class="band foot">
 <div class="in small">
   <p>An unofficial study companion to <cite>Build a Large Language Model (From Scratch)</cite> by Sebastian Raschka (Manning, 2025). The summaries are written in our own words and quote no text from the book; numbers from the book are there to check your own runs against. Read them alongside your own copy. The book's code is published by its author under the Apache License 2.0 at github.com/rasbt/LLMs-from-scratch.</p>
   <p>Built from <code>docs/summaries/</code> by <code>scripts/build_study_assets.py</code>. <a href="index.html">Back to the hub</a>.</p>
@@ -188,6 +215,21 @@ const fmt = n => Math.round(n).toLocaleString('en-US');
 const nf = (v, d = 4) => { const s = Math.abs(v).toFixed(d); return (v < 0 && +s !== 0 ? '−' : '') + s; };
 const vec = (v, d = 4) => '[' + v.map(x => nf(x, d)).join(', ') + ']';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- day and night, shared with the hub: a choice is kept in this browser; without one the system decides ---------- */
+const THEME = 'llmfs.theme', darkQ = matchMedia('(prefers-color-scheme: dark)');
+function paintTheme(t) {
+  document.documentElement.dataset.theme = t;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#141d19' : '#f3f6f1');
+  for (const b of document.querySelectorAll('.theme')) { b.setAttribute('aria-pressed', String(t === 'dark')); b.title = t === 'dark' ? 'Switch to day mode' : 'Switch to night mode'; }
+}
+function setTheme(t) {
+  try { localStorage.setItem(THEME, t); } catch (e) { /* no storage: the choice lasts for this visit */ }
+  if (reduced || !document.startViewTransition) paintTheme(t); else document.startViewTransition(() => paintTheme(t));
+}
+paintTheme(document.documentElement.dataset.theme || (darkQ.matches ? 'dark' : 'light'));
+for (const b of document.querySelectorAll('.theme')) b.addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+darkQ.addEventListener('change', e => { let t = null; try { t = localStorage.getItem(THEME); } catch (err) { /* none kept */ } if (t !== 'light' && t !== 'dark') paintTheme(e.matches ? 'dark' : 'light'); });
 
 /* ---------- tooltip shared by every mark ---------- */
 const tip = $('tip');
@@ -303,7 +345,7 @@ const VIZ = {};
 /* Appendix A: one neuron, x1 = 1.1, w1 = 2.2, b = 0, label 1 (sections A.3 and A.4) */
 VIZ.autograd = el => {
   const S = {x: 1.1, y: 1, w: 2.2, b: 0};
-  el.innerHTML = `<p class="vk">Try it · sections A.3 and A.4</p><p class="vt">One neuron: forward pass, loss and gradients</p>
+  el.innerHTML = `<p class="vk">Sections A.3 and A.4</p><p class="vt">One neuron: forward pass, loss and gradients</p>
     <p>Move the weight and the bias. The forward pass recomputes the loss, and autograd's three gradients follow. The curve is the loss for every value of w1 at the current bias; its slope at the dot is the gradient for w1.</p>
     <div class="two">
       <div>
@@ -353,7 +395,7 @@ VIZ.autograd = el => {
 VIZ.datamix = el => {
   const D = [['CommonCrawl (filtered web)', 410, 60, 0.44], ['WebText2', 19, 22, 2.9], ['Books1', 12, 8, 1.9], ['Books2', 55, 8, 0.43], ['Wikipedia', 3, 3, 3.4]];
   let sel = 4;
-  el.innerHTML = `<p class="vk">Try it · section 1.5</p><p class="vt">Size is not share: GPT-3's training mix</p>
+  el.innerHTML = `<p class="vk">Section 1.5</p><p class="vt">Size is not share: GPT-3's training mix</p>
     <p>Each source has two bars: its share of the 499 billion tokens available, and its share of the 300 billion tokens the model was trained on. Select a source.</p>
     <p class="legend small"><span><span class="sw s1"></span>share of the tokens available</span><span><span class="sw s2"></span>share of the training mix</span></p>
     <div id="dmRows" role="group" aria-label="GPT-3's five data sources"></div>
@@ -375,7 +417,7 @@ VIZ.datamix = el => {
 VIZ.embed = el => {
   const EMB = [[0.3374, -0.1778, -0.1690], [0.9178, 1.5810, 1.3010], [1.2753, -0.2010, -0.1606], [-0.4015, 0.9666, -1.1481], [-1.1589, 0.3255, -0.6315], [-2.8400, -0.7849, -1.4096]];
   let ids = [2, 3, 5, 1], pick = 0;
-  el.innerHTML = `<p class="vk">Try it · section 2.7</p><p class="vt">An embedding layer is a table you look rows up in</p>
+  el.innerHTML = `<p class="vk">Section 2.7</p><p class="vt">An embedding layer is a table you look rows up in</p>
     <p>The book's tiny embedding layer: 6 token IDs, 3 numbers each. Type token IDs; each one copies its row of the table into the output. Select an output row to see which row it came from.</p>
     <div class="f" style="max-width:340px"><label for="emIds">Token IDs, from 0 to 5, separated by commas</label><input type="text" id="emIds" value="2, 3, 5, 1" autocomplete="off" inputmode="numeric"></div>
     <p class="small" id="emErr" aria-live="polite"></p>
@@ -407,7 +449,7 @@ VIZ.attnsteps = el => {
   const WORDS = ['Your', 'journey', 'starts', 'with', 'one', 'step'];
   const XE = [[0.43, 0.15, 0.89], [0.55, 0.87, 0.66], [0.57, 0.85, 0.64], [0.22, 0.58, 0.33], [0.77, 0.25, 0.10], [0.05, 0.80, 0.55]];
   let q = 1, causal = false;
-  el.innerHTML = `<p class="vk">Try it · sections 3.3 and 3.5</p><p class="vt">Attention by hand: scores, softmax, weighted sum</p>
+  el.innerHTML = `<p class="vk">Sections 3.3 and 3.5</p><p class="vt">Attention by hand: scores, softmax, weighted sum</p>
     <p>No trainable weights yet, as in section 3.3. Pick the query word and follow its three steps; every number is recomputed.</p>
     <span class="lab">Query word</span><div class="seg" id="asQ">${WORDS.map((w, i) => `<button data-v="${i}">${w}</button>`).join('')}</div>
     <label class="chk"><input type="checkbox" id="asC"> Causal mask (section 3.5): hide the words after the query</label>
@@ -437,7 +479,7 @@ VIZ.attnsteps = el => {
 VIZ.layernorm = el => {
   const BOOK = [0.2260, 0.3470, 0.0000, 0.2216, 0.0000, 0.0000];
   const S = {v: BOOK.slice(), unb: true, g: 1, b: 0};
-  el.innerHTML = `<p class="vk">Try it · section 4.2</p><p class="vt">Layer normalization on one token's numbers</p>
+  el.innerHTML = `<p class="vk">Section 4.2</p><p class="vt">Layer normalization on one token's numbers</p>
     <p>The book's first example: six activations after a linear layer and ReLU. Normalization moves them to mean 0 and scales them to variance 1. The trainable scale and shift can then move them again. Edit any number.</p>
     <div class="grid6">${S.v.map((x, i) => `<div class="f"><label for="ln${i}">x${i + 1}</label><input type="number" id="ln${i}" step="0.01"></div>`).join('')}</div>
     <div class="row"><div class="f"><label for="lnG">Scale <output id="lnGv"></output></label><input type="range" id="lnG" min="0" max="3" step="0.1"></div>
@@ -497,7 +539,7 @@ VIZ.shortcut = el => {
   const G = {without: [0.00020173587836325169, 0.0001201116101583466, 0.0007152041653171182, 0.001398873864673078, 0.005049646366387606],
              with: [0.22169792652130127, 0.20694105327129364, 0.32896995544433594, 0.2665732502937317, 1.3258541822433472]};
   let show = 'both';
-  el.innerHTML = `<p class="vk">Try it · section 4.4</p><p class="vt">Gradients with and without shortcuts</p>
+  el.innerHTML = `<p class="vk">Section 4.4</p><p class="vt">Gradients with and without shortcuts</p>
     <p>One backward pass through the book's five-layer network. Each dot is the average size of one layer's weight gradients. The axis is logarithmic: each gridline is ten times the one before.</p>
     <div class="seg" id="scShow"><button data-v="both">Both</button><button data-v="without">Without shortcuts</button><button data-v="with">With shortcuts</button></div>
     <p class="legend small"><span><span class="sw s2"></span>without shortcuts</span><span><span class="sw s1"></span>with shortcuts</span></p>
@@ -539,7 +581,7 @@ VIZ.xent = el => {
                  [-6.452 / Math.LN10, 'validation', 'The validation loss at the end of chapter 5, 6.452: the model learned little that carries over to new text'],
                  [-0.391 / Math.LN10, 'training', 'The training loss at the end of chapter 5, 0.391: on text it has memorised, the model is nearly sure']];
   let lp = MARKS[1][0];
-  el.innerHTML = `<p class="vk">Try it · section 5.1</p><p class="vt">The loss is −ln p, the perplexity is 1 / p</p>
+  el.innerHTML = `<p class="vk">Section 5.1</p><p class="vt">The loss is −ln p, the perplexity is 1 / p</p>
     <p>Slide the probability the model gives to the correct next token. Cross-entropy is minus its natural logarithm. Averaged over every position of every batch, that is the loss that training lowers.</p>
     <div class="f"><label for="xeP">Probability of the correct token <output id="xePv"></output></label><input type="range" id="xeP" min="-5" max="0" step="0.01"></div>
     <div class="kpis"><div><b id="xeA"></b><span>probability p</span></div><div><b id="xeL"></b><span>loss, −ln p</span></div><div><b id="xeX"></b><span>perplexity, 1 / p</span></div></div>
@@ -566,7 +608,7 @@ VIZ.xent = el => {
 /* Chapter 6: which output position the classifier reads (section 6.5) */
 VIZ.lasttoken = el => {
   let words = ['Do', 'you', 'have', 'time'], pad = false, row = null;
-  el.innerHTML = `<p class="vk">Try it · section 6.5</p><p class="vt">Why the classifier reads the last token</p>
+  el.innerHTML = `<p class="vk">Section 6.5</p><p class="vt">Why the classifier reads the last token</p>
     <p>Under the causal mask, each position attends only to itself and the tokens before it. Select a position to see what it has read. Only the last one has read the whole message.</p>
     <div class="f" style="max-width:420px"><label for="ltIn">Message (split at spaces here; GPT-2 uses its BPE tokens)</label><input type="text" id="ltIn" value="Do you have time" autocomplete="off"></div>
     <label class="chk"><input type="checkbox" id="ltPad"> Pad with end-of-text tokens (50256), as section 6.3 does</label>
@@ -602,7 +644,7 @@ VIZ.template = el => {
                ['Translate the sentence into French.', 'The cat is sleeping.', 'Le chat dort.'],
                ['Name three planets of the solar system.', '', 'Mercury, Venus and Earth.']];
   const S = {style: 'alpaca', mask: false, ins: PRE[0][0], inp: PRE[0][1], out: PRE[0][2]};
-  el.innerHTML = `<p class="vk">Try it · section 7.2</p><p class="vt">One entry, written into a prompt template</p>
+  el.innerHTML = `<p class="vk">Section 7.2</p><p class="vt">One entry, written into a prompt template</p>
     <p>Change the entry or the template and watch the training text change. The highlighted part is the response the model learns to write; the end-of-text token after it teaches the model to stop.</p>
     <div class="row" id="tpP">${PRE.map((p, i) => `<button data-i="${i}">${esc(p[0].split(' ').slice(0, 3).join(' '))}…</button>`).join('')}</div>
     <div class="tplf"><div class="f"><label for="tpI">Instruction</label><textarea id="tpI" rows="2"></textarea></div><div class="f"><label for="tpN">Input (optional)</label><textarea id="tpN" rows="2"></textarea></div><div class="f"><label for="tpO">Response</label><textarea id="tpO" rows="2"></textarea></div></div>
@@ -634,7 +676,7 @@ VIZ.template = el => {
 /* Appendix D: gradient clipping by norm (section D.3) */
 VIZ.clip = el => {
   const S = {x: 3, y: 4, max: 1};
-  el.innerHTML = `<p class="vk">Try it · section D.3</p><p class="vt">Gradient clipping keeps the direction and caps the length</p>
+  el.innerHTML = `<p class="vk">Section D.3</p><p class="vt">Gradient clipping keeps the direction and caps the length</p>
     <p>A gradient with two numbers, drawn as an arrow. If its length (the L2 norm) is above the limit, every number is divided by the same factor so the length equals the limit. The book's matrix [[1, 2], [2, 4]] has norm 5 too, so it is also divided by 5.</p>
     <div class="two">
       <div>

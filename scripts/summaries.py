@@ -225,6 +225,14 @@ def section_id(key: str, heading: str) -> str:
     return f"s-{m.group(1).lower()}-{m.group(2)}" if m else f"ch-{key.lower()}-{slug(heading)}"
 
 
+def heading_html(text: str, fmt=None) -> str:
+    """'3.4 · Self-attention…' → the section number in its own span, then the title; other headings as written.
+    The contents pass fmt=esc: a link inside their own links would not be valid HTML."""
+    fmt = fmt or inline
+    m = re.match(r"^([0-9A-Z]+\.\d+) · (.+)$", text)
+    return f'<span class="sn">{m.group(1)}</span> {fmt(m.group(2))}' if m else fmt(text)
+
+
 def list_html(kind: str, items: list) -> str:
     lis = "".join(f"<li>{inline(text)}{list_html(*sub) if sub else ''}</li>" for text, sub in items)
     return f"<{kind}>{lis}</{kind}>"
@@ -259,7 +267,7 @@ def blocks_html(key: str, blocks: list[tuple]) -> str:
             tag = {2: "h3", 3: "h4", 4: "h5"}[level]
             hid = (f"ch-{key.lower()}-{SECTION_IDS[next(j for j, s in enumerate(SECTIONS) if s in text)]}"
                    if level == 2 and any(s in text for s in SECTIONS) else section_id(key, text))
-            out.append(f'<{tag} id="{hid}">{inline(text)}</{tag}>')
+            out.append(f'<{tag} id="{hid}">{heading_html(text)}</{tag}>')
         elif kind == "p":
             out.append(f"<p>{inline(b[1])}</p>")
         elif kind == "img":
@@ -272,7 +280,7 @@ def blocks_html(key: str, blocks: list[tuple]) -> str:
                        f'onerror="this.onerror=null;this.src=\'../{attr(src)}\'">{cap}</figure>')
         elif kind == "quote":
             text = re.sub(r"^\*\*In one sentence:\*\*\s*", "", b[1])
-            out.append(f'<p class="one"><span class="onel">In one sentence</span>{inline(text)}</p>')
+            out.append(f'<p class="one"><span class="sr">In one sentence: </span>{inline(text)}</p>')
         elif kind == "table":
             head, rows = b[1], b[2]
             if head[0] == "Before" and head[-1] == "Next" and len(rows) == 1:
@@ -303,7 +311,7 @@ def chapter_html(key: str, file: str, notebook: str | None, what: str) -> tuple[
     title, blocks = read(file)
     kicker, name = chapter_parts(title)
     body = blocks_html(key, blocks)
-    nb = (f' · <a href="{attr(notebook_url(notebook))}" target="_blank" rel="noopener">notebook {esc(notebook)}'
+    nb = (f'<a class="nb" href="{attr(notebook_url(notebook))}" target="_blank" rel="noopener">Notebook {esc(notebook)}'
           f'<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a>') if notebook else ""
     demo = HUB_DEMO.get(key)
     links = [f'<a class="btn" href="{attr(notebook_url(notebook))}" target="_blank" rel="noopener">Open the notebook'
@@ -314,7 +322,7 @@ def chapter_html(key: str, file: str, notebook: str | None, what: str) -> tuple[
                  f'{"stop" if key == "X" else what.split()[0].lower()}</a>')
     subs = [(section_id(key, b[2]), b[2]) for b in blocks if b[0] == "h" and b[1] == 3 and re.match(r"^[0-9A-Z]+\.\d+ ", b[2])]
     html_ = (f'<section class="chap" id="ch-{key}" data-key="{attr(key)}" aria-labelledby="ch-{key}-t">\n'
-             f'<p class="k">{esc(kicker)}{nb}</p>\n<h2 id="ch-{key}-t">{esc(name)}</h2>\n{body}\n'
+             f'<p class="k"><span>{esc(kicker)}</span>{nb}</p>\n<h2 id="ch-{key}-t">{esc(name)}</h2>\n{body}\n'
              f'<div class="row go">{"".join(links)}</div>\n</section>')
     return html_, name, subs
 
@@ -323,11 +331,12 @@ def toc_html(entries: list[tuple[str, str, str, list[tuple[str, str]]]]) -> str:
     items = []
     for key, what, name, subs in entries:
         short = {"Beyond the book": "Beyond"}.get(what, what.replace("Chapter ", "Ch ").replace("Appendix ", "App "))
-        sub = "".join(f'<li><a href="#{sid}">{esc(t)}</a></li>' for sid, t in subs)
+        sub = "".join(f'<li><a href="#{sid}">{heading_html(t, esc)}</a></li>' for sid, t in subs)
         sub = f'<ol class="sub">{sub}</ol>' if sub else ""
-        items.append(f'<li data-key="{attr(key)}"><a href="#ch-{key}"><span class="tk">{esc(short)}</span> '
-                     f'<span class="tn">{esc(name)}</span></a>{sub}</li>')
-    return '<p class="toch">Contents</p><ol class="top">' + "".join(items) + "</ol>"
+        mark = "+" if key == "X" else key
+        items.append(f'<li data-key="{attr(key)}"><a href="#ch-{key}"><span class="no" aria-hidden="true">{esc(mark)}</span>'
+                     f'<span class="tk">{esc(short)}</span> <span class="tn">{esc(name)}</span></a>{sub}</li>')
+    return '<ol class="top">' + "".join(items) + "</ol>"
 
 
 def write_book(template: Path, shared_css_from: Path, out: Path) -> None:

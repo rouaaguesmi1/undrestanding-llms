@@ -4,327 +4,431 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The book as a scroll · LLM from scratch hub</title>
-<meta name="description" content="Every chapter of Build a Large Language Model (From Scratch) told as one illustrated story in plain words: what each section does and why, the figures that explain it, live demos of attention, embeddings, layer normalization, cross-entropy, prompt templates and gradient clipping, numbers to remember, common mistakes and self-test questions, with a link to each chapter's notebook. Sky-blue bands, white panels and orange highlights; a long-form study guide.">
+<meta name="description" content="Every chapter of Build a Large Language Model (From Scratch) told as one illustrated story in plain words: what each section does and why, the figures that explain it, live demos of attention, embeddings, layer normalization, cross-entropy, prompt templates and gradient clipping, numbers to remember, common mistakes and self-test questions, with a link to each chapter's notebook. Readable in day or night mode.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f3f6f1">
+<script>(()=>{let t;try{t=localStorage.getItem('llmfs.theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;document.querySelector('meta[name="theme-color"]').content=t==='dark'?'#141d19':'#f3f6f1'})()</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..600&family=Atkinson+Hyperlegible+Next:wght@400..700&family=Atkinson+Hyperlegible+Mono:wght@400..600&display=swap">
 <style>
+/* Day: engineering computation paper. Night: a chalkboard. One raspberry marker for whatever is chosen. */
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e6eef7);--mute:light-dark(#4a5c72,#a5b6ca);
---line:light-dark(#d5dee8,#24384f);--sky:light-dark(#4fb3e8,#123a5c);--acc:#ff7a1a;
---chip:light-dark(#e6f2fb,#15304c);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);
---grid:light-dark(#e7e7e7,#22364d);--axis:light-dark(#c2c2c2,#4a5f78);
---hlo:light-dark(#eef5fd,#10263d);--hhi:light-dark(#0e3d7e,#9dc8f7);--hon:light-dark(#ffffff,#0b1726);
---frz:light-dark(#dfe6ee,#2a3e56)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+--bg:light-dark(#f3f6f1,#141d19);--raise:light-dark(#ffffff,#1b2621);
+--ink:light-dark(#16201b,#e6ece7);--mute:light-dark(#556259,#9fb0a6);
+--line:light-dark(#dbe2d8,#2c3933);--chip:light-dark(#e7ece4,#22302a);
+--acc:light-dark(#c2266e,#e3679a);--acc-ink:light-dark(#ffffff,#141d19);--mark:light-dark(#f6dbe7,#3a2431);
+--s1:light-dark(#2f62c7,#4b9edf);--s2:light-dark(#b86a0a,#c98f2e);
+--grid:light-dark(#e4eae1,#26332d);--axis:light-dark(#b9c3b6,#4a5a51);--paper-grid:light-dark(#e3eae0,#1e2a25);
+--hlo:light-dark(#eef3f8,#1c2733);--hhi:light-dark(#1f3f8f,#8fc6f0);--hon:light-dark(#ffffff,#141d19);
+--frz:light-dark(#dfe5dc,#2b3933);--surface:var(--bg);
+--serif:Literata,Georgia,"Times New Roman",serif;
+--sans:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:"Atkinson Hyperlegible Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+--r1:6px;--r2:10px;--r3:16px;--ease:cubic-bezier(.2,.7,.2,1);--pad:max(5vw,16px);--page-scheme:light dark}
+:root[data-theme=light]{color-scheme:light;--page-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--page-scheme:dark}
+@property --board{syntax:"<color>";inherits:true;initial-value:#1e2f27}
+:root{--board:light-dark(#1e2f27,#0d1713)}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Outfit,Inter,system-ui,sans-serif;font-weight:600;line-height:1.05;margin:0 0 .45em;letter-spacing:-.01em}
-h1{font-size:clamp(34px,5.4vw,52px)}
-h2{font-size:clamp(26px,3.3vw,36px);max-width:30ch}
-h3{font-size:20px;line-height:1.2;margin:1.6em 0 .5em}
-p{margin:0 0 .85em;max-width:68ch}
-a{color:inherit;text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:3px}
-code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
-code{overflow-wrap:anywhere}
+html{scroll-padding-top:84px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip}
+::selection{background:var(--mark);color:var(--ink)}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.1;margin:0 0 .45em;letter-spacing:-.012em;text-wrap:balance}
+h1{font-size:clamp(30px,3.4vw,40px)}
+h2{font-size:clamp(28px,3.3vw,40px);max-width:32ch}
+h3{font-size:21px;line-height:1.25;margin:1.7em 0 .5em;letter-spacing:-.006em}
+p{margin:0 0 .9em;max-width:68ch;text-wrap:pretty}
+a{color:inherit;text-decoration-color:color-mix(in srgb,var(--acc) 55%,transparent);text-decoration-thickness:1.5px;text-underline-offset:.2em;transition:text-decoration-color .16s}
+a:hover{text-decoration-color:var(--acc);text-decoration-thickness:2px}
+code,kbd,pre{font-family:var(--mono)}
+code{font-size:.9em;overflow-wrap:anywhere}
 pre,.scroll{overflow-x:auto}
-pre{background:var(--chip);border-radius:10px;padding:14px 16px;font-size:14px;line-height:1.5;margin:0}
+pre{background:var(--chip);border-radius:var(--r2);padding:14px 16px;font-size:14px;line-height:1.55;margin:0}
+pre code{font-size:inherit}
 svg{max-width:100%}
 figure{margin:0}
 figcaption{font-size:14px;color:var(--mute);margin-top:12px;max-width:68ch}
-.band{padding-block:clamp(32px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.band{padding-block:clamp(48px,6.5vw,96px);padding-left:max(var(--pad),env(safe-area-inset-left,0px));padding-right:max(var(--pad),env(safe-area-inset-right,0px))}
 .in{max-width:1240px;margin-inline:auto}
-.sky{background:var(--sky)}
 .rule{border-top:1px solid var(--line)}
 .small{font-size:14px}
 .mute{color:var(--mute)}
-.sky .mute,.sky figcaption{color:inherit}
-.lede{font-size:clamp(17px,1.6vw,19px)}
-.big{font:600 clamp(26px,3vw,34px)/1.1 Outfit,Inter,sans-serif;margin:.2em 0 .3em}
+.lede{font-size:clamp(17px,1.5vw,19px);line-height:1.55}
+.big{font:600 clamp(28px,3vw,36px)/1.1 var(--serif);font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.012em;margin:.15em 0 .3em}
 .nowrap{white-space:nowrap}
-button,select,input{font:inherit;font-size:16px;color:inherit}
-button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:500;text-decoration:none}
-button:hover,.btn:hover{border-color:var(--ink)}
-.pri,button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.sky .btn:not(.pri){background:transparent;border-color:var(--ink)}
-button.link{display:inline;min-height:0;padding:0 2px;border:0;background:none;color:inherit;text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:3px;font-weight:500}
-select,input[type=number],input[type=text],input[type=search]{min-height:44px;width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-input[type=range]{width:100%;min-height:44px;accent-color:var(--acc);margin:0}
-input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);margin:0;flex:none}
-:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-label,.lab{display:block;font-size:14px;color:var(--mute);font-weight:500}
-.sky label,.sky .lab{color:var(--ink)}
-label.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;color:var(--ink);cursor:pointer}
-output{color:var(--ink);font-weight:600}
-.f{display:grid;gap:2px}
-.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:12px 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ext{display:inline-block;font-size:.85em;margin-left:3px}
+button,select,input,textarea{font:inherit;color:inherit}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:var(--r2);border:1px solid var(--line);background:var(--raise);color:var(--ink);cursor:pointer;font-size:15.5px;font-weight:600;line-height:1.2;text-decoration:none;transition:background-color .16s,border-color .16s,color .16s,transform .12s var(--ease)}
+button:hover,.btn:hover{border-color:color-mix(in srgb,var(--ink) 40%,var(--line))}
+button:active,.btn:active{transform:translateY(1px)}
+.pri{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.pri:hover{background:color-mix(in srgb,var(--ink) 82%,var(--acc));border-color:color-mix(in srgb,var(--ink) 82%,var(--acc))}
+button[aria-pressed=true]{background:var(--mark);border-color:var(--acc);color:var(--ink)}
+button.link{display:inline;min-height:0;padding:0 1px;border:0;border-radius:2px;background:none;color:inherit;font:inherit;font-weight:600;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--acc) 55%,transparent);text-decoration-thickness:1.5px;text-underline-offset:.2em}
+button.link:hover{text-decoration-color:var(--acc);text-decoration-thickness:2px}
+button.link:active{transform:none}
+select,input[type=number],input[type=text],input[type=search],textarea{min-height:44px;width:100%;padding:8px 12px;border-radius:var(--r2);border:1px solid var(--line);background:var(--raise);color:var(--ink);font-size:16px;transition:border-color .16s}
+select{cursor:pointer}
+select:hover,input[type=number]:hover,input[type=text]:hover,input[type=search]:hover,textarea:hover{border-color:color-mix(in srgb,var(--ink) 35%,var(--line))}
+input[type=range]{width:100%;min-height:44px;accent-color:var(--acc);margin:0;cursor:pointer}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);margin:0;flex:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+label,.lab{display:block;font-size:14px;color:var(--mute);font-weight:600}
+label.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;font-weight:400;color:var(--ink);cursor:pointer}
+output{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.f{display:grid;gap:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:end;margin:14px 0}
 .row>.f{flex:1 1 160px}
 .row>.f.narrow{flex:0 1 130px}
 .grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:clamp(24px,4vw,56px);align-items:start}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-kbd{border:1px solid currentColor;border-radius:5px;padding:0 5px;font-size:13px}
-#tip{position:fixed;z-index:50;max-width:300px;padding:8px 10px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;pointer-events:none;white-space:pre-line;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+kbd{border:1px solid currentColor;border-radius:5px;padding:0 5px;font-size:12.5px;line-height:1.5;opacity:.75}
+#tip{position:fixed;z-index:50;max-width:300px;padding:8px 11px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.45;pointer-events:none;white-space:pre-line}
 #tip[hidden]{display:none}
+/* a sheet of paper for anything you can change: the page is the desk */
+.sheet{--surface:var(--raise);background:var(--raise);border:1px solid var(--line);border-radius:var(--r3);padding:clamp(16px,2.2vw,26px)}
+.sheet>:first-child{margin-top:0}.sheet>:last-child{margin-bottom:0}
 
-.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-areas:"intro panel" "more panel";gap:0 clamp(24px,4vw,64px)}
-.intro{grid-area:intro;align-self:end}
-.more{grid-area:more;align-self:start}
-.hero>figure{grid-area:panel;align-self:center}
-@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "panel" "more";row-gap:20px}}
-.panel{background:var(--bg);color:var(--ink);border-radius:18px;padding:clamp(16px,2.4vw,28px);box-shadow:0 24px 48px -28px rgba(8,24,44,.55)}
-.sent{font:600 clamp(24px,3vw,32px)/1.15 Outfit,Inter,sans-serif;margin:0 0 14px}
-.sent b{font-weight:600;border-bottom:5px solid var(--acc)}
-.br{display:grid;grid-template-columns:4.8em minmax(0,1fr) 3.8em 3.2em;gap:10px;align-items:center;min-height:32px;font-variant-numeric:tabular-nums}
-.br.h{min-height:0;font-size:13px;color:var(--mute);margin-bottom:2px}
+/* ---------- the bar: sections, and the day / night switch ---------- */
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;height:60px;padding-left:max(var(--pad),env(safe-area-inset-left,0px));padding-right:max(var(--pad),env(safe-area-inset-right,0px));background:color-mix(in srgb,var(--bg) 84%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);border-bottom:1px solid transparent;transition:border-color .25s}
+.bar.stuck{border-bottom-color:var(--line)}
+.brand{flex:none;font:600 18px/1 var(--serif);letter-spacing:-.01em;text-decoration:none;padding:12px 0;margin-right:4px;white-space:nowrap}
+.bar nav{position:relative;flex:1;display:flex;gap:2px;margin-left:-12px;padding:0 28px 0 12px;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 28px),transparent)}
+.bar nav::-webkit-scrollbar{display:none}
+.bar nav a{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 9px;border-radius:999px;color:var(--mute);font-size:15px;font-weight:600;text-decoration:none;transition:color .16s,background-color .25s}
+.bar nav a:hover{color:var(--ink)}
+.bar nav a.on{color:var(--ink);background:var(--mark)}
+@media(max-width:1180px){.brand{display:none}}
+.theme{position:relative;flex:none;width:44px;height:44px;min-height:0;padding:0;border-radius:50%}
+.theme[aria-pressed]{background:var(--raise);border-color:var(--line);color:var(--ink)}
+.theme:hover{border-color:var(--acc)}
+.theme svg{position:absolute;inset:0;margin:auto;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:opacity .3s var(--ease),transform .5s var(--ease)}
+.theme .sun,:root[data-theme=dark] .theme .moon{opacity:0;transform:rotate(-90deg) scale(.4)}
+:root[data-theme=dark] .theme .sun{opacity:1;transform:none}
+:root:not([data-theme]) .theme{display:none}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.42s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+
+/* ---------- the hero: a GPT finishing the book's sentence ---------- */
+.paper{position:relative;isolation:isolate}
+.paper::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(var(--paper-grid) 1px,transparent 1px),linear-gradient(90deg,var(--paper-grid) 1px,transparent 1px);background-size:28px 28px;background-position:-1px -1px;-webkit-mask-image:linear-gradient(180deg,#000 25%,transparent 92%);mask-image:linear-gradient(180deg,#000 25%,transparent 92%)}
+.hero{padding-top:clamp(24px,3vw,44px)}
+.masthead{max-width:780px}
+.masthead .lede{margin-bottom:0}
+.sent{font:500 clamp(40px,6.4vw,86px)/1.06 var(--serif);letter-spacing:-.028em;margin:clamp(26px,3.6vw,48px) 0 clamp(20px,2.6vw,36px);max-width:none;text-wrap:wrap}
+.tokw{display:inline-block;min-width:calc(7ch + .44em);padding:.04em .22em .1em;border-radius:.14em;background:var(--mark);color:var(--acc);font:500 .8em/1.12 var(--mono);letter-spacing:-.02em;text-align:center;vertical-align:.05em}
+.deck{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,4vw,64px);align-items:start}
+@media(max-width:900px){.deck{grid-template-columns:minmax(0,1fr)}}
+.more .cta{margin:20px 0 22px}
+.br{display:grid;grid-template-columns:5.6em minmax(0,1fr) 4em 3.4em;gap:10px;align-items:center;min-height:29px;font-variant-numeric:tabular-nums}
+.br>span:first-child{font:14.5px var(--mono)}
+.br.h{min-height:0;margin-bottom:4px;font-size:13px;font-weight:600;color:var(--mute)}
+.br.h>span:first-child{font:inherit}
 .br .v{text-align:right}
 .tr{height:14px;border-left:1px solid var(--axis)}
 .tr i{display:block;height:100%;background:var(--s1);border-radius:0 4px 4px 0}
+.br .tr{height:10px}
 .br.on i{background:var(--acc)}
 .br.on>span:first-child{font-weight:700}
 .br.cut{color:var(--mute)}
 
-nav.scroll{display:flex;gap:2px;white-space:nowrap;background:var(--bg);border-bottom:1px solid var(--line);padding-inline:max(5vw,16px)}
-nav.scroll a{flex:none;display:inline-flex;align-items:center;min-height:48px;padding:0 12px;text-decoration:none;font-weight:500}
-nav.scroll a:hover{text-decoration:underline;text-decoration-color:var(--acc)}
-@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
-
-.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:40px 28px;margin-top:28px}
-.step{border-top:2px solid var(--ink);padding-top:14px;display:flex;flex-direction:column}
-.step h3{margin:.3em 0 .45em}
-.step .k{font-size:14px;color:var(--mute);margin:0}
-.step .k a{color:var(--ink);font-weight:500;white-space:nowrap}
-.step .sum{font-weight:600;margin-top:-.3em}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.ext{font-size:.85em;margin-left:2px}
-.step .num b{font:600 18px/1.2 Outfit,Inter,sans-serif}
-.step .links{font-size:14px}
+/* ---------- the roadmap ---------- */
+.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:52px 32px;margin-top:40px}
+.step{display:flex;flex-direction:column;padding-top:14px;border-top:1px solid var(--ink)}
+.step .k{display:flex;align-items:baseline;gap:8px;margin:0;font-size:14px;font-weight:600;color:var(--mute)}
+.step .no{font:500 46px/1 var(--serif);color:var(--ink);letter-spacing:-.02em;font-variant-numeric:lining-nums}
+.step h3{margin:.45em 0 .4em;font-size:22px}
+.step .num b{font:600 19px/1.2 var(--serif);font-variant-numeric:lining-nums}
+.go2{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 .7em;font-weight:600}
+.res{list-style:none;padding:0;margin:0 0 1em;font-size:14.5px;color:var(--mute)}
+.res li{margin:0 0 .3em}
+.res a{color:var(--ink)}
 .step .prog{margin-top:auto;padding-top:6px}
-.step .prog .row{margin:8px 0 0}
-.pb{height:8px;background:var(--chip);border-radius:4px;overflow:hidden;margin-bottom:6px}
-.pb i{display:block;height:100%;background:var(--acc)}
+.step .prog .row{margin:10px 0 0}
+.step .prog button{min-height:40px;padding:6px 14px;font-size:14.5px}
+.cells{display:flex;gap:2px;height:10px;margin:0 0 8px}
+.cells i{flex:1 1 0;border-radius:2px;background:var(--chip)}
+.cells .b1{background:color-mix(in oklch,var(--hhi) 22%,var(--hlo))}
+.cells .b2{background:color-mix(in oklch,var(--hhi) 40%,var(--hlo))}
+.cells .b3{background:color-mix(in oklch,var(--hhi) 58%,var(--hlo))}
+.cells .b4{background:color-mix(in oklch,var(--hhi) 80%,var(--hlo))}
+.cells .b5{background:var(--hhi)}
 
+/* ---------- explorers ---------- */
 .hm{display:grid;grid-template-columns:auto repeat(6,minmax(38px,1fr));gap:3px;font-variant-numeric:tabular-nums;min-width:320px}
 .hm .hd{text-align:center;color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;padding-bottom:4px;align-self:end}
-.hm .rh{min-height:40px;padding:0 10px 0 0;border:0;border-radius:0;background:none;color:var(--ink);justify-content:flex-end}
-.hm .rh[aria-pressed=true]{background:none;color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:3px;text-underline-offset:4px}
+.hm .rh{min-height:40px;padding:0 10px 0 0;border:0;border-radius:0;background:none;color:var(--ink);justify-content:flex-end;font-weight:500}
+.hm .rh[aria-pressed=true]{background:none;color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:3px;text-underline-offset:5px}
 .hm .c{display:grid;place-items:center;min-height:40px;border-radius:4px;background:color-mix(in oklch,var(--hhi) var(--f),var(--hlo));font-size:13px}
 .hm .c.hi{color:var(--hon)}
 .hm .c.sel{box-shadow:inset 0 0 0 2px var(--acc)}
 .hm .c.m{background:repeating-linear-gradient(135deg,var(--line) 0 2px,transparent 2px 7px)}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
-th,td{text-align:left;padding:7px 12px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:14px;color:var(--mute);font-weight:500}
+th,td{text-align:left;padding:8px 14px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13.5px;color:var(--mute);font-weight:600}
 td.n,th.n{text-align:right}
 td.wb{width:38%;vertical-align:middle}
-td.wb i{display:block;height:12px;background:var(--s1);border-radius:0 4px 4px 0}
-
-.hr{margin:0 0 12px}
+td.wb i{display:block;height:10px;background:var(--s1);border-radius:0 4px 4px 0}
+.hr{margin:0 0 14px}
 .hl{display:flex;justify-content:space-between;gap:12px;font-size:15px}
 .hl .v{font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
-.hr .tr{height:12px;margin-top:4px}
+.hr .tr{height:10px;margin-top:5px}
 .hr.acc .tr i{background:var(--acc)}
-.sky .hr .tr i{background:var(--ink)}
-.sky .hr.acc .tr i{background:var(--acc)}
-
-.tok{display:inline-block;margin:2px 3px 2px 0;padding:2px 7px;border-radius:6px;background:var(--chip);font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre}
-.tok.new{background:var(--acc);color:#10223a}
+.tok{display:inline-block;margin:2px 3px 2px 0;padding:2px 7px;border-radius:6px;background:var(--chip);font:14px/1.5 var(--mono);white-space:pre}
+.tok.new{background:var(--acc);color:var(--acc-ink)}
 .pair{display:grid;grid-template-columns:1.4em minmax(0,1fr);gap:4px 8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-.pair .lab{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.pair .lab{font-family:var(--mono)}
 .mat{display:inline-grid;grid-template-columns:repeat(var(--c),minmax(3.6em,auto));gap:3px;margin:4px 0 14px}
-.mat span{padding:6px;text-align:center;border-radius:6px;font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.mat span{padding:6px;text-align:center;border-radius:6px;font:14px var(--mono)}
 .mat .t{background:var(--chip)}
 .mat .p{border:1px dashed var(--axis);color:var(--mute)}
-.mat .e{background:var(--acc);color:#10223a}
+.mat .e{background:var(--acc);color:var(--acc-ink)}
 .mat .x{color:var(--mute);background:repeating-linear-gradient(135deg,var(--line) 0 2px,transparent 2px 7px)}
-.key span{display:inline-block;padding:0 6px;border-radius:5px;font:13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-
+.key span{display:inline-block;padding:0 6px;border-radius:5px;font:13px var(--mono)}
 svg.ch{display:block;width:100%;overflow:visible;touch-action:pan-y}
-.ch text{fill:var(--mute);font:13px Inter,system-ui,sans-serif}
-.ch .dl{fill:var(--ink);font-weight:600}
+.ch text{fill:var(--mute);font:13px var(--sans)}
+.ch .dl{fill:var(--ink);font-weight:700}
 .ch .gl{stroke:var(--grid)}
 .ch .ax{stroke:var(--axis)}
-.ch .mk{stroke:var(--ink);stroke-dasharray:4 4;opacity:.55}
+.ch .mk{stroke:var(--ink);stroke-dasharray:4 4;opacity:.5}
 .ch path{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .ch .s1{stroke:var(--s1)}.ch .s2{stroke:var(--s2)}
 .ch .hd.s1{fill:var(--s1)}.ch .hd.s2{fill:var(--s2)}
-.ch .hd{stroke:var(--bg);stroke-width:2}
-.ch .dot{fill:var(--bg);stroke-width:2}
+.ch .hd{stroke:var(--surface);stroke-width:2}
+.ch .dot{fill:var(--surface);stroke-width:2}
 .ch .xh{stroke:var(--mute);stroke-dasharray:3 3}
 svg.lora{display:block;width:100%}
 .lora .w{fill:var(--frz);stroke:var(--ink)}
 .lora .a{fill:var(--acc);stroke:var(--ink)}
-.lora text{fill:var(--ink);font:13px Inter,system-ui,sans-serif}
-.lora .op{font:600 22px Inter,system-ui,sans-serif}
+.lora text{fill:var(--ink);font:13px var(--sans)}
+.lora text.mute{fill:var(--mute)}
+.lora .op{font:600 22px var(--sans)}
 
-.qz{align-items:center}
+/* ---------- the quiz: a card on a chalkboard, by day and by night ---------- */
+.board{--surface:var(--board);color-scheme:dark;background:var(--board);color:var(--ink)}
+.board .panel{color-scheme:var(--page-scheme);--surface:var(--raise)}
+.panel{background:var(--raise);color:var(--ink);border:1px solid var(--line);border-radius:var(--r3);padding:clamp(18px,2.6vw,30px)}
+.qz{align-items:start}
+#qMeta{display:flex;flex-wrap:wrap;gap:6px}
+#qMeta .tag{margin:0}
 #qPanel{min-height:340px;display:flex;flex-direction:column}
 #qPanel:focus{outline:none}
-#qPanel:focus-visible{outline:3px solid var(--acc)}
-.qq{font:500 clamp(20px,2.2vw,24px)/1.35 Outfit,Inter,sans-serif;margin:.3em 0 .8em}
-.ans{border-top:1px solid var(--line);padding-top:12px;font-size:17px}
+#qPanel:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.qq{font:500 clamp(21px,2.3vw,26px)/1.35 var(--serif);letter-spacing:-.006em;margin:.35em 0 .8em}
+.ans{border-top:1px solid var(--line);padding-top:14px;font-size:17px}
 #qBtns{margin-top:auto}
 
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
-.chips button{padding:6px 12px}
+/* ---------- look it up ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.chips button{min-height:40px;padding:6px 14px;border-radius:999px;font-size:14.5px}
 details.cx{border-bottom:1px solid var(--line)}
-details.cx summary{cursor:pointer;padding:11px 0;min-height:44px}
-.tag{font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:0 8px;margin:0 4px;white-space:nowrap}
+details.cx>summary{position:relative;display:block;cursor:pointer;list-style:none;padding:11px 4px 11px 26px;min-height:44px}
+details.cx>summary::-webkit-details-marker{display:none}
+details.cx>summary::before{content:"";position:absolute;left:5px;top:20px;width:7px;height:7px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(-45deg);transition:transform .25s var(--ease),border-color .16s}
+details.cx[open]>summary::before{transform:translate(1px,-2px) rotate(45deg)}
+details.cx>summary:hover::before{border-color:var(--acc)}
+.tag{display:inline-block;font-size:12.5px;line-height:1.5;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:0 8px;margin:0 8px;white-space:nowrap;vertical-align:1px}
 .sh{color:var(--mute)}
-details.cx .body{padding:0 0 14px 18px}
-.letter{font:600 22px Outfit,Inter,sans-serif;margin:26px 0 2px}
+details.cx .body{padding:0 0 16px 26px}
+details:not(.cx)>summary{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;font-weight:600}
+.letter{font:600 26px/1 var(--serif);margin:30px 0 6px}
 ol,ul{padding-left:1.3em;margin:0 0 1em}
 li{margin:0 0 .5em;max-width:68ch}
-@media(prefers-reduced-motion:no-preference){.tr i,.pb i{transition:width .25s ease}}
+li::marker{color:var(--mute)}
+.foot{border-top:1px solid var(--line);padding-block:44px 60px;color:var(--mute)}
+.foot a,.foot code,.foot cite{color:var(--ink)}
 
-/* ---------- the scroll ---------- */
-html{scroll-padding-top:24px}
-.progress{position:fixed;top:0;left:0;right:0;height:4px;z-index:30;pointer-events:none}
+/* ---------- motion: one opening, then only answers to what you do ---------- */
+@media(prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth}
+  .tr i,td.wb i{transition:width .4s var(--ease),background-color .25s}
+  .hero.intro #ntBars .tr i{transition:none;transform-origin:left;animation:grow .9s var(--ease) both;animation-delay:calc(var(--i,0) * 60ms + .15s)}
+  .hero.intro .tokw{animation:tokIn .7s var(--ease) .8s both}
+  .tokw.swap{animation:swap .34s var(--ease)}
+  .ans:not([hidden]),#qPanel.turn .qq{animation:rise .34s var(--ease)}
+  @keyframes grow{from{transform:scaleX(0)}}
+  @keyframes tokIn{from{opacity:0;transform:translateY(.3em)}}
+  @keyframes swap{from{opacity:.1;transform:translateY(.24em)}}
+  @keyframes rise{from{opacity:0;transform:translateY(6px)}}
+  @supports (interpolate-size:allow-keywords){
+    details.cx{interpolate-size:allow-keywords}
+    details.cx::details-content{height:0;overflow:clip;transition:height .3s var(--ease),content-visibility .3s allow-discrete}
+    details.cx[open]::details-content{height:auto}
+  }
+}
+@media(prefers-reduced-motion:reduce){.theme svg{transition:opacity .2s}.theme .sun,:root[data-theme=dark] .theme .moon{transform:none}}
+@media(max-width:640px){.bar{height:56px}.step .no{font-size:40px}}
+
+/* ---------- the scroll: a book page, set in Literata ---------- */
+html{scroll-padding-top:28px}
+.progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:30;pointer-events:none}
 .progress i{display:block;height:100%;width:0;background:var(--acc)}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.ext{font-size:.85em;margin-left:2px}
-.back{display:inline-flex;align-items:center;min-height:44px;font-weight:500}
-.book{display:grid;grid-template-columns:250px minmax(0,1fr);gap:clamp(28px,4vw,64px);max-width:1240px;margin-inline:auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-main{max-width:780px;padding-bottom:48px}
-.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;padding:28px 0 28px;font-size:15px}
-.toch{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 8px;font-weight:600}
+.back{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600;text-decoration:none}
+.back:hover{text-decoration:underline;text-decoration-color:var(--acc)}
+.head{padding-top:clamp(18px,3vw,40px)}
+.head h1{font-size:clamp(42px,6.6vw,84px);line-height:1;letter-spacing:-.028em;margin:.3em 0 .38em;max-width:none}
+.book{display:grid;grid-template-columns:264px minmax(0,1fr);gap:clamp(28px,4.5vw,72px);max-width:calc(1240px + 2 * var(--pad));margin-inline:auto;padding-left:max(var(--pad),env(safe-area-inset-left,0px));padding-right:max(var(--pad),env(safe-area-inset-right,0px))}
+main{max-width:740px;padding-bottom:56px}
+.side{position:sticky;top:0;align-self:start;max-height:100vh;display:flex;flex-direction:column;padding:26px 0 16px}
+.sidehead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;padding-left:8px}
+.toch{font:600 21px/1.2 var(--serif);letter-spacing:-.01em;margin:0}
+.toc{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;font-size:15px;margin:0 -6px;padding:0 6px 8px}
 .toc ol{list-style:none;padding:0;margin:0}
 .toc li{margin:0;max-width:none}
-.toc .top>li>a{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:6px;padding:7px 8px;border-radius:8px;text-decoration:none;line-height:1.3}
-.toc .tk{color:var(--mute);font-size:13px;padding-top:1px;font-variant-numeric:tabular-nums}
-.toc a:hover{background:var(--chip)}
-.toc li.on>a{background:var(--chip);font-weight:600;box-shadow:inset 3px 0 0 var(--acc)}
-.toc .sub{display:none;margin:2px 0 8px 4.9em;border-left:1px solid var(--line)}
+.toc .top>li>a{display:grid;grid-template-columns:1.6em minmax(0,1fr);gap:10px;align-items:baseline;padding:7px 10px 7px 8px;border-radius:var(--r2);text-decoration:none;line-height:1.3;transition:background-color .2s}
+.toc .no{font:500 19px/1 var(--serif);color:var(--mute);text-align:center;font-variant-numeric:lining-nums;transition:color .2s}
+.toc .tk{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.toc .top>li>a:hover{background:var(--chip)}
+.toc li.on>a{background:var(--mark)}
+.toc li.on>a .no{color:var(--acc)}
+.toc li.on>a .tn{font-weight:700}
+.toc .sub{display:none;margin:4px 0 12px calc(1.6em + 18px);border-left:1px solid var(--line)}
 .toc li.on .sub{display:block}
-.toc .sub a{display:block;padding:4px 10px;font-size:13.5px;color:var(--mute);text-decoration:none;line-height:1.35}
-.toc .sub a.on{color:var(--ink);font-weight:600;box-shadow:inset 2px 0 0 var(--acc)}
+.toc .sub a{display:grid;grid-template-columns:2.3em minmax(0,1fr);gap:4px;margin-left:-1px;padding:4px 10px;border-left:2px solid transparent;font-size:13.5px;line-height:1.35;color:var(--mute);text-decoration:none;transition:color .16s,border-color .2s}
+.toc .sub a:hover{color:var(--ink)}
+.toc .sub a.on{color:var(--ink);font-weight:700;border-left-color:var(--acc)}
+.sn{font-variant-numeric:tabular-nums lining-nums}
 @media(max-width:960px){
-  html{scroll-padding-top:72px}
+  html{scroll-padding-top:76px}
   .book{grid-template-columns:minmax(0,1fr);gap:0}
-  .toc{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding:0;max-height:none;overflow:visible;margin-inline:calc(-1 * max(5vw,16px))}
+  .side{z-index:10;flex-direction:row;align-items:center;gap:6px;max-height:none;margin-inline:calc(-1 * var(--pad));padding:6px var(--pad);background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);border-bottom:1px solid var(--line)}
+  .sidehead{order:2;margin:0;padding:0}
   .toch{display:none}
-  .toc .top{display:flex;overflow-x:auto;scrollbar-width:thin;padding:6px max(5vw,16px)}
+  .toc{flex:1;overflow:visible;margin:0;padding:0}
+  .toc .top{position:relative;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-left:-12px;padding:0 24px 0 12px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 24px),transparent)}
+  .toc .top::-webkit-scrollbar{display:none}
   .toc .top>li{flex:none}
-  .toc .top>li>a{display:flex;gap:6px;align-items:center;white-space:nowrap;min-height:44px;padding:0 12px}
-  .toc .tn{display:none}
+  .toc .top>li>a{display:flex;align-items:center;min-height:44px;padding:0 13px;border-radius:999px;white-space:nowrap}
+  .toc .no,.toc .tn{display:none}
+  .toc .tk{position:static;width:auto;height:auto;overflow:visible;clip-path:none;font-weight:600}
   .toc li.on .sub{display:none}
 }
-.chap{padding:clamp(40px,6vw,76px) 0 8px;border-top:1px solid var(--line)}
-.chap:first-child{border-top:0}
-.chap>.k{font-size:15px;color:var(--mute);margin:0 0 6px}
-.chap>.k a{color:var(--ink);font-weight:500}
-.chap h2{font-size:clamp(30px,4vw,44px);max-width:22ch;margin-bottom:.35em}
-.one{font:500 clamp(20px,2.3vw,25px)/1.38 Outfit,Inter,sans-serif;border-left:5px solid var(--acc);padding:2px 0 2px 18px;margin:16px 0 26px;max-width:46ch}
-.onel{display:block;font:600 12px/1.4 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.09em;color:var(--mute);margin-bottom:6px}
-.bnn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin:0 0 10px}
-.bnn>div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.45}
-.bnn .now{border:2px solid var(--ink)}
-.bnn b{display:block;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
-.chap h3{font:600 13px/1.2 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.09em;color:var(--mute);margin:52px 0 6px;padding-top:12px;border-top:2px solid var(--ink);max-width:none}
-.chap h4{font:600 clamp(21px,2.2vw,24px)/1.2 Outfit,Inter,sans-serif;margin:34px 0 10px;letter-spacing:-.01em}
-.chap h3+h4{margin-top:18px}
-.chap p,.chap li{font-size:17px;line-height:1.62}
-.chap li::marker{color:var(--mute)}
+.chap{padding:clamp(52px,7vw,100px) 0 8px;border-top:1px solid var(--line)}
+.chap:first-child{border-top:0;padding-top:36px}
+.chap>.k{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 12px;font-family:var(--sans);font-size:15px;font-weight:600;color:var(--mute)}
+.nb{display:inline-flex;align-items:center;min-height:36px;padding:2px 13px;border:1px solid var(--line);border-radius:999px;background:var(--raise);color:var(--ink);font-size:14px;font-weight:600;text-decoration:none;transition:border-color .16s}
+.nb:hover{border-color:var(--acc)}
+.chap h2{font-size:clamp(34px,4.6vw,54px);line-height:1.04;letter-spacing:-.024em;max-width:20ch;margin-bottom:.42em}
+.chap>p,.chap>ul li,.chap>ol li,.chap .cx .body p,.chap .cx .body li{font-family:var(--serif);font-size:18px;line-height:1.72}
+.chap>.one{font:italic 400 clamp(21px,2.4vw,27px)/1.42 var(--serif);letter-spacing:-.004em;margin:16px 0 38px;max-width:40ch}
+/* before, this chapter, next: three stops on one line */
+.bnn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;margin:0 0 14px}
+.bnn>div{position:relative;padding-top:28px;font-size:15.5px;line-height:1.5}
+.bnn>div::before{content:"";position:absolute;top:3px;left:0;width:14px;height:14px;border-radius:50%;border:2px solid var(--axis);background:var(--bg)}
+.bnn>.now::before{border-color:var(--acc);background:var(--acc)}
+.bnn>div:not(:last-child)::after{content:"";position:absolute;top:9px;left:22px;right:-20px;height:2px;border-radius:1px;background:var(--line)}
+.bnn b{display:block;margin-bottom:4px;font-size:14px;font-weight:700;color:var(--mute)}
+.bnn .now b{color:var(--ink)}
+@media(max-width:640px){
+  .bnn{grid-template-columns:minmax(0,1fr);gap:18px}
+  .bnn>div{padding:0 0 0 30px}
+  .bnn>div::before{top:4px}
+  .bnn>div:not(:last-child)::after{top:24px;left:6px;right:auto;bottom:-14px;width:2px;height:auto}
+}
+.chap h3{font:600 clamp(25px,2.7vw,31px)/1.15 var(--serif);letter-spacing:-.014em;margin:76px 0 14px;max-width:none}
+.chap h4{font:600 clamp(20px,2.1vw,23px)/1.28 var(--serif);letter-spacing:-.008em;margin:46px 0 10px}
+.chap h4 .sn{font:700 .74em var(--sans);color:var(--mute);margin-right:.45em;letter-spacing:0}
+.chap h3+h4{margin-top:20px}
 .chap table{margin:6px 0 4px}
 .chap td,.chap th{font-size:15.5px}
-.fig{margin:26px 0}
-.fig img{display:block;max-width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:#fff}
-.fig figcaption{font-size:15px}
-.flow{list-style:none;padding:0;margin:10px 0 4px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 0}
-.flow li{margin:0;padding:9px 13px;border-radius:10px;background:var(--chip);font-size:15px;line-height:1.3;max-width:24ch}
-.flow li:not(:last-child)::after{content:"→";position:relative;left:16px;margin-right:16px;color:var(--acc);font-weight:700}
-.flow li:not(:last-child){margin-right:22px}
-.flow li:last-child{background:var(--ink);color:var(--bg);font-weight:600}
-details.cx summary{font-weight:500}
-details.cx .body p{font-size:16px}
-.go{margin:30px 0 0}
+.chap>ul li,.chap>ol li{margin-bottom:.3em}
+.fig{margin:32px 0}
+.fig img{display:block;max-width:100%;height:auto;border-radius:var(--r2);border:1px solid var(--line);background:#fff}
+:root[data-theme=dark] .fig img{filter:brightness(.88)}
+@media(prefers-color-scheme:dark){:root:not([data-theme]) .fig img{filter:brightness(.88)}}
+.fig figcaption{font-size:14.5px}
+.flow{list-style:none;padding:0;margin:16px 0 8px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 30px}
+.chap .flow li{position:relative;margin:0;padding:8px 13px;border:1px solid var(--line);border-radius:var(--r2);background:var(--raise);font:500 15px/1.3 var(--sans);max-width:24ch}
+.chap .flow li:not(:last-child)::after{content:"";position:absolute;left:calc(100% + 7px);top:50%;width:16px;height:10px;margin-top:-5px;background:var(--acc);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 10'%3E%3Cpath d='M1 5h12.5M9.5 1.2 13.5 5l-4 3.8' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 10'%3E%3Cpath d='M1 5h12.5M9.5 1.2 13.5 5l-4 3.8' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.chap .flow li:last-child{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700}
+.chap details.cx>summary{font-weight:600}
+.go{margin:34px 0 0}
 .go .btn{font-size:15px}
 
-/* ---------- interactive figures ---------- */
-.viz{margin:28px 0;border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.6vw,26px);background:var(--bg);box-shadow:0 18px 40px -30px rgba(8,24,44,.5)}
-.viz>.vk{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute);font-weight:600;margin:0 0 4px}
-.viz>.vk::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:1px}
-.viz>.vt{font:600 clamp(20px,2vw,23px)/1.2 Outfit,Inter,sans-serif;margin:0 0 8px}
+/* ---------- interactive figures: a sheet with a live experiment on it ---------- */
+.viz{--surface:var(--raise);margin:34px 0;border:1px solid var(--line);border-radius:var(--r3);padding:clamp(18px,2.8vw,28px);background:var(--raise)}
+.viz>.vk{float:right;margin:3px 0 10px 16px;padding:3px 11px;border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:600;line-height:1.3;color:var(--mute)}
+@media(max-width:560px){.viz>.vk{float:none;display:inline-block;margin:0 0 10px}}
+.viz>.vt{font:600 clamp(21px,2.2vw,25px)/1.2 var(--serif);letter-spacing:-.012em;margin:0 0 10px}
 .viz p,.viz li{font-size:15.5px}
 .viz figcaption{font-size:14px}
 .viz .two{gap:20px 32px;margin-top:8px}
 .viz .seg{margin-bottom:6px}
-.viz .seg button{min-height:40px;padding:6px 12px;font-size:15px}
+.viz .seg button{min-height:40px;padding:6px 13px;font-size:15px}
 .calc{font-size:14px;margin:4px 0}
 .calc td,.calc th{font-size:14px;padding:6px 10px 6px 0;white-space:nowrap}
-.calc td.m,.calc .m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+.calc td.m,.calc .m{font-family:var(--mono);font-size:13px}
 .calc tr.sep td{border-top:2px solid var(--line)}
-.calc tfoot td{font-weight:600;border-bottom:0}
+.calc tfoot td{font-weight:700;border-bottom:0}
 .calc tr.off td{color:var(--mute)}
 .calc td.wb{width:34%;min-width:90px}
-.stp{font:600 15px/1.3 Inter,system-ui,sans-serif;margin:18px 0 4px}
-.stp b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:13px;margin-right:8px}
+.stp{font:600 15px/1.3 var(--sans);margin:20px 0 6px}
+.stp b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--surface);font-size:13px;margin-right:9px}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;color:var(--mute);margin:4px 0 10px}
 .sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .sw.s1{background:var(--s1)}.sw.s2{background:var(--s2)}.sw.ac{background:var(--acc)}.sw.ig{background:repeating-linear-gradient(135deg,var(--axis) 0 2px,transparent 2px 6px);border:1px solid var(--axis)}
-.dm{display:grid;grid-template-columns:minmax(9em,1.1fr) minmax(0,2fr);grid-template-rows:auto auto;gap:3px 14px;width:100%;min-height:0;padding:8px 10px;margin:0 0 4px;border-radius:10px;border:1px solid transparent;background:none;text-align:left;font-weight:400;justify-content:stretch;align-items:center}
+.dm{display:grid;grid-template-columns:minmax(9em,1.1fr) minmax(0,2fr);grid-template-rows:auto auto;gap:3px 14px;width:100%;min-height:0;padding:8px 10px;margin:0 0 4px;border-radius:var(--r2);border:1px solid transparent;background:none;text-align:left;font-weight:400;justify-content:stretch;align-items:center}
 .dm:hover{border-color:var(--line)}
-.dm.on{border-color:var(--ink);background:var(--hlo)}
-.dm .dmn{grid-row:1/3;font-weight:500;font-size:15px}
+.dm.on{border-color:var(--acc);background:var(--mark)}
+.dm .dmn{grid-row:1/3;font-weight:600;font-size:15px}
 .dmb{display:grid;grid-template-columns:minmax(0,1fr) 3.6em;gap:8px;align-items:center;font-variant-numeric:tabular-nums;font-size:13.5px}
 .dmb .tr{height:10px}
 .dmb .tr i{min-width:2px}
 .dmb .tr i.b2{background:var(--s2)}
 .dmb .v{text-align:right}
-.mx{display:grid;grid-template-columns:auto repeat(3,minmax(4.4em,auto));gap:3px;font:13.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;justify-content:start}
+.mx{display:grid;grid-template-columns:auto repeat(3,minmax(4.4em,auto));gap:3px;font:13.5px var(--mono);font-variant-numeric:tabular-nums;justify-content:start}
 .mx span{padding:6px 8px;border-radius:6px;text-align:right}
-.mx .rl{color:var(--mute);text-align:left;padding-left:0;font-family:Inter,system-ui,sans-serif;font-size:13px;white-space:nowrap}
+.mx .rl{color:var(--mute);text-align:left;padding-left:0;font-family:var(--sans);font-size:13px;white-space:nowrap}
 .mx .cl{background:var(--chip)}
-.mx .use{background:color-mix(in oklch,var(--s1) 22%,var(--bg))}
-.mx .hit{background:var(--acc);color:#10223a}
+.mx .use{background:color-mix(in srgb,var(--s1) 22%,var(--surface))}
+.mx .hit{background:var(--acc);color:var(--acc-ink)}
 .mx button.rl{min-height:0;padding:6px 8px 6px 0;border:0;background:none;justify-content:flex-start;font-weight:400;color:var(--ink)}
 .mx button.rl[aria-pressed=true]{font-weight:700;text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:3px;text-underline-offset:4px;background:none;color:var(--ink)}
 .grid6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 @media(max-width:560px){.grid6{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .grid6 input{padding:8px 6px;text-align:right;font-variant-numeric:tabular-nums}
 svg.vb{display:block;width:100%;overflow:visible}
-.vb text{fill:var(--mute);font:13px Inter,system-ui,sans-serif}
-.vb .dl{fill:var(--ink);font-weight:600}
+.vb text{fill:var(--mute);font:13px var(--sans)}
+.vb .dl{fill:var(--ink);font-weight:700}
 .vb .gl{stroke:var(--grid)}
 .vb .ax{stroke:var(--axis)}
-.vb .mk{stroke:var(--ink);stroke-dasharray:4 4;opacity:.6}
+.vb .mk{stroke:var(--ink);stroke-dasharray:4 4;opacity:.55}
 .vb .b1{fill:var(--s1)}.vb .b2{fill:var(--s2)}.vb .bac{fill:var(--acc)}
 .vb .l1{stroke:var(--s1);stroke-width:2.5}.vb .l2{stroke:var(--s2);stroke-width:2.5}
-.vb .d1{fill:var(--s1);stroke:var(--bg);stroke-width:2}.vb .d2{fill:var(--s2);stroke:var(--bg);stroke-width:2}
-.vb .ring{fill:none;stroke:var(--ink);stroke-dasharray:5 4;opacity:.55}
+.vb .d1{fill:var(--s1);stroke:var(--surface);stroke-width:2}.vb .d2{fill:var(--s2);stroke:var(--surface);stroke-width:2}
+.vb .ring{fill:none;stroke:var(--ink);stroke-dasharray:5 4;opacity:.5}
 .vb .join{stroke:var(--axis);stroke-width:2}
 .vb .hitbox{fill:transparent}
-.big2{font:600 clamp(24px,2.6vw,30px)/1.1 Outfit,Inter,sans-serif;margin:.2em 0 .25em}
-.big2 small{font:400 15px Inter,system-ui,sans-serif;color:var(--mute)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}
-.kpis div{border-top:2px solid var(--ink);padding-top:6px}
-.kpis b{display:block;font:600 22px/1.15 Outfit,Inter,sans-serif;font-variant-numeric:tabular-nums}
+.big2{font:600 clamp(24px,2.6vw,30px)/1.1 var(--serif);font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.01em;margin:.2em 0 .25em}
+.big2 small{font:400 15px var(--sans);color:var(--mute);letter-spacing:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px 18px;margin:12px 0}
+.kpis b{display:block;font:600 24px/1.15 var(--serif);font-variant-numeric:lining-nums tabular-nums}
 .kpis span{font-size:13.5px;color:var(--mute)}
 .lt{display:grid;gap:3px;font-size:13.5px;min-width:300px}
 .lt .hd{color:var(--mute);text-align:center;padding-bottom:4px;align-self:end;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lt .hd.pad,.lt .rh.pad{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+.lt .hd.pad,.lt .rh.pad{font-family:var(--mono);font-size:12px}
 .lt .rh{min-height:36px;padding:0 10px 0 0;border:0;border-radius:0;background:none;color:var(--ink);justify-content:flex-end;font-weight:400;white-space:nowrap}
 .lt .rh[aria-pressed=true]{font-weight:700;background:none;color:var(--ink);text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:3px;text-underline-offset:4px}
 .lt .c{min-height:36px;border-radius:5px;background:var(--chip);display:grid;place-items:center;color:var(--mute);font-size:12px}
 .lt .c.on{background:color-mix(in oklch,var(--hhi) 70%,var(--hlo));color:var(--hon)}
 .lt .c.m{background:repeating-linear-gradient(135deg,var(--line) 0 2px,transparent 2px 7px)}
-.lt .tag2{justify-self:start;align-self:center;font-size:12px;color:var(--ink);background:var(--acc);border-radius:999px;padding:1px 8px;white-space:nowrap;color:#10223a}
+.lt .tag2{justify-self:start;align-self:center;font-size:12px;font-weight:600;background:var(--acc);color:var(--acc-ink);border-radius:999px;padding:1px 8px;white-space:nowrap}
 pre.tpl{white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.55;margin:10px 0}
-pre.tpl .rp{background:color-mix(in oklch,var(--acc) 28%,var(--bg));border-radius:4px;padding:1px 2px}
+pre.tpl .rp{background:color-mix(in srgb,var(--acc) 24%,var(--surface));border-radius:4px;padding:1px 2px}
 pre.tpl.mask .pp{color:var(--mute);background:repeating-linear-gradient(135deg,var(--line) 0 2px,transparent 2px 7px)}
-pre.tpl .eot{display:inline-block;padding:0 6px;border-radius:5px;background:var(--acc);color:#10223a;font-weight:600}
-textarea{font:inherit;font-size:15px;width:100%;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+pre.tpl .eot{display:inline-block;padding:0 6px;border-radius:5px;background:var(--acc);color:var(--acc-ink);font-weight:600}
+textarea{font-size:15px;resize:vertical}
 .tplf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin:8px 0}
 .note{font-size:14px;color:var(--mute)}
-@media(prefers-reduced-motion:no-preference){.dmb .tr i{transition:width .25s ease}}
 </style>
 </head>
 <body>
 <div class="progress" aria-hidden="true"><i id="prog"></i></div>
-<header class="band sky" id="top">
+<header class="band head paper" id="top">
 <div class="in">
-  <p class="small" style="margin:0 0 10px"><a class="back" href="index.html">← LLM from scratch hub</a></p>
+  <p style="margin:0"><a class="back" href="index.html"><span aria-hidden="true">←</span> LLM from scratch hub</a></p>
   <h1>The book as a scroll</h1>
   <p class="lede">All eleven stops of Sebastian Raschka's <cite>Build a Large Language Model (From Scratch)</cite>, told one after another as a story in plain words. For each section: what it does, why, and how it leads to the next. With the figures that explain it, ten live demos, the numbers worth remembering, the usual mistakes and questions to test yourself.</p>
   <p>Each chapter links to its notebook, which opens on GitHub in a new tab. The same summaries are in the repository's <a href="https://github.com/rouaaguesmi1/undrestanding-llms/tree/main/docs/summaries" target="_blank" rel="noopener">docs/summaries</a> folder.</p>
@@ -333,48 +437,51 @@ textarea{font:inherit;font-size:15px;width:100%;min-height:44px;padding:8px 10px
 </header>
 
 <div class="book">
-  <nav class="toc" id="contents" aria-label="Chapters"><p class="toch">Contents</p><ol class="top"><li data-key="A"><a href="#ch-A"><span class="tk">App A</span> <span class="tn">Introduction to PyTorch</span></a><ol class="sub"><li><a href="#s-a-1">A.1 · What PyTorch is</a></li><li><a href="#s-a-2">A.2 · Tensors</a></li><li><a href="#s-a-3">A.3 · Models as computation graphs</a></li><li><a href="#s-a-4">A.4 · Automatic differentiation</a></li><li><a href="#s-a-5">A.5 · A multilayer network</a></li><li><a href="#s-a-6">A.6 · Data loaders</a></li><li><a href="#s-a-7">A.7 · A typical training loop</a></li><li><a href="#s-a-8">A.8 · Saving and loading models</a></li><li><a href="#s-a-9">A.9 · Training on GPUs</a></li></ol></li><li data-key="1"><a href="#ch-1"><span class="tk">Ch 1</span> <span class="tn">Understanding large language models</span></a><ol class="sub"><li><a href="#s-1-1">1.1 · What an LLM is</a></li><li><a href="#s-1-2">1.2 · What LLMs are used for</a></li><li><a href="#s-1-3">1.3 · Stages: pretraining, then fine-tuning</a></li><li><a href="#s-1-4">1.4 · The transformer architecture</a></li><li><a href="#s-1-5">1.5 · Utilizing large datasets</a></li><li><a href="#s-1-6">1.6 · A closer look at the GPT architecture</a></li><li><a href="#s-1-7">1.7 · Building a large language model</a></li></ol></li><li data-key="2"><a href="#ch-2"><span class="tk">Ch 2</span> <span class="tn">Working with text data</span></a><ol class="sub"><li><a href="#s-2-1">2.1 · Understanding word embeddings</a></li><li><a href="#s-2-2">2.2 · Tokenizing text</a></li><li><a href="#s-2-3">2.3 · Converting tokens into token IDs</a></li><li><a href="#s-2-4">2.4 · Adding special context tokens</a></li><li><a href="#s-2-5">2.5 · Byte pair encoding</a></li><li><a href="#s-2-6">2.6 · Data sampling with a sliding window</a></li><li><a href="#s-2-7">2.7 · Creating token embeddings</a></li><li><a href="#s-2-8">2.8 · Encoding word positions</a></li></ol></li><li data-key="3"><a href="#ch-3"><span class="tk">Ch 3</span> <span class="tn">Coding attention mechanisms</span></a><ol class="sub"><li><a href="#s-3-1">3.1 · The problem with modeling long sequences</a></li><li><a href="#s-3-2">3.2 · Capturing data dependencies with attention mechanisms</a></li><li><a href="#s-3-3">3.3 · Self-attention without trainable weights</a></li><li><a href="#s-3-4">3.4 · Self-attention with trainable weights</a></li><li><a href="#s-3-5">3.5 · Hiding future words with causal attention</a></li><li><a href="#s-3-6">3.6 · Extending single-head attention to multi-head attention</a></li></ol></li><li data-key="4"><a href="#ch-4"><span class="tk">Ch 4</span> <span class="tn">Implementing a GPT model from scratch to generate text</span></a><ol class="sub"><li><a href="#s-4-1">4.1 · Coding an LLM architecture</a></li><li><a href="#s-4-2">4.2 · Normalizing activations with layer normalization</a></li><li><a href="#s-4-3">4.3 · Implementing a feed-forward network with GELU activations</a></li><li><a href="#s-4-4">4.4 · Adding shortcut connections</a></li><li><a href="#s-4-5">4.5 · Connecting attention and linear layers in a transformer block</a></li><li><a href="#s-4-6">4.6 · Coding the GPT model</a></li><li><a href="#s-4-7">4.7 · Generating text</a></li></ol></li><li data-key="5"><a href="#ch-5"><span class="tk">Ch 5</span> <span class="tn">Pretraining on unlabeled data</span></a><ol class="sub"><li><a href="#s-5-1">5.1 · Evaluating generative text models</a></li><li><a href="#s-5-2">5.2 · Training an LLM</a></li><li><a href="#s-5-3">5.3 · Decoding strategies to control randomness</a></li><li><a href="#s-5-4">5.4 · Loading and saving model weights in PyTorch</a></li><li><a href="#s-5-5">5.5 · Loading pretrained weights from OpenAI</a></li></ol></li><li data-key="6"><a href="#ch-6"><span class="tk">Ch 6</span> <span class="tn">Fine-tuning for classification</span></a><ol class="sub"><li><a href="#s-6-1">6.1 · Different categories of fine-tuning</a></li><li><a href="#s-6-2">6.2 · Preparing the dataset</a></li><li><a href="#s-6-3">6.3 · Creating data loaders</a></li><li><a href="#s-6-4">6.4 · Initializing a model with pretrained weights</a></li><li><a href="#s-6-5">6.5 · Adding a classification head</a></li><li><a href="#s-6-6">6.6 · Calculating the classification loss and accuracy</a></li><li><a href="#s-6-7">6.7 · Fine-tuning the model on supervised data</a></li><li><a href="#s-6-8">6.8 · Using the LLM as a spam classifier</a></li></ol></li><li data-key="7"><a href="#ch-7"><span class="tk">Ch 7</span> <span class="tn">Fine-tuning to follow instructions</span></a><ol class="sub"><li><a href="#s-7-1">7.1 · Introduction to instruction fine-tuning</a></li><li><a href="#s-7-2">7.2 · Preparing a dataset for supervised instruction fine-tuning</a></li><li><a href="#s-7-3">7.3 · Organizing data into training batches</a></li><li><a href="#s-7-4">7.4 · Creating data loaders for an instruction dataset</a></li><li><a href="#s-7-5">7.5 · Loading a pretrained LLM</a></li><li><a href="#s-7-6">7.6 · Fine-tuning the LLM on instruction data</a></li><li><a href="#s-7-7">7.7 · Extracting and saving responses</a></li><li><a href="#s-7-8">7.8 · Evaluating the fine-tuned LLM</a></li><li><a href="#s-7-9">7.9 · Conclusions</a></li></ol></li><li data-key="D"><a href="#ch-D"><span class="tk">App D</span> <span class="tn">Adding bells and whistles to the training loop</span></a><ol class="sub"><li><a href="#s-d-1">D.1 · Learning rate warmup</a></li><li><a href="#s-d-2">D.2 · Cosine decay</a></li><li><a href="#s-d-3">D.3 · Gradient clipping</a></li><li><a href="#s-d-4">D.4 · The modified training function</a></li></ol></li><li data-key="E"><a href="#ch-E"><span class="tk">App E</span> <span class="tn">Parameter-efficient fine-tuning with LoRA</span></a><ol class="sub"><li><a href="#s-e-1">E.1 · Introduction to LoRA</a></li><li><a href="#s-e-2">E.2 · Preparing the dataset</a></li><li><a href="#s-e-3">E.3 · Initializing the model</a></li><li><a href="#s-e-4">E.4 · Parameter-efficient fine-tuning with LoRA</a></li></ol></li><li data-key="X"><a href="#ch-X"><span class="tk">Beyond</span> <span class="tn">What changed after GPT-2</span></a><ol class="sub"><li><a href="#s-x-1">X.1 · Positions: rotary embeddings (RoPE)</a></li><li><a href="#s-x-2">X.2 · Normalization: RMSNorm</a></li><li><a href="#s-x-3">X.3 · Feed-forward: SwiGLU</a></li><li><a href="#s-x-4">X.4 · Attention that needs less memory</a></li><li><a href="#s-x-5">X.5 · Mixture of experts</a></li><li><a href="#s-x-6">X.6 · Vocabulary, context and data</a></li><li><a href="#s-x-7">X.7 · Post-training</a></li><li><a href="#s-x-8">X.8 · Faster generation</a></li></ol></li></ol></nav>
+  <div class="side">
+    <div class="sidehead"><p class="toch">Contents</p><button class="theme" type="button" aria-label="Night mode" aria-pressed="false" title="Switch to night mode"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.6 12h2.2M19.2 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg></button></div>
+    <nav class="toc" id="contents" aria-label="Chapters"><ol class="top"><li data-key="A"><a href="#ch-A"><span class="no" aria-hidden="true">A</span><span class="tk">App A</span> <span class="tn">Introduction to PyTorch</span></a><ol class="sub"><li><a href="#s-a-1"><span class="sn">A.1</span> What PyTorch is</a></li><li><a href="#s-a-2"><span class="sn">A.2</span> Tensors</a></li><li><a href="#s-a-3"><span class="sn">A.3</span> Models as computation graphs</a></li><li><a href="#s-a-4"><span class="sn">A.4</span> Automatic differentiation</a></li><li><a href="#s-a-5"><span class="sn">A.5</span> A multilayer network</a></li><li><a href="#s-a-6"><span class="sn">A.6</span> Data loaders</a></li><li><a href="#s-a-7"><span class="sn">A.7</span> A typical training loop</a></li><li><a href="#s-a-8"><span class="sn">A.8</span> Saving and loading models</a></li><li><a href="#s-a-9"><span class="sn">A.9</span> Training on GPUs</a></li></ol></li><li data-key="1"><a href="#ch-1"><span class="no" aria-hidden="true">1</span><span class="tk">Ch 1</span> <span class="tn">Understanding large language models</span></a><ol class="sub"><li><a href="#s-1-1"><span class="sn">1.1</span> What an LLM is</a></li><li><a href="#s-1-2"><span class="sn">1.2</span> What LLMs are used for</a></li><li><a href="#s-1-3"><span class="sn">1.3</span> Stages: pretraining, then fine-tuning</a></li><li><a href="#s-1-4"><span class="sn">1.4</span> The transformer architecture</a></li><li><a href="#s-1-5"><span class="sn">1.5</span> Utilizing large datasets</a></li><li><a href="#s-1-6"><span class="sn">1.6</span> A closer look at the GPT architecture</a></li><li><a href="#s-1-7"><span class="sn">1.7</span> Building a large language model</a></li></ol></li><li data-key="2"><a href="#ch-2"><span class="no" aria-hidden="true">2</span><span class="tk">Ch 2</span> <span class="tn">Working with text data</span></a><ol class="sub"><li><a href="#s-2-1"><span class="sn">2.1</span> Understanding word embeddings</a></li><li><a href="#s-2-2"><span class="sn">2.2</span> Tokenizing text</a></li><li><a href="#s-2-3"><span class="sn">2.3</span> Converting tokens into token IDs</a></li><li><a href="#s-2-4"><span class="sn">2.4</span> Adding special context tokens</a></li><li><a href="#s-2-5"><span class="sn">2.5</span> Byte pair encoding</a></li><li><a href="#s-2-6"><span class="sn">2.6</span> Data sampling with a sliding window</a></li><li><a href="#s-2-7"><span class="sn">2.7</span> Creating token embeddings</a></li><li><a href="#s-2-8"><span class="sn">2.8</span> Encoding word positions</a></li></ol></li><li data-key="3"><a href="#ch-3"><span class="no" aria-hidden="true">3</span><span class="tk">Ch 3</span> <span class="tn">Coding attention mechanisms</span></a><ol class="sub"><li><a href="#s-3-1"><span class="sn">3.1</span> The problem with modeling long sequences</a></li><li><a href="#s-3-2"><span class="sn">3.2</span> Capturing data dependencies with attention mechanisms</a></li><li><a href="#s-3-3"><span class="sn">3.3</span> Self-attention without trainable weights</a></li><li><a href="#s-3-4"><span class="sn">3.4</span> Self-attention with trainable weights</a></li><li><a href="#s-3-5"><span class="sn">3.5</span> Hiding future words with causal attention</a></li><li><a href="#s-3-6"><span class="sn">3.6</span> Extending single-head attention to multi-head attention</a></li></ol></li><li data-key="4"><a href="#ch-4"><span class="no" aria-hidden="true">4</span><span class="tk">Ch 4</span> <span class="tn">Implementing a GPT model from scratch to generate text</span></a><ol class="sub"><li><a href="#s-4-1"><span class="sn">4.1</span> Coding an LLM architecture</a></li><li><a href="#s-4-2"><span class="sn">4.2</span> Normalizing activations with layer normalization</a></li><li><a href="#s-4-3"><span class="sn">4.3</span> Implementing a feed-forward network with GELU activations</a></li><li><a href="#s-4-4"><span class="sn">4.4</span> Adding shortcut connections</a></li><li><a href="#s-4-5"><span class="sn">4.5</span> Connecting attention and linear layers in a transformer block</a></li><li><a href="#s-4-6"><span class="sn">4.6</span> Coding the GPT model</a></li><li><a href="#s-4-7"><span class="sn">4.7</span> Generating text</a></li></ol></li><li data-key="5"><a href="#ch-5"><span class="no" aria-hidden="true">5</span><span class="tk">Ch 5</span> <span class="tn">Pretraining on unlabeled data</span></a><ol class="sub"><li><a href="#s-5-1"><span class="sn">5.1</span> Evaluating generative text models</a></li><li><a href="#s-5-2"><span class="sn">5.2</span> Training an LLM</a></li><li><a href="#s-5-3"><span class="sn">5.3</span> Decoding strategies to control randomness</a></li><li><a href="#s-5-4"><span class="sn">5.4</span> Loading and saving model weights in PyTorch</a></li><li><a href="#s-5-5"><span class="sn">5.5</span> Loading pretrained weights from OpenAI</a></li></ol></li><li data-key="6"><a href="#ch-6"><span class="no" aria-hidden="true">6</span><span class="tk">Ch 6</span> <span class="tn">Fine-tuning for classification</span></a><ol class="sub"><li><a href="#s-6-1"><span class="sn">6.1</span> Different categories of fine-tuning</a></li><li><a href="#s-6-2"><span class="sn">6.2</span> Preparing the dataset</a></li><li><a href="#s-6-3"><span class="sn">6.3</span> Creating data loaders</a></li><li><a href="#s-6-4"><span class="sn">6.4</span> Initializing a model with pretrained weights</a></li><li><a href="#s-6-5"><span class="sn">6.5</span> Adding a classification head</a></li><li><a href="#s-6-6"><span class="sn">6.6</span> Calculating the classification loss and accuracy</a></li><li><a href="#s-6-7"><span class="sn">6.7</span> Fine-tuning the model on supervised data</a></li><li><a href="#s-6-8"><span class="sn">6.8</span> Using the LLM as a spam classifier</a></li></ol></li><li data-key="7"><a href="#ch-7"><span class="no" aria-hidden="true">7</span><span class="tk">Ch 7</span> <span class="tn">Fine-tuning to follow instructions</span></a><ol class="sub"><li><a href="#s-7-1"><span class="sn">7.1</span> Introduction to instruction fine-tuning</a></li><li><a href="#s-7-2"><span class="sn">7.2</span> Preparing a dataset for supervised instruction fine-tuning</a></li><li><a href="#s-7-3"><span class="sn">7.3</span> Organizing data into training batches</a></li><li><a href="#s-7-4"><span class="sn">7.4</span> Creating data loaders for an instruction dataset</a></li><li><a href="#s-7-5"><span class="sn">7.5</span> Loading a pretrained LLM</a></li><li><a href="#s-7-6"><span class="sn">7.6</span> Fine-tuning the LLM on instruction data</a></li><li><a href="#s-7-7"><span class="sn">7.7</span> Extracting and saving responses</a></li><li><a href="#s-7-8"><span class="sn">7.8</span> Evaluating the fine-tuned LLM</a></li><li><a href="#s-7-9"><span class="sn">7.9</span> Conclusions</a></li></ol></li><li data-key="D"><a href="#ch-D"><span class="no" aria-hidden="true">D</span><span class="tk">App D</span> <span class="tn">Adding bells and whistles to the training loop</span></a><ol class="sub"><li><a href="#s-d-1"><span class="sn">D.1</span> Learning rate warmup</a></li><li><a href="#s-d-2"><span class="sn">D.2</span> Cosine decay</a></li><li><a href="#s-d-3"><span class="sn">D.3</span> Gradient clipping</a></li><li><a href="#s-d-4"><span class="sn">D.4</span> The modified training function</a></li></ol></li><li data-key="E"><a href="#ch-E"><span class="no" aria-hidden="true">E</span><span class="tk">App E</span> <span class="tn">Parameter-efficient fine-tuning with LoRA</span></a><ol class="sub"><li><a href="#s-e-1"><span class="sn">E.1</span> Introduction to LoRA</a></li><li><a href="#s-e-2"><span class="sn">E.2</span> Preparing the dataset</a></li><li><a href="#s-e-3"><span class="sn">E.3</span> Initializing the model</a></li><li><a href="#s-e-4"><span class="sn">E.4</span> Parameter-efficient fine-tuning with LoRA</a></li></ol></li><li data-key="X"><a href="#ch-X"><span class="no" aria-hidden="true">+</span><span class="tk">Beyond</span> <span class="tn">What changed after GPT-2</span></a><ol class="sub"><li><a href="#s-x-1"><span class="sn">X.1</span> Positions: rotary embeddings (RoPE)</a></li><li><a href="#s-x-2"><span class="sn">X.2</span> Normalization: RMSNorm</a></li><li><a href="#s-x-3"><span class="sn">X.3</span> Feed-forward: SwiGLU</a></li><li><a href="#s-x-4"><span class="sn">X.4</span> Attention that needs less memory</a></li><li><a href="#s-x-5"><span class="sn">X.5</span> Mixture of experts</a></li><li><a href="#s-x-6"><span class="sn">X.6</span> Vocabulary, context and data</a></li><li><a href="#s-x-7"><span class="sn">X.7</span> Post-training</a></li><li><a href="#s-x-8"><span class="sn">X.8</span> Faster generation</a></li></ol></li></ol></nav>
+  </div>
   <main id="main">
 <section class="chap" id="ch-A" data-key="A" aria-labelledby="ch-A-t">
-<p class="k">Appendix A · <a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/00_pytorch_primer.ipynb" target="_blank" rel="noopener">notebook 00_pytorch_primer<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
+<p class="k"><span>Appendix A</span><a class="nb" href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/00_pytorch_primer.ipynb" target="_blank" rel="noopener">Notebook 00_pytorch_primer<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
 <h2 id="ch-A-t">Introduction to PyTorch</h2>
-<p class="one"><span class="onel">In one sentence</span>PyTorch gives you tensors to hold the numbers, autograd to compute the gradients and ready-made building blocks for networks; put together, they make the short training loop that every later chapter reuses.</p>
+<p class="one"><span class="sr">In one sentence: </span>PyTorch gives you tensors to hold the numbers, autograd to compute the gradients and ready-made building blocks for networks; put together, they make the short training loop that every later chapter reuses.</p>
 <div class="bnn"><div class="before"><b>Before</b>Nothing. Start here if PyTorch is new to you; the book suggests reading it first in that case.</div><div class="now"><b>This appendix</b>Tensors, computation graphs, automatic gradients, a small network, data loaders, the training loop, saving, and GPUs.</div><div class="next"><b>Next</b><a href="#ch-1">Chapter 1</a> explains what an LLM is; chapter 2 starts feeding one with text.</div></div>
 <h3 id="ch-a-story">The story of the appendix</h3>
-<h4 id="s-a-1">A.1 · What PyTorch is</h4>
+<h4 id="s-a-1"><span class="sn">A.1</span> What PyTorch is</h4>
 <p>PyTorch is three tools in one package:</p>
 <ul><li><strong>a tensor library:</strong> NumPy-style arrays that can also run on a GPU;</li><li><strong>autograd:</strong> an engine that computes gradients for you;</li><li><strong>a deep learning library:</strong> layers, loss functions and optimizers, ready to combine.</li></ul>
 <p>Deep learning is the part of machine learning that uses neural networks with many layers. Those layers learn useful features from raw data by themselves, where older methods needed features designed by hand. Installing PyTorch is one command; the pytorch.org site gives the right one for your computer, with or without GPU support.</p>
-<h4 id="s-a-2">A.2 · Tensors</h4>
+<h4 id="s-a-2"><span class="sn">A.2</span> Tensors</h4>
 <p>A tensor is a box of numbers with any number of dimensions:</p>
 <ul><li>a <strong>scalar</strong> has none;</li><li>a <strong>vector</strong> has one;</li><li>a <strong>matrix</strong> has two;</li><li>a batch of token embeddings, as in chapter 2, has three: examples × tokens × embedding size.</li></ul>
 <p>Every tensor also has a data type. Whole numbers default to 64-bit integers (<code>torch.int64</code>). Decimal numbers default to 32-bit floats (<code>torch.float32</code>), which are precise enough for deep learning, and half the memory and much faster than 64-bit ones.</p>
 <p>A handful of operations come back in every chapter:</p>
 <ul><li><code>.shape</code> reads the dimensions;</li><li><code>.reshape()</code> or <code>.view()</code> changes them;</li><li><code>.T</code> transposes a matrix;</li><li><code>@</code> (the same as <code>.matmul()</code>) multiplies two matrices.</li></ul>
-<h4 id="s-a-3">A.3 · Models as computation graphs</h4>
+<h4 id="s-a-3"><span class="sn">A.3</span> Models as computation graphs</h4>
 <p>Each calculation PyTorch runs is recorded as a graph: inputs and weights enter on one side, operations follow one another, and the loss comes out at the other end. The appendix uses the smallest model there is, a single neuron doing logistic regression:</p>
 <ol><li>multiply the input by a weight and add a bias: z = x1 · w1 + b;</li><li>squash z between 0 and 1 with the sigmoid: a = σ(z);</li><li>compare a with the true label using binary cross-entropy: that number is the loss.</li></ol>
 <figure class="fig"><img src="figures/appA_computation_graph.png" alt="A computation graph: forward pass from left to right, gradients from right to left" loading="lazy" onerror="this.onerror=null;this.src='../figures/appA_computation_graph.png'"><figcaption>The forward pass computes the loss from left to right; the backward pass sends the gradients from right to left, one chain-rule step per operation.</figcaption></figure>
 <div class="viz" data-viz="autograd"></div>
-<h4 id="s-a-4">A.4 · Automatic differentiation</h4>
+<h4 id="s-a-4"><span class="sn">A.4</span> Automatic differentiation</h4>
 <p>Mark a weight with <code>requires_grad=True</code> and PyTorch tracks every value that depends on it. When you call <code>loss.backward()</code>, autograd walks the graph backwards with the chain rule. It leaves, in each weight's <code>.grad</code>, the answer to one question: if this weight grew a little, how much would the loss change? For the neuron above (x1 = 1.1, w1 = 2.2, b = 0, label 1) the book gets −0.0898 for w1 and −0.0817 for b. Both are negative, so raising either weight would lower the loss. You never write a derivative by hand, in this appendix or in the rest of the book.</p>
-<h4 id="s-a-5">A.5 · A multilayer network</h4>
+<h4 id="s-a-5"><span class="sn">A.5</span> A multilayer network</h4>
 <p>A PyTorch model is a class that inherits from <code>torch.nn.Module</code>:</p>
 <ul><li><code>__init__</code> creates the layers;</li><li><code>forward</code> says how data flows through them.</li></ul>
 <p>The appendix's network chains Linear(50 → 30), ReLU, Linear(30 → 20), ReLU and Linear(20 → 3) inside <code>nn.Sequential</code>. Counting every weight and bias gives (50·30 + 30) + (30·20 + 20) + (20·3 + 3) = <strong>2,213</strong> trainable parameters.</p>
 <p>The network returns <strong>logits</strong>, raw scores that are not yet probabilities. Softmax would turn them into probabilities, but PyTorch's loss functions take the logits directly, which is more accurate numerically. When you only want predictions, wrap the call in <code>torch.no_grad()</code> so no graph is built and no memory is wasted.</p>
-<h4 id="s-a-6">A.6 · Data loaders</h4>
+<h4 id="s-a-6"><span class="sn">A.6</span> Data loaders</h4>
 <p>Two classes split the data work:</p>
 <ul><li>a <strong><code>Dataset</code></strong> answers two questions: how to fetch example number i (<code>__getitem__</code>), and how many examples there are (<code>__len__</code>);</li><li>a <strong><code>DataLoader</code></strong> wraps the dataset. It shuffles the examples, groups them into batches and can prepare batches in parallel worker processes.</li></ul>
 <p>The toy data has five training examples of two features each, labelled 0, 0, 0, 1, 1. With <code>batch_size=2</code> and <code>drop_last=True</code>, an epoch gives two batches: the fifth example is dropped, so no batch is smaller than the others. A smaller last batch can make a training step noisy.</p>
-<h4 id="s-a-7">A.7 · A typical training loop</h4>
+<h4 id="s-a-7"><span class="sn">A.7</span> A typical training loop</h4>
 <p>The loop has the same five steps from here to chapter 7. For every batch of every epoch:</p>
 <ol><li>run the model to get logits;</li><li>compute the loss with <code>cross_entropy</code>;</li><li>clear the old gradients with <code>optimizer.zero_grad()</code>;</li><li>compute new gradients with <code>loss.backward()</code>;</li><li>move every weight a small step against its gradient with <code>optimizer.step()</code>.</li></ol>
 <p><code>model.train()</code> and <code>model.eval()</code> switch layers such as dropout between their training and testing behaviour. The toy network uses plain SGD with a learning rate of 0.5. After three epochs it classifies all five training examples correctly, an accuracy of 1.0.</p>
 <figure class="fig"><img src="figures/appA_training_loop.png" alt="The PyTorch training loop: five lines, repeated" loading="lazy" onerror="this.onerror=null;this.src='../figures/appA_training_loop.png'"><figcaption>Forward, loss, zero the gradients, backward, step. Chapters 5, 6 and 7 reuse this loop and only change the model, the data and the loss.</figcaption></figure>
-<h4 id="s-a-8">A.8 · Saving and loading models</h4>
+<h4 id="s-a-8"><span class="sn">A.8</span> Saving and loading models</h4>
 <p>To save, call <code>torch.save(model.state_dict(), "model.pth")</code>. This writes every weight, keyed by layer name. To load, first build the same architecture, then call <code>model.load_state_dict(torch.load("model.pth"))</code>. The file holds numbers only, not code, so the class definition must exist when you load.</p>
-<h4 id="s-a-9">A.9 · Training on GPUs</h4>
+<h4 id="s-a-9"><span class="sn">A.9</span> Training on GPUs</h4>
 <p>To use a GPU:</p>
 <ul><li>choose a device: <code>"cuda"</code> when a GPU is available, <code>"mps"</code> on Apple silicon, <code>"cpu"</code> otherwise;</li><li>move both the model and every batch to it with <code>.to(device)</code>.</li></ul>
 <p>Tensors on different devices cannot be combined; trying raises an error.</p>
@@ -398,12 +505,12 @@ textarea{font:inherit;font-size:15px;width:100%;min-height:44px;padding:8px 10px
 <div class="row go"><a class="btn" href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/00_pytorch_primer.ipynb" target="_blank" rel="noopener">Open the notebook<span aria-hidden="true">↗</span></a><a class="btn" href="index.html?quiz=A#quiz">Quiz this appendix</a></div>
 </section>
 <section class="chap" id="ch-1" data-key="1" aria-labelledby="ch-1-t">
-<p class="k">Chapter 1 · <a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/01_understanding_llms.ipynb" target="_blank" rel="noopener">notebook 01_understanding_llms<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
+<p class="k"><span>Chapter 1</span><a class="nb" href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/01_understanding_llms.ipynb" target="_blank" rel="noopener">Notebook 01_understanding_llms<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
 <h2 id="ch-1-t">Understanding large language models</h2>
-<p class="one"><span class="onel">In one sentence</span>An LLM is a deep neural network trained to predict the next word on a huge amount of text: pretraining it once gives a general model, cheap fine-tuning then turns it into a classifier or an assistant, and the book builds one in three stages.</p>
+<p class="one"><span class="sr">In one sentence: </span>An LLM is a deep neural network trained to predict the next word on a huge amount of text: pretraining it once gives a general model, cheap fine-tuning then turns it into a classifier or an assistant, and the book builds one in three stages.</p>
 <div class="bnn"><div class="before"><b>Before</b><a href="#ch-A">Appendix A</a> if PyTorch is new to you; otherwise nothing.</div><div class="now"><b>This chapter</b>What an LLM is and what it is used for, how it is trained, the transformer it is built on, and the book's plan. No code yet.</div><div class="next"><b>Next</b><a href="#ch-2">Chapter 2</a> turns raw text into the numbers an LLM reads.</div></div>
 <h3 id="ch-1-story">The story of the chapter</h3>
-<h4 id="s-1-1">1.1 · What an LLM is</h4>
+<h4 id="s-1-1"><span class="sn">1.1</span> What an LLM is</h4>
 <p>A large language model is a neural network that reads text and predicts what comes next:</p>
 <ul><li><strong>"Language model"</strong> because it assigns probabilities to words, given the words before them.</li><li><strong>"Large"</strong> because of its size: billions of parameters, trained on hundreds of billions of words.</li></ul>
 <p>The training task sounds almost too simple: guess the next word, over and over. To guess well across that much text, the model has to absorb grammar, facts, style and context, and this is where its abilities come from.</p>
@@ -411,18 +518,18 @@ textarea{font:inherit;font-size:15px;width:100%;min-height:44px;padding:8px 10px
 <ul><li><strong>artificial intelligence</strong> is the whole field;</li><li><strong>machine learning</strong> is the part that learns from data instead of following hand-written rules;</li><li><strong>deep learning</strong> is the part of machine learning that uses neural networks with many layers;</li><li><strong>LLMs</strong> are deep networks trained on text. Because they create text, they are also <em>generative AI</em>.</li></ul>
 <p>Older language software had a separate model for each task, often with hand-picked features (word counts, keyword lists). An LLM learns its own features and handles many tasks with one model.</p>
 <figure class="fig"><img src="figures/ch1_ai_hierarchy.png" alt="LLMs inside deep learning, inside machine learning, inside AI" loading="lazy" onerror="this.onerror=null;this.src='../figures/ch1_ai_hierarchy.png'"><figcaption>Each field contains the next: LLMs are one application of deep learning.</figcaption></figure>
-<h4 id="s-1-2">1.2 · What LLMs are used for</h4>
+<h4 id="s-1-2"><span class="sn">1.2</span> What LLMs are used for</h4>
 <p>Common uses:</p>
 <ul><li>translation;</li><li>summarising and writing text;</li><li>answering questions and chatting, as ChatGPT does;</li><li>writing code;</li><li>searching or explaining knowledge in specialised fields such as medicine or law.</li></ul>
 <p>General models are not always the best choice. The chapter gives three reasons to build your own:</p>
 <ul><li><strong>Better results on one domain.</strong> BloombergGPT, specialised for finance, and models tailored to medical questions do better in their field than general models.</li><li><strong>Privacy.</strong> Sensitive data never has to leave the company.</li><li><strong>Smaller models that run on a laptop or a phone.</strong> They answer faster and cost less, and the owner decides when to update them.</li></ul>
 <p>Knowing how to build one is what makes this possible.</p>
-<h4 id="s-1-3">1.3 · Stages: pretraining, then fine-tuning</h4>
+<h4 id="s-1-3"><span class="sn">1.3</span> Stages: pretraining, then fine-tuning</h4>
 <p>Building an LLM happens in two stages.</p>
 <p><strong>Pretraining</strong> runs next-word prediction over a huge amount of raw, unlabelled text. No one has to label anything: the next word in the text is the answer to learn. This is <em>self-supervised</em> learning. The result is a <strong>base model</strong>, or <em>foundation model</em>, such as GPT-3. It can already complete text, and it can do a new task from a few examples placed in the prompt. Pretraining is expensive: GPT-3's is estimated at 4.6 million dollars of cloud computing.</p>
 <p><strong>Fine-tuning</strong> continues training the base model on a much smaller labelled dataset, which is cheap. There are two kinds, and the book does both:</p>
 <ul><li><strong>classification fine-tuning:</strong> texts with labels, for example "spam" or "not spam" (chapter 6);</li><li><strong>instruction fine-tuning:</strong> pairs of instructions and good answers, to make an assistant (chapter 7).</li></ul>
-<h4 id="s-1-4">1.4 · The transformer architecture</h4>
+<h4 id="s-1-4"><span class="sn">1.4</span> The transformer architecture</h4>
 <p>Almost every LLM is built on the <strong>transformer</strong>, introduced in the 2017 paper "Attention Is All You Need" to translate between languages. The original has two halves:</p>
 <ul><li>an <strong>encoder</strong> reads the input sentence and turns it into vectors that capture its meaning in context;</li><li>a <strong>decoder</strong> produces the translation one word at a time, looking at the encoder's vectors and at the words it has already written.</li></ul>
 <p>The key mechanism in both is <strong>self-attention</strong>: each word weighs every other word to decide what it means in this sentence. Chapter 3 builds it.</p>
@@ -430,19 +537,19 @@ textarea{font:inherit;font-size:15px;width:100%;min-height:44px;padding:8px 10px
 <ul><li><strong>BERT</strong> keeps the encoder. It is trained to fill in masked (hidden) words, which makes it good at understanding tasks such as classifying documents.</li><li><strong>GPT</strong> keeps the decoder. It is trained to predict the next word, which makes it good at writing text.</li></ul>
 <p>GPT models can also do tasks they were never explicitly trained for. <em>Zero-shot</em> means from the instruction alone; <em>few-shot</em> means from a handful of examples in the prompt.</p>
 <figure class="fig"><img src="figures/ch1_transformer_family.png" alt="One architecture, three families" loading="lazy" onerror="this.onerror=null;this.src='../figures/ch1_transformer_family.png'"><figcaption>The original transformer has an encoder and a decoder. BERT kept the encoder, for understanding; GPT kept the decoder, for writing.</figcaption></figure>
-<h4 id="s-1-5">1.5 · Utilizing large datasets</h4>
+<h4 id="s-1-5"><span class="sn">1.5</span> Utilizing large datasets</h4>
 <p>GPT-3 was trained on a mix of five sources:</p>
 <ul><li><strong>CommonCrawl:</strong> a filtered copy of the web, 410 billion tokens, about 570 GB on its own;</li><li><strong>WebText2:</strong> 19 billion tokens;</li><li><strong>Books1:</strong> 12 billion;</li><li><strong>Books2:</strong> 55 billion;</li><li><strong>Wikipedia:</strong> 3 billion.</li></ul>
 <p>A <em>token</em> is a word or a piece of a word; chapter 2 explains how text is cut into them. Together the sources hold 499 billion tokens, but training used 300 billion. The mix was weighted rather than proportional: smaller, higher-quality sources such as Wikipedia were sampled more often than their size alone would give.</p>
 <p>OpenAI did not publish this data. Dolma, an open corpus of three trillion tokens, is a public alternative, though such collections can contain copyrighted work. Later models such as Meta's LLaMA added other sources, such as research papers and programming questions and answers.</p>
 <figure class="fig"><img src="figures/ch1_gpt3_data.png" alt="GPT-3&#x27;s training data" loading="lazy" onerror="this.onerror=null;this.src='../figures/ch1_gpt3_data.png'"><figcaption>Left: the tokens in each source. Right: each source's share of the 300 billion training tokens. Wikipedia was seen about 3.4 times over, while most of the web was seen less than once.</figcaption></figure>
 <div class="viz" data-viz="datamix"></div>
-<h4 id="s-1-6">1.6 · A closer look at the GPT architecture</h4>
+<h4 id="s-1-6"><span class="sn">1.6</span> A closer look at the GPT architecture</h4>
 <p>GPT is a decoder-only transformer, and it is <strong>autoregressive</strong>:</p>
 <ol><li>it predicts one word;</li><li>it appends that word to the text;</li><li>it reads the longer text to predict the following word, and so on.</li></ol>
 <p>GPT-3 stacks 96 transformer layers and has 175 billion parameters. The first GPT appeared in 2018, in the paper "Improving Language Understanding by Generative Pre-Training". Since then, the architecture has mostly grown in size rather than changed in kind.</p>
 <p>Next-word training also produced a surprise: GPT models can translate, although nobody trained them on translation. Abilities that appear without being taught are called <strong>emergent behaviour</strong>. They come from seeing so much varied text.</p>
-<h4 id="s-1-7">1.7 · Building a large language model</h4>
+<h4 id="s-1-7"><span class="sn">1.7</span> Building a large language model</h4>
 <p>The book follows the same path as real LLMs, at a size a laptop can handle.</p>
 <ul><li><strong>Stage 1, build:</strong><ul><li>prepare and sample the text data (chapter 2);</li><li>code the attention mechanism (chapter 3);</li><li>assemble the GPT architecture (chapter 4).</li></ul></li><li><strong>Stage 2, pretrain:</strong> write the training loop, evaluate the model, and load OpenAI's pretrained GPT-2 weights to skip the expensive part (chapter 5).</li><li><strong>Stage 3, fine-tune:</strong><ul><li>into a spam classifier (chapter 6);</li><li>into an assistant that follows instructions (chapter 7).</li></ul></li></ul>
 <h3 id="ch-1-picture">The chapter in one picture</h3>
@@ -462,33 +569,33 @@ textarea{font:inherit;font-size:15px;width:100%;min-height:44px;padding:8px 10px
 <div class="row go"><a class="btn" href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/01_understanding_llms.ipynb" target="_blank" rel="noopener">Open the notebook<span aria-hidden="true">↗</span></a><a class="btn" href="index.html?quiz=1#quiz">Quiz this chapter</a></div>
 </section>
 <section class="chap" id="ch-2" data-key="2" aria-labelledby="ch-2-t">
-<p class="k">Chapter 2 · <a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/02_working_with_text.ipynb" target="_blank" rel="noopener">notebook 02_working_with_text<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
+<p class="k"><span>Chapter 2</span><a class="nb" href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/02_working_with_text.ipynb" target="_blank" rel="noopener">Notebook 02_working_with_text<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
 <h2 id="ch-2-t">Working with text data</h2>
-<p class="one"><span class="onel">In one sentence</span>A GPT cannot read letters, so this chapter turns text into tokens, tokens into ID numbers, the ID stream into input–target pairs shifted by one token, and finally every token and every position into a trainable vector.</p>
+<p class="one"><span class="sr">In one sentence: </span>A GPT cannot read letters, so this chapter turns text into tokens, tokens into ID numbers, the ID stream into input–target pairs shifted by one token, and finally every token and every position into a trainable vector.</p>
 <div class="bnn"><div class="before"><b>Before</b><a href="#ch-1">Chapter 1</a> explained that an LLM learns by predicting the next token.</div><div class="now"><b>This chapter</b>Build the whole input pipeline: tokenizers, vocabularies, special tokens, byte pair encoding, a sliding-window dataset and embedding layers.</div><div class="next"><b>Next</b><a href="#ch-3">Chapter 3</a> lets those vectors look at each other: attention.</div></div>
 <h3 id="ch-2-story">The story of the chapter</h3>
-<h4 id="s-2-1">2.1 · Understanding word embeddings</h4>
+<h4 id="s-2-1"><span class="sn">2.1</span> Understanding word embeddings</h4>
 <p>A neural network computes with numbers, so every word must become a vector, a list of numbers called an <strong>embedding</strong>. A good embedding places words used in similar ways close together, so "cat" ends up nearer "dog" than "banana".</p>
 <p>Word2Vec was an early, famous way to learn such vectors: it trains a small network to guess a word from its neighbours, or the neighbours from the word. LLMs instead learn their own embeddings during training, tuned to their task. The size of the vectors grows with the model: 768 numbers per token for the smallest GPT-2, 12,288 for the largest GPT-3.</p>
 <p>The rest of the chapter builds the pipeline that produces these vectors.</p>
 <figure class="fig"><img src="figures/ch2_text_pipeline.png" alt="From text to the vectors a GPT actually reads" loading="lazy" onerror="this.onerror=null;this.src='../figures/ch2_text_pipeline.png'"><figcaption>Raw text, then tokens, then token IDs, then embedding vectors: the four steps of this chapter, on the sentence the book keeps reusing.</figcaption></figure>
-<h4 id="s-2-2">2.2 · Tokenizing text</h4>
+<h4 id="s-2-2"><span class="sn">2.2</span> Tokenizing text</h4>
 <p>The book's training text is <em>The Verdict</em>, a short story by Edith Wharton that is in the public domain: 20,479 characters.</p>
 <p>The first tokenizer is a regular expression that splits on spaces and punctuation and keeps each punctuation mark, including the double dash <code>--</code>, as its own token. After the empty strings and the spaces are removed, the story becomes <strong>4,690 tokens</strong>. Dropping the spaces saves memory here; for text where spacing matters, such as Python code, you would keep them.</p>
-<h4 id="s-2-3">2.3 · Converting tokens into token IDs</h4>
+<h4 id="s-2-3"><span class="sn">2.3</span> Converting tokens into token IDs</h4>
 <p>Next comes a <strong>vocabulary</strong>: every unique token, sorted, numbered from 0. The story has 1,130 unique tokens.</p>
 <p><code>SimpleTokenizerV1</code> uses the vocabulary in both directions:</p>
 <ul><li><code>encode</code> turns text into a list of IDs;</li><li><code>decode</code> turns IDs back into text, and removes the spaces it would otherwise put before punctuation.</li></ul>
 <p>It fails on the first word it has never seen: "Hello" is not in the story, so encoding it raises a <code>KeyError</code>. A tokenizer built from one short story cannot handle the rest of the language.</p>
-<h4 id="s-2-4">2.4 · Adding special context tokens</h4>
+<h4 id="s-2-4"><span class="sn">2.4</span> Adding special context tokens</h4>
 <p>Two special tokens fix the two gaps, bringing the vocabulary to <strong>1,132</strong>:</p>
 <ul><li><code>&lt;|unk|&gt;</code> stands in for any unknown word, so <code>SimpleTokenizerV2</code> never crashes;</li><li><code>&lt;|endoftext|&gt;</code> marks the boundary between unrelated documents when many are joined into one long training text. The model learns that what follows it starts something new.</li></ul>
 <p>Other models use other special tokens, such as <code>[BOS]</code> for "beginning of sequence", <code>[EOS]</code> for "end of sequence" and <code>[PAD]</code> for padding. GPT uses only <code>&lt;|endoftext|&gt;</code>, which also serves as padding later in the book. It never needs <code>&lt;|unk|&gt;</code>, for the reason in the next section.</p>
-<h4 id="s-2-5">2.5 · Byte pair encoding</h4>
+<h4 id="s-2-5"><span class="sn">2.5</span> Byte pair encoding</h4>
 <p>GPT-2's real tokenizer uses <strong>byte pair encoding</strong> (BPE), available through OpenAI's <code>tiktoken</code> library. BPE starts from single characters and repeatedly merges the most frequent pair of neighbouring pieces into a new piece. Common words therefore end up as one token; rare words are spelled from several pieces.</p>
 <p>Because every piece can fall back to single characters, there is no such thing as an unknown word. A made-up word such as "someunknownPlace", or the book's nonsense "Akwirw ier", simply breaks into smaller known pieces. GPT-2's vocabulary has <strong>50,257</strong> tokens, and <code>&lt;|endoftext|&gt;</code> is the last one, ID 50256.</p>
 <figure class="fig"><img src="figures/ch2_bpe_merges.gif" alt="Byte pair encoding, merge by merge" loading="lazy" onerror="this.onerror=null;this.src='../figures/ch2_bpe_merges.gif'"><figcaption>BPE learns its vocabulary by merging the most frequent pair, again and again: characters become pieces, and pieces become whole words.</figcaption></figure>
-<h4 id="s-2-6">2.6 · Data sampling with a sliding window</h4>
+<h4 id="s-2-6"><span class="sn">2.6</span> Data sampling with a sliding window</h4>
 <p>Encoded with BPE, the story becomes <strong>5,145 tokens</strong>. Training needs pairs of an input and a target:</p>
 <ul><li>the <strong>input</strong> is a window of tokens;</li><li>the <strong>target</strong> is the same window shifted one token to the right.</li></ul>
 <p>Each position therefore teaches one prediction. With a window of 4, the input <code>[290, 4920, 2241, 287]</code> has the target <code>[4920, 2241, 287, 257]</code>, which holds four lessons: after 290 comes 4920, after 290 and 4920 comes 2241, and so on. One window holds as many training examples as it has tokens.</p>
@@ -496,12 +603,12 @@ textarea{font:inherit;font-size:15px;width:100%;min-height:44px;padding:8px 10px
 <ul><li><strong><code>max_length</code></strong> is the window size;</li><li><strong><code>stride</code></strong> is how far the window moves each time. A stride of 1 makes heavily overlapping windows. A stride equal to the window size uses every token exactly once with no overlap, and the book prefers it because overlap can encourage overfitting.</li></ul>
 <p>With a window of 4 and a stride of 1, the first batch is the input <code>[40, 367, 2885, 1464]</code> and the target <code>[367, 2885, 1464, 1807]</code>.</p>
 <figure class="fig"><img src="figures/ch2_sliding_window.gif" alt="A sliding window over the token IDs" loading="lazy" onerror="this.onerror=null;this.src='../figures/ch2_sliding_window.gif'"><figcaption>Each window is an input; its target is the same window moved one token to the right. The stride decides how far the window jumps each time.</figcaption></figure>
-<h4 id="s-2-7">2.7 · Creating token embeddings</h4>
+<h4 id="s-2-7"><span class="sn">2.7</span> Creating token embeddings</h4>
 <p>An embedding layer, <code>torch.nn.Embedding</code>, is a lookup table with one row per token ID and one column per vector dimension. The rows start as small random numbers and are trained with the rest of the model.</p>
 <p>The book's tiny example has a vocabulary of 6 and vectors of 3 numbers (seed 123). Looking up the IDs 2, 3, 5 and 1 just copies rows 2, 3, 5 and 1 of the table. It gives the same result as multiplying a one-hot vector by a weight matrix, only far cheaper.</p>
 <figure class="fig"><img src="figures/ch2_embedding_lookup.png" alt="An embedding layer is a lookup table" loading="lazy" onerror="this.onerror=null;this.src='../figures/ch2_embedding_lookup.png'"><figcaption>Each token ID selects one row of the weight matrix. The rows are parameters: training adjusts them like any other weight.</figcaption></figure>
 <div class="viz" data-viz="embed"></div>
-<h4 id="s-2-8">2.8 · Encoding word positions</h4>
+<h4 id="s-2-8"><span class="sn">2.8</span> Encoding word positions</h4>
 <p>The embedding of a token is the same wherever it appears, and attention by itself has no sense of order: shuffle the words and it computes the same things. The model needs position information, so a second embedding table gets one row per <em>position</em>, 0, 1, 2 and so on up to the context length. Its row is added to each token's vector.</p>
 <p>There are two common designs:</p>
 <ul><li><strong>absolute</strong> position embeddings encode "this is position 7";</li><li><strong>relative</strong> ones encode "these two tokens are 3 apart".</li></ul>
@@ -524,26 +631,26 @@ textarea{font:inherit;font-size:15px;width:100%;min-height:44px;padding:8px 10px
 <div class="row go"><a class="btn" href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/02_working_with_text.ipynb" target="_blank" rel="noopener">Open the notebook<span aria-hidden="true">↗</span></a><a class="btn" href="index.html#text">Try the sliding window and BPE</a><a class="btn" href="index.html?quiz=2#quiz">Quiz this chapter</a></div>
 </section>
 <section class="chap" id="ch-3" data-key="3" aria-labelledby="ch-3-t">
-<p class="k">Chapter 3 · <a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/03_attention.ipynb" target="_blank" rel="noopener">notebook 03_attention<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
+<p class="k"><span>Chapter 3</span><a class="nb" href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/03_attention.ipynb" target="_blank" rel="noopener">Notebook 03_attention<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
 <h2 id="ch-3-t">Coding attention mechanisms</h2>
-<p class="one"><span class="onel">In one sentence</span>Attention lets every token rebuild its vector as a weighted mix of the tokens it can see, with the weights computed from how well they match; the chapter builds it in four versions, from plain dot products to the multi-head causal attention inside GPT.</p>
+<p class="one"><span class="sr">In one sentence: </span>Attention lets every token rebuild its vector as a weighted mix of the tokens it can see, with the weights computed from how well they match; the chapter builds it in four versions, from plain dot products to the multi-head causal attention inside GPT.</p>
 <div class="bnn"><div class="before"><b>Before</b><a href="#ch-2">Chapter 2</a> turned text into one vector per token, each knowing nothing about its neighbours.</div><div class="now"><b>This chapter</b>Four versions of attention: simplified self-attention, trainable weights, causal masking with dropout, and multiple heads.</div><div class="next"><b>Next</b><a href="#ch-4">Chapter 4</a> wraps attention in a transformer block and stacks the blocks into GPT.</div></div>
 <h3 id="ch-3-story">The story of the chapter</h3>
-<h4 id="s-3-1">3.1 · The problem with modeling long sequences</h4>
+<h4 id="s-3-1"><span class="sn">3.1</span> The problem with modeling long sequences</h4>
 <p>You cannot translate word by word, because languages order their words differently. Before transformers, translation used <strong>recurrent neural networks</strong> in an encoder–decoder pair:</p>
 <ol><li>the encoder read the sentence one word at a time and packed everything into a single hidden state;</li><li>the decoder wrote the translation from that one state.</li></ol>
 <p>For long sentences, that single state is a bottleneck. The decoder cannot go back to the input words, so early details get lost.</p>
-<h4 id="s-3-2">3.2 · Capturing data dependencies with attention mechanisms</h4>
+<h4 id="s-3-2"><span class="sn">3.2</span> Capturing data dependencies with attention mechanisms</h4>
 <p>In 2014, <strong>Bahdanau attention</strong> gave the decoder a way around the bottleneck. At each step it could look back at <em>all</em> the input words and decide how much each one matters right now. Three years later, the transformer kept attention and dropped the recurrent network altogether.</p>
 <p><strong>Self-attention</strong> is the version where the tokens of one sequence attend to each other. Every position works out how relevant every other position is, and uses that to build a better representation of itself.</p>
-<h4 id="s-3-3">3.3 · Self-attention without trainable weights</h4>
+<h4 id="s-3-3"><span class="sn">3.3</span> Self-attention without trainable weights</h4>
 <p>The book uses one six-word sentence, "Your journey starts with one step", with a made-up 3-number embedding per word. Take "journey" as the <strong>query</strong>, the word whose new vector we want:</p>
 <ol><li><strong>Scores.</strong> Take the dot product of journey's vector with every word's vector, itself included. A large dot product means the two vectors point the same way. Journey's scores are 0.9544, 1.4950, 1.4754, 0.8434, 0.7070 and 1.0865.</li><li><strong>Weights.</strong> Pass the scores through <strong>softmax</strong>: every weight becomes positive and they sum to 1. Journey's weights are 0.1385, 0.2379, 0.2333, 0.1240, 0.1082 and 0.1581, so it pays most attention to itself and to "starts".</li><li><strong>Context vector.</strong> Add up all the word vectors, each multiplied by its weight. Journey's new vector is [0.4419, 0.6515, 0.5683].</li></ol>
 <p>To do every word at once, use matrices:</p>
 <ul><li>the scores are <code>inputs @ inputs.T</code>, a 6 × 6 table;</li><li>softmax runs along each row;</li><li>the context vectors are the weights times the inputs.</li></ul>
 <figure class="fig"><img src="figures/ch3_attention_heatmaps.png" alt="Self-attention and causal attention as heat maps" loading="lazy" onerror="this.onerror=null;this.src='../figures/ch3_attention_heatmaps.png'"><figcaption>Each row is a query, each column a word it can attend to, and each row sums to 1. Left: every word sees every word. Right: the causal version of section 3.5, where no word sees the words after it.</figcaption></figure>
 <div class="viz" data-viz="attnsteps"></div>
-<h4 id="s-3-4">3.4 · Self-attention with trainable weights</h4>
+<h4 id="s-3-4"><span class="sn">3.4</span> Self-attention with trainable weights</h4>
 <p>Raw dot products of embeddings cannot learn anything. Real attention gives each token three different roles, each produced by its own trainable matrix:</p>
 <ul><li>the <strong>query</strong> (x · W_q): what this token is looking for;</li><li>the <strong>key</strong> (x · W_k): what this token offers to be matched against;</li><li>the <strong>value</strong> (x · W_v): what this token passes on once it is chosen.</li></ul>
 <p>The names come from looking things up in a database: a query is matched against keys, and the matching items' values are returned. In the book's example the matrices are 3 × 2, so each vector shrinks from 3 to 2 numbers. Journey's query becomes [0.4306, 1.4551], and its score against itself becomes 1.8524.</p>
@@ -551,7 +658,7 @@ textarea{font:inherit;font-size:15px;width:100%;min-height:44px;padding:8px 10px
 <p>The book packs this into a class twice:</p>
 <ul><li><code>SelfAttention_v1</code> stores the three matrices as <code>nn.Parameter</code>;</li><li><code>SelfAttention_v2</code> uses <code>nn.Linear</code> layers without bias. They do the same computation with a better starting initialisation, which is why the two classes give different numbers.</li></ul>
 <figure class="fig"><img src="figures/ch3_qkv_recipe.png" alt="Scaled dot-product attention for one token, with real numbers" loading="lazy" onerror="this.onerror=null;this.src='../figures/ch3_qkv_recipe.png'"><figcaption>Journey's query is matched against every key, the scores are scaled and softmaxed, and the weights mix the values into journey's context vector.</figcaption></figure>
-<h4 id="s-3-5">3.5 · Hiding future words with causal attention</h4>
+<h4 id="s-3-5"><span class="sn">3.5</span> Hiding future words with causal attention</h4>
 <p>A GPT learns to predict the next word, so it must not see the words that come after the current one. That would be copying the answer. A <strong>causal mask</strong> hides everything above the diagonal of the attention table: word 3 can attend to words 1, 2 and 3 only.</p>
 <p>The efficient way to apply it is to set the hidden scores to minus infinity <em>before</em> softmax. Their weights then come out exactly zero, and the remaining weights in each row still sum to 1. The book first shows a longer route: softmax, zero the hidden weights, then divide each row by its new sum. Both give the same weights, and nothing leaks from the hidden words.</p>
 <p><strong>Dropout</strong> is added to the attention weights during training:</p>
@@ -559,7 +666,7 @@ textarea{font:inherit;font-size:15px;width:100%;min-height:44px;padding:8px 10px
 <p>This keeps the model from relying on a few connections. GPT models use rates of 0.1 or 0.2, and dropout is switched off when the model is used.</p>
 <p><code>CausalAttention</code> puts it all together and handles batches. A batch of two six-token inputs gives an output of shape (2, 6, 2). The mask is stored with <code>register_buffer</code>, so it moves to the GPU with the model but is never trained.</p>
 <figure class="fig"><img src="figures/ch3_causal_mask.gif" alt="The causal mask, step by step" loading="lazy" onerror="this.onerror=null;this.src='../figures/ch3_causal_mask.gif'"><figcaption>Scores above the diagonal become minus infinity, so after softmax each word's weights cover only itself and the words before it.</figcaption></figure>
-<h4 id="s-3-6">3.6 · Extending single-head attention to multi-head attention</h4>
+<h4 id="s-3-6"><span class="sn">3.6</span> Extending single-head attention to multi-head attention</h4>
 <p>One attention can only follow one kind of relationship at a time. <strong>Multi-head attention</strong> runs several in parallel, each with its own query, key and value matrices, and joins their outputs. One head might follow grammar while another follows meaning.</p>
 <p>The book builds it twice:</p>
 <ul><li><strong><code>MultiHeadAttentionWrapper</code></strong> simply stacks several <code>CausalAttention</code> modules and concatenates their outputs. Two heads of size 2 give (2, 6, 4).</li><li><strong><code>MultiHeadAttention</code></strong> is the efficient version GPT uses. It makes <em>one</em> big query matrix, one key matrix and one value matrix, then cuts each result into slices, one per head, with <code>.view</code> and <code>.transpose</code>. All the heads are computed in a single batched matrix multiplication; afterwards the slices are joined back together and passed through a final linear layer, <code>out_proj</code>, that mixes the heads.</li></ul>
@@ -582,24 +689,24 @@ textarea{font:inherit;font-size:15px;width:100%;min-height:44px;padding:8px 10px
 <div class="row go"><a class="btn" href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/03_attention.ipynb" target="_blank" rel="noopener">Open the notebook<span aria-hidden="true">↗</span></a><a class="btn" href="index.html#attention">Try the attention explorer</a><a class="btn" href="index.html?quiz=3#quiz">Quiz this chapter</a></div>
 </section>
 <section class="chap" id="ch-4" data-key="4" aria-labelledby="ch-4-t">
-<p class="k">Chapter 4 · <a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/04_gpt_model.ipynb" target="_blank" rel="noopener">notebook 04_gpt_model<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
+<p class="k"><span>Chapter 4</span><a class="nb" href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/04_gpt_model.ipynb" target="_blank" rel="noopener">Notebook 04_gpt_model<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
 <h2 id="ch-4-t">Implementing a GPT model from scratch to generate text</h2>
-<p class="one"><span class="onel">In one sentence</span>GPT is the chapter 2 embeddings, twelve identical transformer blocks (attention plus a feed-forward network, each wrapped in layer normalization and a shortcut) and a final layer that scores every word in the vocabulary; the untrained model already generates text, though nonsense.</p>
+<p class="one"><span class="sr">In one sentence: </span>GPT is the chapter 2 embeddings, twelve identical transformer blocks (attention plus a feed-forward network, each wrapped in layer normalization and a shortcut) and a final layer that scores every word in the vocabulary; the untrained model already generates text, though nonsense.</p>
 <div class="bnn"><div class="before"><b>Before</b><a href="#ch-3">Chapter 3</a> built multi-head causal attention.</div><div class="now"><b>This chapter</b>Layer normalization, GELU and the feed-forward network, shortcut connections, the transformer block, the full GPT-2 small, and a first text generator.</div><div class="next"><b>Next</b><a href="#ch-5">Chapter 5</a> trains the model so the text makes sense.</div></div>
 <h3 id="ch-4-story">The story of the chapter</h3>
-<h4 id="s-4-1">4.1 · Coding an LLM architecture</h4>
+<h4 id="s-4-1"><span class="sn">4.1</span> Coding an LLM architecture</h4>
 <p>The whole model is described by one small dictionary, <code>GPT_CONFIG_124M</code>, the settings of the smallest GPT-2:</p>
 <ul><li>a vocabulary of 50,257 tokens;</li><li>a context of 1,024 tokens;</li><li>vectors of 768 numbers;</li><li>12 attention heads and 12 layers;</li><li>a dropout rate of 0.1;</li><li>no bias in the query, key and value layers.</li></ul>
 <p>The chapter first writes a <code>DummyGPTModel</code> with placeholder parts, to fix the overall shape before filling it in. The test input is two four-token texts, "Every effort moves you" and "Every day holds a". The model returns a tensor of shape (2, 4, 50257): for each text and each position, one score per vocabulary word. Those scores, the <strong>logits</strong>, are the model's guess for the next token.</p>
 <figure class="fig"><img src="figures/gpt_architecture.png" alt="GPT-2 small, end to end" loading="lazy" onerror="this.onerror=null;this.src='../figures/gpt_architecture.png'"><figcaption>Token and position embeddings go in at the bottom, twelve transformer blocks transform them, and the output head turns each final vector into 50,257 logits.</figcaption></figure>
-<h4 id="s-4-2">4.2 · Normalizing activations with layer normalization</h4>
+<h4 id="s-4-2"><span class="sn">4.2</span> Normalizing activations with layer normalization</h4>
 <p>Deep networks train badly when the values passed between layers drift too large or too small: gradients vanish or explode. <strong>Layer normalization</strong> rescales each token's vector to a mean of 0 and a variance of 1, across its 768 numbers.</p>
 <p>The book shows it on a small Linear-plus-ReLU layer's output, then writes a <code>LayerNorm</code> class with three additions:</p>
 <ul><li>a tiny <code>eps</code> (1e-5) added to the variance, so it never divides by zero;</li><li>a trainable <strong>scale</strong>, starting at 1, and <strong>shift</strong>, starting at 0, so the model can undo the normalization where that helps;</li><li>the <em>biased</em> variance (<code>unbiased=False</code>), which divides by n instead of n − 1. It matches how OpenAI computed GPT-2, which matters when their weights are loaded in chapter 5.</li></ul>
 <p>Unlike batch normalization, layer normalization treats each example on its own, so it works the same with any batch size.</p>
 <figure class="fig"><img src="figures/ch4_layernorm.png" alt="Layer normalization: before and after" loading="lazy" onerror="this.onerror=null;this.src='../figures/ch4_layernorm.png'"><figcaption>Each token's vector is shifted to mean 0 and scaled to variance 1. The trainable scale and shift can then move it wherever training prefers.</figcaption></figure>
 <div class="viz" data-viz="layernorm"></div>
-<h4 id="s-4-3">4.3 · Implementing a feed-forward network with GELU activations</h4>
+<h4 id="s-4-3"><span class="sn">4.3</span> Implementing a feed-forward network with GELU activations</h4>
 <p>After attention has mixed information <em>between</em> tokens, a small <strong>feed-forward network</strong> processes each token <em>on its own</em>. It has three steps:</p>
 <ol><li>widen the vector four times, from 768 to 3,072 numbers;</li><li>apply a non-linear activation;</li><li>shrink it back to 768.</li></ol>
 <p>The wide middle gives the model room to compute richer features.</p>
@@ -607,17 +714,17 @@ textarea{font:inherit;font-size:15px;width:100%;min-height:44px;padding:8px 10px
 <ul><li>ReLU cuts every negative number to zero, with a sharp corner at 0;</li><li>GELU is smooth and lets small negative values through, so neurons with negative inputs still receive gradient and keep learning.</li></ul>
 <p>GPT-2 uses a fast approximation of GELU built from tanh, and the book codes that formula.</p>
 <figure class="fig"><img src="figures/ch4_gelu_relu.png" alt="GELU and ReLU" loading="lazy" onerror="this.onerror=null;this.src='../figures/ch4_gelu_relu.png'"><figcaption>ReLU has a sharp corner at zero and is flat for every negative input. GELU is smooth and dips slightly below zero.</figcaption></figure>
-<h4 id="s-4-4">4.4 · Adding shortcut connections</h4>
+<h4 id="s-4-4"><span class="sn">4.4</span> Adding shortcut connections</h4>
 <p>In a deep network the gradient shrinks a little at every layer on its way back. By the first layers, almost nothing is left to learn from: the <strong>vanishing gradient</strong> problem.</p>
 <p>A <strong>shortcut</strong> (also called residual or skip connection) adds a layer's input to its output, so the signal has a direct path around every layer. The book measures the effect on a five-layer network: the average gradient in the first layer is about 0.0002 without shortcuts and about 0.22 with them, over a thousand times larger.</p>
 <figure class="fig"><img src="figures/ch4_shortcut_gradients.png" alt="Gradients with and without shortcut connections" loading="lazy" onerror="this.onerror=null;this.src='../figures/ch4_shortcut_gradients.png'"><figcaption>Without shortcuts, the gradient fades towards the first layer. With them, every layer gets a usable gradient.</figcaption></figure>
 <div class="viz" data-viz="shortcut"></div>
-<h4 id="s-4-5">4.5 · Connecting attention and linear layers in a transformer block</h4>
+<h4 id="s-4-5"><span class="sn">4.5</span> Connecting attention and linear layers in a transformer block</h4>
 <p>A <strong>transformer block</strong> combines everything so far in two halves, each with the same pattern:</p>
 <ul><li><strong>attention half:</strong> layer norm, multi-head causal attention, dropout, then add the shortcut from the block's input;</li><li><strong>feed-forward half:</strong> layer norm, feed-forward network, dropout, then add the shortcut from the middle.</li></ul>
 <p>Normalizing <em>before</em> each sub-layer is called <strong>Pre-LayerNorm</strong>. The original transformer normalized after (Post-LayerNorm), which tends to train worse.</p>
 <p>The block keeps the shape it receives, (2, 4, 768) in and (2, 4, 768) out. That is what lets twelve of them stack.</p>
-<h4 id="s-4-6">4.6 · Coding the GPT model</h4>
+<h4 id="s-4-6"><span class="sn">4.6</span> Coding the GPT model</h4>
 <p><code>GPTModel</code> assembles the full network:</p>
 <ol><li>a token embedding (50,257 × 768) plus a position embedding (1,024 × 768);</li><li>dropout;</li><li>twelve transformer blocks;</li><li>a final layer norm;</li><li>a linear <strong>output head</strong> that maps each 768-number vector to 50,257 logits.</li></ol>
 <p>It has <strong>163,009,536</strong> parameters. OpenAI's GPT-2 reports 124 million because it uses <strong>weight tying</strong>: the output head reuses the token embedding matrix. Removing the head's 38,597,376 weights gives 124,412,160. The book keeps the two separate, because in the author's experience separate layers train better.</p>
@@ -626,7 +733,7 @@ textarea{font:inherit;font-size:15px;width:100%;min-height:44px;padding:8px 10px
 <p>The larger GPT-2 models only change the numbers:</p>
 <div class="scroll"><table><thead><tr><th>Model</th><th>Vector size</th><th>Layers</th><th>Heads</th></tr></thead><tbody><tr><td>GPT-2 medium</td><td>1,024</td><td>24</td><td>16</td></tr><tr><td>GPT-2 large</td><td>1,280</td><td>36</td><td>20</td></tr><tr><td>GPT-2 XL</td><td>1,600</td><td>48</td><td>25</td></tr></tbody></table></div>
 <figure class="fig"><img src="figures/ch4_param_breakdown.png" alt="Where the parameters of GPT-2 small live" loading="lazy" onerror="this.onerror=null;this.src='../figures/ch4_param_breakdown.png'"><figcaption>The token embedding and the untied output head hold about 38.6 million parameters each. The twelve blocks hold about 85 million, mostly in their feed-forward networks, and the position embedding under 1 million.</figcaption></figure>
-<h4 id="s-4-7">4.7 · Generating text</h4>
+<h4 id="s-4-7"><span class="sn">4.7</span> Generating text</h4>
 <p>The model predicts one token at a time. <code>generate_text_simple</code> repeats four steps:</p>
 <ol><li>run the model on the text so far;</li><li>keep only the logits of the <em>last</em> position, the prediction for the next token;</li><li>pick the highest-scoring token (greedy decoding: <code>argmax</code>);</li><li>append it and go again.</li></ol>
 <p>If the text grows longer than the context length, only the most recent 1,024 tokens are kept. Applying softmax before <code>argmax</code> would not change the choice, since the largest logit is also the largest probability.</p>
@@ -649,12 +756,12 @@ textarea{font:inherit;font-size:15px;width:100%;min-height:44px;padding:8px 10px
 <div class="row go"><a class="btn" href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/04_gpt_model.ipynb" target="_blank" rel="noopener">Open the notebook<span aria-hidden="true">↗</span></a><a class="btn" href="index.html#sizes">Try the sizes and shapes explorer</a><a class="btn" href="index.html?quiz=4#quiz">Quiz this chapter</a></div>
 </section>
 <section class="chap" id="ch-5" data-key="5" aria-labelledby="ch-5-t">
-<p class="k">Chapter 5 · <a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/05_pretraining.ipynb" target="_blank" rel="noopener">notebook 05_pretraining<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
+<p class="k"><span>Chapter 5</span><a class="nb" href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/05_pretraining.ipynb" target="_blank" rel="noopener">Notebook 05_pretraining<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
 <h2 id="ch-5-t">Pretraining on unlabeled data</h2>
-<p class="one"><span class="onel">In one sentence</span>Training means lowering one number, the cross-entropy loss on the next token; the chapter measures it, writes the training loop, trains on a short story until the model memorises it, controls randomness with temperature and top-k, and finally loads OpenAI's pretrained GPT-2 weights.</p>
+<p class="one"><span class="sr">In one sentence: </span>Training means lowering one number, the cross-entropy loss on the next token; the chapter measures it, writes the training loop, trains on a short story until the model memorises it, controls randomness with temperature and top-k, and finally loads OpenAI's pretrained GPT-2 weights.</p>
 <div class="bnn"><div class="before"><b>Before</b><a href="#ch-4">Chapter 4</a> built GPT-2 small, which generates nonsense because its weights are random.</div><div class="now"><b>This chapter</b>The loss, training and validation sets, the training loop, decoding strategies, saving and loading, and OpenAI's weights.</div><div class="next"><b>Next</b><a href="#ch-6">Chapter 6</a> fine-tunes the pretrained model into a spam classifier.</div></div>
 <h3 id="ch-5-story">The story of the chapter</h3>
-<h4 id="s-5-1">5.1 · Evaluating generative text models</h4>
+<h4 id="s-5-1"><span class="sn">5.1</span> Evaluating generative text models</h4>
 <p><strong>Using GPT to generate text.</strong> Training uses a context of 256 tokens instead of 1,024, so it fits on a laptop. Two helpers, <code>text_to_token_ids</code> and <code>token_ids_to_text</code>, convert between strings and tensors. Before training, "Every effort moves you" continues as gibberish ("rentingetic", "refres" and similar).</p>
 <p><strong>The loss.</strong> Training needs one number that says how wrong the model is. For each position:</p>
 <ol><li>the model outputs logits, and softmax turns them into probabilities over all 50,257 tokens;</li><li>we read off the probability the model gave to the <em>correct</em> next token;</li><li>we take its logarithm.</li></ol>
@@ -663,13 +770,13 @@ textarea{font:inherit;font-size:15px;width:100%;min-height:44px;padding:8px 10px
 <figure class="fig"><img src="figures/ch5_loss_pipeline.png" alt="Cross-entropy loss, computed by hand" loading="lazy" onerror="this.onerror=null;this.src='../figures/ch5_loss_pipeline.png'"><figcaption>Logits, then probabilities, then the probability of each correct token, its logarithm, the average and the minus sign: that is cross-entropy.</figcaption></figure>
 <div class="viz" data-viz="xent"></div>
 <p><strong>Training and validation losses.</strong> The story is split into 90% for training and 10% for validation, each cut into windows of 256 tokens. The <strong>validation loss</strong> comes from text the model never trains on, so it shows whether the model learns general patterns or only memorises. Before training, both losses are about 11 (10.98758 and 10.98111). That is close to ln(50,257) ≈ 10.8, the loss of guessing uniformly.</p>
-<h4 id="s-5-2">5.2 · Training an LLM</h4>
+<h4 id="s-5-2"><span class="sn">5.2</span> Training an LLM</h4>
 <p><code>train_model_simple</code> is appendix A's loop with three things added:</p>
 <ul><li>it evaluates both losses every few steps;</li><li>it counts the tokens seen;</li><li>it prints a sample text after each epoch, to watch progress with your own eyes.</li></ul>
 <p>The optimizer is <strong>AdamW</strong>, with a learning rate of 0.0004 and a weight decay of 0.1. Adam gives each weight its own adaptive step size; the W stands for weight decay, which gently pulls the weights towards zero.</p>
 <p>After 10 epochs, about 5 minutes on a MacBook Air, the <strong>training loss falls from 9.781 to 0.391</strong>, but the <strong>validation loss stops improving around 6.1 and ends at 6.452</strong>. The model has <strong>overfitted</strong>: it memorised a 5,145-token story instead of learning English. Its samples repeat whole passages of the story word for word. Real pretraining avoids this with billions of tokens, far more text than the model can memorise.</p>
 <figure class="fig"><img src="figures/result_ch5_pretraining_loss.png" alt="Training and validation loss during pretraining" loading="lazy" onerror="this.onerror=null;this.src='../figures/result_ch5_pretraining_loss.png'"><figcaption>Training loss keeps falling. Validation loss stops improving after about half of the run: from then on the model memorises the story rather than learning the language.</figcaption></figure>
-<h4 id="s-5-3">5.3 · Decoding strategies to control randomness</h4>
+<h4 id="s-5-3"><span class="sn">5.3</span> Decoding strategies to control randomness</h4>
 <p>Greedy decoding always picks the most likely token, so it writes the same text every time and easily repeats itself. Two tools add controlled randomness.</p>
 <p><strong>Temperature scaling.</strong> Divide the logits by a temperature T before softmax, then <em>sample</em> a token from the probabilities (<code>torch.multinomial</code>) instead of taking the maximum:</p>
 <ul><li>T below 1 sharpens the distribution towards the top choice;</li><li>T above 1 flattens it, so unlikely tokens come up more often.</li></ul>
@@ -678,9 +785,9 @@ textarea{font:inherit;font-size:15px;width:100%;min-height:44px;padding:8px 10px
 <p><strong>Top-k sampling.</strong> Keep only the k highest logits and set all the others to minus infinity before softmax. With k = 3, only "forward", "toward" and "closer" (logits 6.75, 6.28 and 4.51) can be sampled. Top-k blocks the absurd choices while keeping some variety.</p>
 <figure class="fig"><img src="figures/ch5_topk.png" alt="Top-k sampling" loading="lazy" onerror="this.onerror=null;this.src='../figures/ch5_topk.png'"><figcaption>Only the k best logits survive; after softmax, all the probability is shared among them.</figcaption></figure>
 <p>The new <code>generate</code> function combines both, and can stop early at an end-of-text token. With top-k 25 and temperature 1.4 the story-trained model writes "Every effort moves you stand to work on surprise, a one of us had gone with random-": varied, if not yet sensible.</p>
-<h4 id="s-5-4">5.4 · Loading and saving model weights in PyTorch</h4>
+<h4 id="s-5-4"><span class="sn">5.4</span> Loading and saving model weights in PyTorch</h4>
 <p>Save the weights with <code>torch.save(model.state_dict(), "model.pth")</code> and load them into a freshly built model with <code>load_state_dict</code>. To <em>resume</em> training later, save the optimizer's state too, in one file, <code>model_and_optimizer.pth</code>. AdamW keeps extra statistics for every weight, and without them it restarts cold.</p>
-<h4 id="s-5-5">5.5 · Loading pretrained weights from OpenAI</h4>
+<h4 id="s-5-5"><span class="sn">5.5</span> Loading pretrained weights from OpenAI</h4>
 <p>Pretraining a useful model costs far more than a laptop can do, but OpenAI published GPT-2's weights in four sizes: 124M, 355M, 774M and 1558M. A download script fetches the TensorFlow checkpoint and returns two parts:</p>
 <ul><li>the <strong>settings</strong>: vocabulary 50,257, context 1,024, vector size 768, 12 heads, 12 layers;</li><li>the <strong>parameters</strong>, as named arrays.</li></ul>
 <p><code>load_weights_into_gpt</code> copies each array into the matching layer of the book's <code>GPTModel</code>, checking every shape. There are a few twists:</p>
@@ -704,41 +811,41 @@ textarea{font:inherit;font-size:15px;width:100%;min-height:44px;padding:8px 10px
 <div class="row go"><a class="btn" href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/05_pretraining.ipynb" target="_blank" rel="noopener">Open the notebook<span aria-hidden="true">↗</span></a><a class="btn" href="index.html#training">Try the training curves</a><a class="btn" href="index.html?quiz=5#quiz">Quiz this chapter</a></div>
 </section>
 <section class="chap" id="ch-6" data-key="6" aria-labelledby="ch-6-t">
-<p class="k">Chapter 6 · <a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/06_finetune_classification.ipynb" target="_blank" rel="noopener">notebook 06_finetune_classification<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
+<p class="k"><span>Chapter 6</span><a class="nb" href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/06_finetune_classification.ipynb" target="_blank" rel="noopener">Notebook 06_finetune_classification<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
 <h2 id="ch-6-t">Fine-tuning for classification</h2>
-<p class="one"><span class="onel">In one sentence</span>To turn the pretrained GPT-2 into a spam detector, swap its 50,257-word output layer for a 2-class one, train only the top of the network on labelled messages, and read the prediction from the last token, the only one that has seen the whole message.</p>
+<p class="one"><span class="sr">In one sentence: </span>To turn the pretrained GPT-2 into a spam detector, swap its 50,257-word output layer for a 2-class one, train only the top of the network on labelled messages, and read the prediction from the last token, the only one that has seen the whole message.</p>
 <div class="bnn"><div class="before"><b>Before</b><a href="#ch-5">Chapter 5</a> loaded OpenAI's pretrained GPT-2, which writes fluent English.</div><div class="now"><b>This chapter</b>Prepare a labelled dataset, replace the output layer, choose what to train, measure loss and accuracy, fine-tune, and classify new messages.</div><div class="next"><b>Next</b><a href="#ch-7">Chapter 7</a> fine-tunes the same model to follow instructions instead.</div></div>
 <h3 id="ch-6-story">The story of the chapter</h3>
-<h4 id="s-6-1">6.1 · Different categories of fine-tuning</h4>
+<h4 id="s-6-1"><span class="sn">6.1</span> Different categories of fine-tuning</h4>
 <p>There are two ways to fine-tune:</p>
 <ul><li><strong>Instruction fine-tuning</strong> teaches a model to follow requests in plain language. It can then handle many tasks, but needs larger and more varied data (chapter 7).</li><li><strong>Classification fine-tuning</strong> teaches it to pick one label from a fixed list, such as "spam" or "not spam". The model becomes a specialist that can do nothing else, but it needs less data and less computing.</li></ul>
 <p>This chapter does classification.</p>
-<h4 id="s-6-2">6.2 · Preparing the dataset</h4>
+<h4 id="s-6-2"><span class="sn">6.2</span> Preparing the dataset</h4>
 <p>The data is the SMS Spam Collection: 4,825 normal messages ("ham") and 747 spam. With so many more normal messages, a model could score well by always answering "not spam".</p>
 <p>The book therefore <strong>undersamples</strong>: it keeps 747 random ham messages to match the 747 spam, which gives 1,494 messages and a balanced task. The labels become numbers (ham 0, spam 1), and the messages are split at random:</p>
 <ul><li>70% for training: 1,045 messages;</li><li>10% for validation: 149;</li><li>20% for testing: 300.</li></ul>
-<h4 id="s-6-3">6.3 · Creating data loaders</h4>
+<h4 id="s-6-3"><span class="sn">6.3</span> Creating data loaders</h4>
 <p>Messages have different lengths, but a batch must be a rectangle of numbers. <code>SpamDataset</code> pads every message with the end-of-text token, 50256, up to the length of the longest training message, <strong>120 tokens</strong>. The validation and test sets are padded, or cut, to the same 120.</p>
 <p>With 8 messages per batch, this makes 130 training batches, 19 validation batches and 38 test batches. Each batch is an (8, 120) tensor of token IDs plus 8 labels.</p>
-<h4 id="s-6-4">6.4 · Initializing a model with pretrained weights</h4>
+<h4 id="s-6-4"><span class="sn">6.4</span> Initializing a model with pretrained weights</h4>
 <p>The chapter loads GPT-2 small with OpenAI's weights, exactly as in chapter 5, and checks that it still writes good text. Then it asks the model whether a message is spam, "Answer with 'yes' or 'no'". The answer is not "yes" or "no": a pretrained model continues text, it does not follow instructions. A dedicated classification layer is the direct fix.</p>
-<h4 id="s-6-5">6.5 · Adding a classification head</h4>
+<h4 id="s-6-5"><span class="sn">6.5</span> Adding a classification head</h4>
 <p>The output head is replaced: instead of a layer from 768 numbers to 50,257 word scores, a new layer maps 768 numbers to <strong>2 class scores</strong>. Then the chapter chooses what to train:</p>
 <ol><li><strong>freeze</strong> every weight (<code>requires_grad = False</code>);</li><li><strong>unfreeze</strong> the last transformer block and the final layer norm;</li><li>the new head is trainable from the start, because it is new.</li></ol>
 <p>That makes about 7.1 million trainable weights, 5.7% of the model. Training only the top is faster, and the lower layers already capture general language well. The book found that training a little more than the head alone gives better results.</p>
 <p>The model still outputs one row per token: "Do you have time" gives a (1, 4, 2) tensor. Only the <strong>last token's row</strong> is used. Because of the causal mask, the last token is the only one that has attended to every token of the message, so its vector summarises the whole message.</p>
 <figure class="fig"><img src="figures/ch6_classifier_head.png" alt="Turning GPT-2 into a spam classifier" loading="lazy" onerror="this.onerror=null;this.src='../figures/ch6_classifier_head.png'"><figcaption>The 50,257-word head is swapped for a 2-class head. Only the last block, the final norm and the new head train, and the prediction is read from the last token.</figcaption></figure>
 <div class="viz" data-viz="lasttoken"></div>
-<h4 id="s-6-6">6.6 · Calculating the classification loss and accuracy</h4>
+<h4 id="s-6-6"><span class="sn">6.6</span> Calculating the classification loss and accuracy</h4>
 <p>The predicted class is the larger of the last token's two scores (<code>argmax</code>); softmax is not needed to choose. Before fine-tuning, the accuracies are about 46.25% (training), 45.00% (validation) and 48.75% (test). That is a coin toss: the new head is random.</p>
 <p>Accuracy cannot be trained directly, because it has no useful gradient. The loss is therefore the cross-entropy between the last token's two scores and the true label: chapter 5's loss, over 2 classes instead of 50,257.</p>
-<h4 id="s-6-7">6.7 · Fine-tuning the model on supervised data</h4>
+<h4 id="s-6-7"><span class="sn">6.7</span> Fine-tuning the model on supervised data</h4>
 <p><code>train_classifier_simple</code> is chapter 5's loop, with two changes:</p>
 <ul><li>it counts the examples seen rather than the tokens;</li><li>it measures accuracy after each epoch.</li></ul>
 <p>The settings are AdamW with a learning rate of 5e-5 and a weight decay of 0.1, for 5 epochs. The run takes 5.65 minutes on an M3 MacBook Air.</p>
 <p>Final accuracies: <strong>97.21% training, 97.32% validation, 95.67% test</strong>. The training and validation losses fall together, so the model is not just memorising. The small gap to the test score is normal.</p>
 <figure class="fig"><img src="figures/result_ch6_classifier.png" alt="Classification loss and accuracy during fine-tuning" loading="lazy" onerror="this.onerror=null;this.src='../figures/result_ch6_classifier.png'"><figcaption>Our laptop run, which ends with exactly the book's accuracies. Loss falls steadily, and accuracy climbs from coin-toss level to about 97% within five epochs.</figcaption></figure>
-<h4 id="s-6-8">6.8 · Using the LLM as a spam classifier</h4>
+<h4 id="s-6-8"><span class="sn">6.8</span> Using the LLM as a spam classifier</h4>
 <p><code>classify_review</code> wraps the steps for a new message:</p>
 <ol><li>tokenize it;</li><li>cut it to 120 tokens and pad it;</li><li>run the model and take the last token's scores;</li><li>answer "spam" or "not spam".</li></ol>
 <p>The test messages:</p>
@@ -761,14 +868,14 @@ textarea{font:inherit;font-size:15px;width:100%;min-height:44px;padding:8px 10px
 <div class="row go"><a class="btn" href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/06_finetune_classification.ipynb" target="_blank" rel="noopener">Open the notebook<span aria-hidden="true">↗</span></a><a class="btn" href="index.html#finetune">Try the fine-tuning comparison</a><a class="btn" href="index.html?quiz=6#quiz">Quiz this chapter</a></div>
 </section>
 <section class="chap" id="ch-7" data-key="7" aria-labelledby="ch-7-t">
-<p class="k">Chapter 7 · <a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/07_finetune_instructions.ipynb" target="_blank" rel="noopener">notebook 07_finetune_instructions<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
+<p class="k"><span>Chapter 7</span><a class="nb" href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/07_finetune_instructions.ipynb" target="_blank" rel="noopener">Notebook 07_finetune_instructions<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
 <h2 id="ch-7-t">Fine-tuning to follow instructions</h2>
-<p class="one"><span class="onel">In one sentence</span>To turn the pretrained GPT-2 into a small assistant, train it on 1,100 instruction–response pairs written in a fixed prompt template, batched with a collate function that pads, shifts and masks, then let a larger LLM grade its answers.</p>
+<p class="one"><span class="sr">In one sentence: </span>To turn the pretrained GPT-2 into a small assistant, train it on 1,100 instruction–response pairs written in a fixed prompt template, batched with a collate function that pads, shifts and masks, then let a larger LLM grade its answers.</p>
 <div class="bnn"><div class="before"><b>Before</b><a href="#ch-6">Chapter 6</a> fine-tuned GPT-2 to output one of two labels.</div><div class="now"><b>This chapter</b>Prompt templates, a custom collate function, fine-tuning GPT-2 medium, saving the answers, and judging them with Llama 3.</div><div class="next"><b>Next</b><a href="#ch-D">Appendix D</a> improves the training loop; <a href="#ch-E">appendix E</a> fine-tunes with a fraction of the weights.</div></div>
 <h3 id="ch-7-story">The story of the chapter</h3>
-<h4 id="s-7-1">7.1 · Introduction to instruction fine-tuning</h4>
+<h4 id="s-7-1"><span class="sn">7.1</span> Introduction to instruction fine-tuning</h4>
 <p>A pretrained model completes text. Ask it a question and it may continue with more questions. <strong>Instruction fine-tuning</strong>, also called supervised fine-tuning, trains it on examples of requests paired with good answers, until answering becomes its natural continuation. This is the step that makes a chat assistant out of a base model.</p>
-<h4 id="s-7-2">7.2 · Preparing a dataset for supervised instruction fine-tuning</h4>
+<h4 id="s-7-2"><span class="sn">7.2</span> Preparing a dataset for supervised instruction fine-tuning</h4>
 <p>The dataset holds <strong>1,100 entries</strong> in a JSON file. Each entry has three parts:</p>
 <ul><li>an <strong>instruction</strong>, such as "What is an antonym of 'complicated'?";</li><li>an optional <strong>input</strong> that the instruction works on;</li><li>the desired <strong>output</strong>: "An antonym of 'complicated' is 'simple'."</li></ul>
 <p><code>format_input</code> writes every entry into the same <strong>prompt template</strong>, in the Alpaca style:</p>
@@ -777,28 +884,28 @@ textarea{font:inherit;font-size:15px;width:100%;min-height:44px;padding:8px 10px
 <p>The data is split into 85% for training, 10% for testing and 5% for validation: 935, 110 and 55 entries.</p>
 <figure class="fig"><img src="figures/ch7_prompt_formats.png" alt="Two prompt templates for the same training example" loading="lazy" onerror="this.onerror=null;this.src='../figures/ch7_prompt_formats.png'"><figcaption>The same entry written in the Alpaca template (left) and the shorter Phi-3 template (right). The model learns whichever one it is trained on.</figcaption></figure>
 <div class="viz" data-viz="template"></div>
-<h4 id="s-7-3">7.3 · Organizing data into training batches</h4>
+<h4 id="s-7-3"><span class="sn">7.3</span> Organizing data into training batches</h4>
 <p>Instruction examples vary a lot in length, so batching needs a custom <strong>collate function</strong>, the step that turns a list of examples into one batch tensor. <code>custom_collate_fn</code> does five things:</p>
 <ol><li><strong>Tokenize</strong> every formatted example; <code>InstructionDataset</code> does this once, in advance.</li><li><strong>Pad</strong> each example to the longest one <em>in its batch</em>, not the longest in the whole dataset, so most batches stay short. The padding token is end-of-text, 50256, and every example first gets one extra 50256 of its own.</li><li><strong>Shift</strong> by one to make the targets, exactly as in pretraining.</li><li><strong>Mask</strong> the padding in the targets. Every padding position except the first becomes <strong>−100</strong>, the value PyTorch's <code>cross_entropy</code> ignores by default. The first one stays, so the model learns to end its answer with an end-of-text token instead of rambling on.</li><li><strong>Truncate</strong> to a maximum length (1,024, the model's context) if an example is too long.</li></ol>
 <p>An optional extra, explored in exercise 7.2, also masks the instruction tokens, so the loss covers only the response.</p>
 <figure class="fig"><img src="figures/ch7_collate.png" alt="custom_collate_fn: pad per batch, shift by one, hide the padding from the loss" loading="lazy" onerror="this.onerror=null;this.src='../figures/ch7_collate.png'"><figcaption>Three examples of different lengths become one rectangular batch. Targets are the inputs shifted by one, and the padding beyond the first end-of-text is replaced by −100.</figcaption></figure>
-<h4 id="s-7-4">7.4 · Creating data loaders for an instruction dataset</h4>
+<h4 id="s-7-4"><span class="sn">7.4</span> Creating data loaders for an instruction dataset</h4>
 <p>The data loaders take the collate function through <code>functools.partial</code>, which fixes its device and maximum length in advance. Batches of 8 have different lengths, for example (8, 61) for one and longer for another, because each batch is only as long as its longest example. Moving the tensors to the GPU inside the collate function lets the loading run in the background while the model trains.</p>
-<h4 id="s-7-5">7.5 · Loading a pretrained LLM</h4>
+<h4 id="s-7-5"><span class="sn">7.5</span> Loading a pretrained LLM</h4>
 <p>GPT-2 small is too limited to follow instructions well, so the book loads <strong>GPT-2 medium</strong> (355 million parameters) with OpenAI's weights. Asked to "Convert the active sentence to passive: 'The chef cooks the meal every day.'", the untuned model writes a response section but just repeats the sentence and part of the instruction.</p>
-<h4 id="s-7-6">7.6 · Fine-tuning the LLM on instruction data</h4>
+<h4 id="s-7-6"><span class="sn">7.6</span> Fine-tuning the LLM on instruction data</h4>
 <p>Training reuses chapter 5's <code>train_model_simple</code> unchanged: same loss, same loop. The settings are AdamW with a learning rate of 0.00005 and a weight decay of 0.1, for 2 epochs. Every weight trains.</p>
 <p>The losses start at 3.8259 (training) and 3.7619 (validation) and fall to <strong>0.300 and 0.657</strong> by the last step. The run takes 15.78 minutes on an M3 MacBook Air's CPU and under a minute on an A100 GPU. After fine-tuning, the passive-voice test comes back as "The meal is cooked every day by the chef."</p>
 <figure class="fig"><img src="figures/result_ch7_instruction_loss.png" alt="Training and validation loss during instruction fine-tuning" loading="lazy" onerror="this.onerror=null;this.src='../figures/result_ch7_instruction_loss.png'"><figcaption>Our laptop run with GPT-2 small, the notebook's default. Most of the improvement happens in the first epoch.</figcaption></figure>
-<h4 id="s-7-7">7.7 · Extracting and saving responses</h4>
+<h4 id="s-7-7"><span class="sn">7.7</span> Extracting and saving responses</h4>
 <p>The model answers all 110 test instructions. The code keeps only the text after <code>### Response:</code>, and stores it next to the reference answers in <code>instruction-data-with-response.json</code>. That file can be scored later without running the model again. The weights are saved as <code>gpt2-medium355M-sft.pth</code>.</p>
-<h4 id="s-7-8">7.8 · Evaluating the fine-tuned LLM</h4>
+<h4 id="s-7-8"><span class="sn">7.8</span> Evaluating the fine-tuned LLM</h4>
 <p>Judging free text is hard. The chapter lists three common approaches:</p>
 <ul><li><strong>benchmarks with short or multiple-choice answers,</strong> such as MMLU, which test knowledge;</li><li><strong>human preference,</strong> as in the LMSYS Chatbot Arena, where people choose between two models' answers;</li><li><strong>automated judging by a stronger LLM,</strong> as in AlpacaEval.</li></ul>
 <p>The book takes the third approach. <strong>Llama 3</strong>, an 8-billion-parameter model running locally through <strong>Ollama</strong>, scores each answer from 0 to 100 against the reference answer. The fine-tuned GPT-2 medium averages <strong>50.32</strong> over the 110 test answers.</p>
 <p>For comparison, the same method scores Llama 3 8B at 58.51 before its own instruction tuning and 82.6 after. Better results would need:</p>
 <ul><li>more or better data;</li><li>other training settings or prompt templates;</li><li>a larger model;</li><li>a further step called preference tuning.</li></ul>
-<h4 id="s-7-9">7.9 · Conclusions</h4>
+<h4 id="s-7-9"><span class="sn">7.9</span> Conclusions</h4>
 <p>The book has now covered the whole cycle: data preparation, attention, the architecture, pretraining, and two kinds of fine-tuning. Next steps:</p>
 <ul><li><strong>preference fine-tuning,</strong> for example with DPO, which nudges the model towards answers people prefer; the book's repository has a bonus chapter on it;</li><li><strong>staying current,</strong> by following new papers on arXiv.</li></ul>
 <h3 id="ch-7-picture">The chapter in one picture</h3>
@@ -818,29 +925,29 @@ textarea{font:inherit;font-size:15px;width:100%;min-height:44px;padding:8px 10px
 <div class="row go"><a class="btn" href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/07_finetune_instructions.ipynb" target="_blank" rel="noopener">Open the notebook<span aria-hidden="true">↗</span></a><a class="btn" href="index.html#finetune">Try the collate demo</a><a class="btn" href="index.html?quiz=7#quiz">Quiz this chapter</a></div>
 </section>
 <section class="chap" id="ch-D" data-key="D" aria-labelledby="ch-D-t">
-<p class="k">Appendix D · <a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/08_training_loop_extras.ipynb" target="_blank" rel="noopener">notebook 08_training_loop_extras<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
+<p class="k"><span>Appendix D</span><a class="nb" href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/08_training_loop_extras.ipynb" target="_blank" rel="noopener">Notebook 08_training_loop_extras<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
 <h2 id="ch-D-t">Adding bells and whistles to the training loop</h2>
-<p class="one"><span class="onel">In one sentence</span>Three small changes make training more stable: start with a small learning rate and warm it up, let it glide down along a cosine curve, and clip the gradient so that no single step can be too large.</p>
+<p class="one"><span class="sr">In one sentence: </span>Three small changes make training more stable: start with a small learning rate and warm it up, let it glide down along a cosine curve, and clip the gradient so that no single step can be too large.</p>
 <div class="bnn"><div class="before"><b>Before</b><a href="#ch-5">Chapter 5</a> trained with a fixed learning rate and no limit on the gradients.</div><div class="now"><b>This appendix</b>Learning-rate warmup, cosine decay, gradient clipping, and a training function that combines all three.</div><div class="next"><b>Next</b><a href="#ch-E">Appendix E</a> fine-tunes with a small fraction of the weights.</div></div>
 <h3 id="ch-d-story">The story of the appendix</h3>
 <p>The three techniques are standard in real LLM training. The appendix adds them to chapter 5's pretraining set-up: the same model, the same short story and the same data loaders.</p>
-<h4 id="s-d-1">D.1 · Learning rate warmup</h4>
+<h4 id="s-d-1"><span class="sn">D.1</span> Learning rate warmup</h4>
 <p>At the start the weights are random, the gradients are large and erratic, and big steps can throw training off course. <strong>Warmup</strong> starts with a small learning rate and raises it in equal steps until it reaches the chosen peak.</p>
 <p>In the book's demo:</p>
 <ul><li>the learning rate climbs from 0.0001 to a peak of 0.01;</li><li>the climb lasts 20% of the run: 15 epochs of 9 batches make 135 steps, so warmup takes the first 27.</li></ul>
-<h4 id="s-d-2">D.2 · Cosine decay</h4>
+<h4 id="s-d-2"><span class="sn">D.2</span> Cosine decay</h4>
 <p>After warmup, the learning rate is lowered gradually. <strong>Cosine decay</strong> follows half a cosine curve, from the peak down to a minimum:</p>
 <ul><li>slowly at first;</li><li>faster in the middle;</li><li>slowly again at the end.</li></ul>
 <p>The demo's minimum is a tenth of the starting rate. Small steps near the end help the model settle instead of overshooting the low points of the loss.</p>
 <figure class="fig"><img src="figures/appD_lr_schedule.png" alt="Appendix D&#x27;s learning-rate schedule: warm up, then glide down" loading="lazy" onerror="this.onerror=null;this.src='../figures/appD_lr_schedule.png'"><figcaption>A straight climb during warmup, then half a cosine down to the minimum. This is the schedule of section D.4's training run.</figcaption></figure>
-<h4 id="s-d-3">D.3 · Gradient clipping</h4>
+<h4 id="s-d-3"><span class="sn">D.3</span> Gradient clipping</h4>
 <p>Sometimes one batch produces a huge gradient, and one huge step can undo a lot of training. <strong>Gradient clipping</strong> limits the length of the gradient:</p>
 <ol><li>view every gradient in the model as one long vector;</li><li>compute its length, the <strong>L2 norm</strong>: the square root of the sum of all squares;</li><li>if the length is above a limit, <code>max_norm</code>, scale every gradient down by the same factor so the length equals the limit.</li></ol>
 <p>The direction does not change, only the size of the step.</p>
 <p>The book's small example is the gradient matrix [[1, 2], [2, 4]]. Its norm is √(1 + 4 + 4 + 16) = 5. With <code>max_norm=1</code> every entry is divided by 5, giving [[0.2, 0.4], [0.4, 0.8]]. In the real GPT, <code>torch.nn.utils.clip_grad_norm_</code> brings the largest single gradient down from 0.0411 to 0.0185.</p>
 <figure class="fig"><img src="figures/appD_grad_clipping.png" alt="Gradient clipping: same direction, capped length" loading="lazy" onerror="this.onerror=null;this.src='../figures/appD_grad_clipping.png'"><figcaption>A gradient of length 5 is scaled to length 1. It still points the same way; the step is just shorter.</figcaption></figure>
 <div class="viz" data-viz="clip"></div>
-<h4 id="s-d-4">D.4 · The modified training function</h4>
+<h4 id="s-d-4"><span class="sn">D.4</span> The modified training function</h4>
 <p><code>train_model</code> is chapter 5's <code>train_model_simple</code> with the three additions:</p>
 <ul><li><strong>before each step,</strong> it computes the learning rate (warmup, then cosine decay) and writes it into the optimizer;</li><li><strong>after the backward pass,</strong> it clips the gradients to a norm of 1.0, but only once warmup is over;</li><li><strong>throughout,</strong> it records the learning rate, so the schedule can be plotted.</li></ul>
 <p>The peak learning rate is read from the optimizer itself, so it is whatever rate the optimizer was created with. The training run uses a start and minimum of 1e-5, and 15 epochs. It ends with a training loss of 0.041 and a validation loss of 6.915. On a story this short the model still memorises the text: these techniques make training steadier, but they cannot replace more data.</p>
@@ -862,12 +969,12 @@ textarea{font:inherit;font-size:15px;width:100%;min-height:44px;padding:8px 10px
 <div class="row go"><a class="btn" href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/08_training_loop_extras.ipynb" target="_blank" rel="noopener">Open the notebook<span aria-hidden="true">↗</span></a><a class="btn" href="index.html#training">Try the learning-rate schedule</a><a class="btn" href="index.html?quiz=D#quiz">Quiz this appendix</a></div>
 </section>
 <section class="chap" id="ch-E" data-key="E" aria-labelledby="ch-E-t">
-<p class="k">Appendix E · <a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/09_lora.ipynb" target="_blank" rel="noopener">notebook 09_lora<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
+<p class="k"><span>Appendix E</span><a class="nb" href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/09_lora.ipynb" target="_blank" rel="noopener">Notebook 09_lora<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
 <h2 id="ch-E-t">Parameter-efficient fine-tuning with LoRA</h2>
-<p class="one"><span class="onel">In one sentence</span>LoRA freezes every pretrained weight and learns, beside each linear layer, a small update made of two thin matrices; on chapter 6's spam task it trains about 2% of the weights and does as well as training many more.</p>
+<p class="one"><span class="sr">In one sentence: </span>LoRA freezes every pretrained weight and learns, beside each linear layer, a small update made of two thin matrices; on chapter 6's spam task it trains about 2% of the weights and does as well as training many more.</p>
 <div class="bnn"><div class="before"><b>Before</b><a href="#ch-6">Chapter 6</a> fine-tuned the top of GPT-2 into a spam classifier; <a href="#ch-D">appendix D</a> improved the training loop.</div><div class="now"><b>This appendix</b>Low-rank adaptation (LoRA): the idea, the layer, how to put it into GPT-2, and the spam classifier trained again with it.</div><div class="next"><b>Next</b><a href="#ch-X">Beyond the book</a>: what changed in LLMs after GPT-2.</div></div>
 <h3 id="ch-e-story">The story of the appendix</h3>
-<h4 id="s-e-1">E.1 · Introduction to LoRA</h4>
+<h4 id="s-e-1"><span class="sn">E.1</span> Introduction to LoRA</h4>
 <p>Fine-tuning normally changes a weight matrix W by some update ΔW of the same size. For a 768 × 768 layer, that is 589,824 numbers to learn. The LoRA paper observed that the useful updates have a simple structure, so ΔW can be approximated by the product of two thin matrices:</p>
 <ul><li><strong>A</strong>, with d_in rows and r columns;</li><li><strong>B</strong>, with r rows and d_out columns.</li></ul>
 <p>The <strong>rank</strong> r is small, for example 16. For the 768 × 768 layer that is 768·16 + 16·768 = 24,576 numbers instead of 589,824, about 4%.</p>
@@ -875,12 +982,12 @@ textarea{font:inherit;font-size:15px;width:100%;min-height:44px;padding:8px 10px
 <p>After training there are two options:</p>
 <ul><li><strong>merge</strong> A · B into W, so the model runs exactly as fast as before;</li><li><strong>keep</strong> it separate, so one base model can switch between small adapters for different tasks or customers.</li></ul>
 <figure class="fig"><img src="figures/appE_lora.png" alt="LoRA: freeze W, learn a thin low-rank update A·B beside it" loading="lazy" onerror="this.onerror=null;this.src='../figures/appE_lora.png'"><figcaption>The frozen weight W keeps its pretrained values. Only the thin matrices A and B learn, and their product has W's shape.</figcaption></figure>
-<h4 id="s-e-2">E.2 · Preparing the dataset</h4>
+<h4 id="s-e-2"><span class="sn">E.2</span> Preparing the dataset</h4>
 <p>LoRA is tested on chapter 6's task, so the data is the same:</p>
 <ul><li>the balanced SMS spam dataset: 1,045 training, 149 validation and 300 test messages;</li><li>messages padded to 120 tokens;</li><li>batches of 8.</li></ul>
-<h4 id="s-e-3">E.3 · Initializing the model</h4>
+<h4 id="s-e-3"><span class="sn">E.3</span> Initializing the model</h4>
 <p>The model is also the same as in chapter 6: GPT-2 small with OpenAI's weights, and a new 2-class output head. Before any training it scores about 46%, 45% and 49% on the training, validation and test sets, a coin toss.</p>
-<h4 id="s-e-4">E.4 · Parameter-efficient fine-tuning with LoRA</h4>
+<h4 id="s-e-4"><span class="sn">E.4</span> Parameter-efficient fine-tuning with LoRA</h4>
 <p>Three small classes do the work:</p>
 <ul><li><strong><code>LoRALayer</code></strong> holds A and B. A starts with random values, initialised the same way as <code>nn.Linear</code>'s weights; B starts at <strong>zero</strong>. A · B is therefore zero at the start, and the model begins exactly as the pretrained one: LoRA can only add what training finds useful.</li><li><strong><code>LinearWithLoRA</code></strong> wraps an existing linear layer and adds the LoRA path to its output.</li><li><strong><code>replace_linear_with_lora</code></strong> walks through the whole model and swaps every linear layer for its wrapped version. That includes the query, key, value and output projections in attention, both feed-forward layers in every block, and the output head.</li></ul>
 <p>Then the model is frozen:</p>
@@ -905,31 +1012,31 @@ textarea{font:inherit;font-size:15px;width:100%;min-height:44px;padding:8px 10px
 <div class="row go"><a class="btn" href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/09_lora.ipynb" target="_blank" rel="noopener">Open the notebook<span aria-hidden="true">↗</span></a><a class="btn" href="index.html#finetune">Try the LoRA rank explorer</a><a class="btn" href="index.html?quiz=E#quiz">Quiz this appendix</a></div>
 </section>
 <section class="chap" id="ch-X" data-key="X" aria-labelledby="ch-X-t">
-<p class="k">Beyond the book</p>
+<p class="k"><span>Beyond the book</span></p>
 <h2 id="ch-X-t">What changed after GPT-2</h2>
-<p class="one"><span class="onel">In one sentence</span>Open models of 2024–2026 keep the skeleton the book builds (embeddings, a stack of pre-norm attention and feed-forward blocks, a next-token head) and swap almost every part inside it for a cheaper or stronger version.</p>
+<p class="one"><span class="sr">In one sentence: </span>Open models of 2024–2026 keep the skeleton the book builds (embeddings, a stack of pre-norm attention and feed-forward blocks, a next-token head) and swap almost every part inside it for a cheaper or stronger version.</p>
 <div class="bnn"><div class="before"><b>Before</b>The whole book: <a href="#ch-1">chapters 1–7</a> and <a href="#ch-D">appendices D–E</a>.</div><div class="now"><b>This stop</b>The main changes since GPT-2, each one a short edit to the book's code.</div><div class="next"><b>Next</b>The author's second book, <em>Build a Reasoning Model (From Scratch)</em>.</div></div>
 <p>This stop is not a chapter of the book. It summarises <a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/docs/PAPER.md#8-what-changed-after-gpt-2" target="_blank" rel="noopener">section 8 of PAPER.md</a>, which has the full comparison table and sources.</p>
 <h3 id="ch-x-story">The story</h3>
-<h4 id="s-x-1">X.1 · Positions: rotary embeddings (RoPE)</h4>
+<h4 id="s-x-1"><span class="sn">X.1</span> Positions: rotary embeddings (RoPE)</h4>
 <p>GPT-2 learns one vector per position, which caps it at 1,024 tokens. Most newer models use <strong>RoPE</strong> instead. RoPE rotates each query and key by an angle that depends on its position, so the dot product of two tokens depends on how far apart they are, a relative position. With scaling tricks such as YaRN, RoPE extends to much longer contexts.</p>
-<h4 id="s-x-2">X.2 · Normalization: RMSNorm</h4>
+<h4 id="s-x-2"><span class="sn">X.2</span> Normalization: RMSNorm</h4>
 <p><strong>RMSNorm</strong> is layer normalization without subtracting the mean and without the shift: it only divides by the root mean square. It is cheaper and trains just as stably. Several models (Qwen3, OLMo 2, Gemma 3) also normalise the queries and keys inside attention.</p>
-<h4 id="s-x-3">X.3 · Feed-forward: SwiGLU</h4>
+<h4 id="s-x-3"><span class="sn">X.3</span> Feed-forward: SwiGLU</h4>
 <p>The GELU network of chapter 4 becomes <strong>SwiGLU</strong>: a gated network with three matrices instead of two. One path computes values, a second decides how much of each value passes, and a third projects the result back. For the same compute it gives better results.</p>
-<h4 id="s-x-4">X.4 · Attention that needs less memory</h4>
+<h4 id="s-x-4"><span class="sn">X.4</span> Attention that needs less memory</h4>
 <p>When a model generates, it keeps every past token's keys and values in memory, the <strong>KV cache</strong>. For long contexts, that cache is what runs out first. Most attention changes shrink it:</p>
 <ul><li><strong>grouped-query attention:</strong> several query heads share one set of keys and values;</li><li><strong>multi-head latent attention</strong> (MLA, from DeepSeek): keys and values are compressed into a smaller vector;</li><li><strong>sliding-window attention:</strong> some layers only look at recent tokens. Mistral 7B uses it; Gemma 3 and gpt-oss mix such layers with full-attention ones;</li><li><strong>linear attention:</strong> some layers are replaced by cheaper variants such as Gated DeltaNet in Qwen3-Next.</li></ul>
-<h4 id="s-x-5">X.5 · Mixture of experts</h4>
+<h4 id="s-x-5"><span class="sn">X.5</span> Mixture of experts</h4>
 <p>Instead of one feed-forward network per block, a <strong>mixture of experts</strong> has many, and a small router sends each token to a few of them. The model gets many more parameters while each token costs about the same to compute. Mixtral, DeepSeek-V3, Qwen3 and gpt-oss use it.</p>
-<h4 id="s-x-6">X.6 · Vocabulary, context and data</h4>
+<h4 id="s-x-6"><span class="sn">X.6</span> Vocabulary, context and data</h4>
 <p>Many numbers have grown:</p>
 <ul><li><strong>vocabularies:</strong> from 50,257 tokens to about 128k (Llama 3), 152k (Qwen) and 262k (Gemma 3), so text needs fewer tokens and more languages are covered well;</li><li><strong>contexts:</strong> from 1,024 tokens to between 32k and 128k or more;</li><li><strong>training data:</strong> from GPT-3's 300 billion tokens to over 15 trillion for Llama 3.</li></ul>
 <p>Small models are now trained far past the "Chinchilla" balance of about 20 tokens per parameter. More training costs more once, but gives a better model that is cheap to run.</p>
-<h4 id="s-x-7">X.7 · Post-training</h4>
+<h4 id="s-x-7"><span class="sn">X.7</span> Post-training</h4>
 <p>Chapter 7's instruction tuning is now only the first step:</p>
 <ul><li><strong>preference tuning</strong> with RLHF or DPO pushes the model towards answers people prefer;</li><li><strong>reinforcement learning with verifiable rewards,</strong> such as checked maths answers or passing code tests, trains <strong>reasoning models</strong> like DeepSeek-R1 to work through problems step by step.</li></ul>
-<h4 id="s-x-8">X.8 · Faster generation</h4>
+<h4 id="s-x-8"><span class="sn">X.8</span> Faster generation</h4>
 <p>Three changes speed up generation:</p>
 <ul><li>a <strong>KV cache</strong> keeps the past tokens' keys and values instead of recomputing them for every new token;</li><li><strong>FlashAttention</strong> computes attention in small tiles that fit in fast GPU memory;</li><li><strong>quantised weights,</strong> stored in 8 or 4 bits instead of 16 or 32, shrink the memory a model needs.</li></ul>
 <h3 id="ch-x-picture">The stop in one picture</h3>
@@ -949,7 +1056,7 @@ textarea{font:inherit;font-size:15px;width:100%;min-height:44px;padding:8px 10px
   </main>
 </div>
 
-<footer class="band sky">
+<footer class="band foot">
 <div class="in small">
   <p>An unofficial study companion to <cite>Build a Large Language Model (From Scratch)</cite> by Sebastian Raschka (Manning, 2025). The summaries are written in our own words and quote no text from the book; numbers from the book are there to check your own runs against. Read them alongside your own copy. The book's code is published by its author under the Apache License 2.0 at github.com/rasbt/LLMs-from-scratch.</p>
   <p>Built from <code>docs/summaries/</code> by <code>scripts/build_study_assets.py</code>. <a href="index.html">Back to the hub</a>.</p>
@@ -966,6 +1073,21 @@ const fmt = n => Math.round(n).toLocaleString('en-US');
 const nf = (v, d = 4) => { const s = Math.abs(v).toFixed(d); return (v < 0 && +s !== 0 ? '−' : '') + s; };
 const vec = (v, d = 4) => '[' + v.map(x => nf(x, d)).join(', ') + ']';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- day and night, shared with the hub: a choice is kept in this browser; without one the system decides ---------- */
+const THEME = 'llmfs.theme', darkQ = matchMedia('(prefers-color-scheme: dark)');
+function paintTheme(t) {
+  document.documentElement.dataset.theme = t;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#141d19' : '#f3f6f1');
+  for (const b of document.querySelectorAll('.theme')) { b.setAttribute('aria-pressed', String(t === 'dark')); b.title = t === 'dark' ? 'Switch to day mode' : 'Switch to night mode'; }
+}
+function setTheme(t) {
+  try { localStorage.setItem(THEME, t); } catch (e) { /* no storage: the choice lasts for this visit */ }
+  if (reduced || !document.startViewTransition) paintTheme(t); else document.startViewTransition(() => paintTheme(t));
+}
+paintTheme(document.documentElement.dataset.theme || (darkQ.matches ? 'dark' : 'light'));
+for (const b of document.querySelectorAll('.theme')) b.addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+darkQ.addEventListener('change', e => { let t = null; try { t = localStorage.getItem(THEME); } catch (err) { /* none kept */ } if (t !== 'light' && t !== 'dark') paintTheme(e.matches ? 'dark' : 'light'); });
 
 /* ---------- tooltip shared by every mark ---------- */
 const tip = $('tip');
@@ -1081,7 +1203,7 @@ const VIZ = {};
 /* Appendix A: one neuron, x1 = 1.1, w1 = 2.2, b = 0, label 1 (sections A.3 and A.4) */
 VIZ.autograd = el => {
   const S = {x: 1.1, y: 1, w: 2.2, b: 0};
-  el.innerHTML = `<p class="vk">Try it · sections A.3 and A.4</p><p class="vt">One neuron: forward pass, loss and gradients</p>
+  el.innerHTML = `<p class="vk">Sections A.3 and A.4</p><p class="vt">One neuron: forward pass, loss and gradients</p>
     <p>Move the weight and the bias. The forward pass recomputes the loss, and autograd's three gradients follow. The curve is the loss for every value of w1 at the current bias; its slope at the dot is the gradient for w1.</p>
     <div class="two">
       <div>
@@ -1131,7 +1253,7 @@ VIZ.autograd = el => {
 VIZ.datamix = el => {
   const D = [['CommonCrawl (filtered web)', 410, 60, 0.44], ['WebText2', 19, 22, 2.9], ['Books1', 12, 8, 1.9], ['Books2', 55, 8, 0.43], ['Wikipedia', 3, 3, 3.4]];
   let sel = 4;
-  el.innerHTML = `<p class="vk">Try it · section 1.5</p><p class="vt">Size is not share: GPT-3's training mix</p>
+  el.innerHTML = `<p class="vk">Section 1.5</p><p class="vt">Size is not share: GPT-3's training mix</p>
     <p>Each source has two bars: its share of the 499 billion tokens available, and its share of the 300 billion tokens the model was trained on. Select a source.</p>
     <p class="legend small"><span><span class="sw s1"></span>share of the tokens available</span><span><span class="sw s2"></span>share of the training mix</span></p>
     <div id="dmRows" role="group" aria-label="GPT-3's five data sources"></div>
@@ -1153,7 +1275,7 @@ VIZ.datamix = el => {
 VIZ.embed = el => {
   const EMB = [[0.3374, -0.1778, -0.1690], [0.9178, 1.5810, 1.3010], [1.2753, -0.2010, -0.1606], [-0.4015, 0.9666, -1.1481], [-1.1589, 0.3255, -0.6315], [-2.8400, -0.7849, -1.4096]];
   let ids = [2, 3, 5, 1], pick = 0;
-  el.innerHTML = `<p class="vk">Try it · section 2.7</p><p class="vt">An embedding layer is a table you look rows up in</p>
+  el.innerHTML = `<p class="vk">Section 2.7</p><p class="vt">An embedding layer is a table you look rows up in</p>
     <p>The book's tiny embedding layer: 6 token IDs, 3 numbers each. Type token IDs; each one copies its row of the table into the output. Select an output row to see which row it came from.</p>
     <div class="f" style="max-width:340px"><label for="emIds">Token IDs, from 0 to 5, separated by commas</label><input type="text" id="emIds" value="2, 3, 5, 1" autocomplete="off" inputmode="numeric"></div>
     <p class="small" id="emErr" aria-live="polite"></p>
@@ -1185,7 +1307,7 @@ VIZ.attnsteps = el => {
   const WORDS = ['Your', 'journey', 'starts', 'with', 'one', 'step'];
   const XE = [[0.43, 0.15, 0.89], [0.55, 0.87, 0.66], [0.57, 0.85, 0.64], [0.22, 0.58, 0.33], [0.77, 0.25, 0.10], [0.05, 0.80, 0.55]];
   let q = 1, causal = false;
-  el.innerHTML = `<p class="vk">Try it · sections 3.3 and 3.5</p><p class="vt">Attention by hand: scores, softmax, weighted sum</p>
+  el.innerHTML = `<p class="vk">Sections 3.3 and 3.5</p><p class="vt">Attention by hand: scores, softmax, weighted sum</p>
     <p>No trainable weights yet, as in section 3.3. Pick the query word and follow its three steps; every number is recomputed.</p>
     <span class="lab">Query word</span><div class="seg" id="asQ">${WORDS.map((w, i) => `<button data-v="${i}">${w}</button>`).join('')}</div>
     <label class="chk"><input type="checkbox" id="asC"> Causal mask (section 3.5): hide the words after the query</label>
@@ -1215,7 +1337,7 @@ VIZ.attnsteps = el => {
 VIZ.layernorm = el => {
   const BOOK = [0.2260, 0.3470, 0.0000, 0.2216, 0.0000, 0.0000];
   const S = {v: BOOK.slice(), unb: true, g: 1, b: 0};
-  el.innerHTML = `<p class="vk">Try it · section 4.2</p><p class="vt">Layer normalization on one token's numbers</p>
+  el.innerHTML = `<p class="vk">Section 4.2</p><p class="vt">Layer normalization on one token's numbers</p>
     <p>The book's first example: six activations after a linear layer and ReLU. Normalization moves them to mean 0 and scales them to variance 1. The trainable scale and shift can then move them again. Edit any number.</p>
     <div class="grid6">${S.v.map((x, i) => `<div class="f"><label for="ln${i}">x${i + 1}</label><input type="number" id="ln${i}" step="0.01"></div>`).join('')}</div>
     <div class="row"><div class="f"><label for="lnG">Scale <output id="lnGv"></output></label><input type="range" id="lnG" min="0" max="3" step="0.1"></div>
@@ -1275,7 +1397,7 @@ VIZ.shortcut = el => {
   const G = {without: [0.00020173587836325169, 0.0001201116101583466, 0.0007152041653171182, 0.001398873864673078, 0.005049646366387606],
              with: [0.22169792652130127, 0.20694105327129364, 0.32896995544433594, 0.2665732502937317, 1.3258541822433472]};
   let show = 'both';
-  el.innerHTML = `<p class="vk">Try it · section 4.4</p><p class="vt">Gradients with and without shortcuts</p>
+  el.innerHTML = `<p class="vk">Section 4.4</p><p class="vt">Gradients with and without shortcuts</p>
     <p>One backward pass through the book's five-layer network. Each dot is the average size of one layer's weight gradients. The axis is logarithmic: each gridline is ten times the one before.</p>
     <div class="seg" id="scShow"><button data-v="both">Both</button><button data-v="without">Without shortcuts</button><button data-v="with">With shortcuts</button></div>
     <p class="legend small"><span><span class="sw s2"></span>without shortcuts</span><span><span class="sw s1"></span>with shortcuts</span></p>
@@ -1317,7 +1439,7 @@ VIZ.xent = el => {
                  [-6.452 / Math.LN10, 'validation', 'The validation loss at the end of chapter 5, 6.452: the model learned little that carries over to new text'],
                  [-0.391 / Math.LN10, 'training', 'The training loss at the end of chapter 5, 0.391: on text it has memorised, the model is nearly sure']];
   let lp = MARKS[1][0];
-  el.innerHTML = `<p class="vk">Try it · section 5.1</p><p class="vt">The loss is −ln p, the perplexity is 1 / p</p>
+  el.innerHTML = `<p class="vk">Section 5.1</p><p class="vt">The loss is −ln p, the perplexity is 1 / p</p>
     <p>Slide the probability the model gives to the correct next token. Cross-entropy is minus its natural logarithm. Averaged over every position of every batch, that is the loss that training lowers.</p>
     <div class="f"><label for="xeP">Probability of the correct token <output id="xePv"></output></label><input type="range" id="xeP" min="-5" max="0" step="0.01"></div>
     <div class="kpis"><div><b id="xeA"></b><span>probability p</span></div><div><b id="xeL"></b><span>loss, −ln p</span></div><div><b id="xeX"></b><span>perplexity, 1 / p</span></div></div>
@@ -1344,7 +1466,7 @@ VIZ.xent = el => {
 /* Chapter 6: which output position the classifier reads (section 6.5) */
 VIZ.lasttoken = el => {
   let words = ['Do', 'you', 'have', 'time'], pad = false, row = null;
-  el.innerHTML = `<p class="vk">Try it · section 6.5</p><p class="vt">Why the classifier reads the last token</p>
+  el.innerHTML = `<p class="vk">Section 6.5</p><p class="vt">Why the classifier reads the last token</p>
     <p>Under the causal mask, each position attends only to itself and the tokens before it. Select a position to see what it has read. Only the last one has read the whole message.</p>
     <div class="f" style="max-width:420px"><label for="ltIn">Message (split at spaces here; GPT-2 uses its BPE tokens)</label><input type="text" id="ltIn" value="Do you have time" autocomplete="off"></div>
     <label class="chk"><input type="checkbox" id="ltPad"> Pad with end-of-text tokens (50256), as section 6.3 does</label>
@@ -1380,7 +1502,7 @@ VIZ.template = el => {
                ['Translate the sentence into French.', 'The cat is sleeping.', 'Le chat dort.'],
                ['Name three planets of the solar system.', '', 'Mercury, Venus and Earth.']];
   const S = {style: 'alpaca', mask: false, ins: PRE[0][0], inp: PRE[0][1], out: PRE[0][2]};
-  el.innerHTML = `<p class="vk">Try it · section 7.2</p><p class="vt">One entry, written into a prompt template</p>
+  el.innerHTML = `<p class="vk">Section 7.2</p><p class="vt">One entry, written into a prompt template</p>
     <p>Change the entry or the template and watch the training text change. The highlighted part is the response the model learns to write; the end-of-text token after it teaches the model to stop.</p>
     <div class="row" id="tpP">${PRE.map((p, i) => `<button data-i="${i}">${esc(p[0].split(' ').slice(0, 3).join(' '))}…</button>`).join('')}</div>
     <div class="tplf"><div class="f"><label for="tpI">Instruction</label><textarea id="tpI" rows="2"></textarea></div><div class="f"><label for="tpN">Input (optional)</label><textarea id="tpN" rows="2"></textarea></div><div class="f"><label for="tpO">Response</label><textarea id="tpO" rows="2"></textarea></div></div>
@@ -1412,7 +1534,7 @@ VIZ.template = el => {
 /* Appendix D: gradient clipping by norm (section D.3) */
 VIZ.clip = el => {
   const S = {x: 3, y: 4, max: 1};
-  el.innerHTML = `<p class="vk">Try it · section D.3</p><p class="vt">Gradient clipping keeps the direction and caps the length</p>
+  el.innerHTML = `<p class="vk">Section D.3</p><p class="vt">Gradient clipping keeps the direction and caps the length</p>
     <p>A gradient with two numbers, drawn as an arrow. If its length (the L2 norm) is above the limit, every number is divided by the same factor so the length equals the limit. The book's matrix [[1, 2], [2, 4]] has norm 5 too, so it is also divided by 5.</p>
     <div class="two">
       <div>
