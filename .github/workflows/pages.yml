@@ -1,12 +1,17 @@
 # Publishes the study site to GitHub Pages: the hub (site/index.html), the chapter summaries as one
 # scroll (site/book.html), the knowledge base (site/kb.json) and the figures the summaries show.
 #
-# On GitHub's free plan, Pages needs a public repository, so the job skips itself while the
+# On GitHub's free plan, Pages needs a public repository, so the jobs skip themselves while the
 # repository is private. One-time setup after making it public:
 #   1. Settings -> Pages (left sidebar) -> Build and deployment -> Source: GitHub Actions
 #   2. The Actions tab at the top of the repository page (not Settings -> Actions)
 #      -> "Publish study site" -> Run workflow
-# After that, every push that changes site/ or figures/ republishes it.
+# After that, every push that changes site/ or figures/ republishes it. If a run ever fails at the
+# deploy step with "No artifacts named github-pages were found", GitHub was slow to list the upload:
+# start a fresh run with Run workflow (step 2).
+#
+# Building and deploying are separate jobs, as in GitHub's own Pages workflows, so the deploy job
+# starts only after the upload is complete and listed.
 name: Publish study site
 
 on:
@@ -28,12 +33,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - name: Assemble the site
@@ -45,5 +47,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v5
