@@ -19,7 +19,7 @@ copy. Credits and licences are in [NOTICE.md](NOTICE.md).
 | You have | Start with |
 |---|---|
 | 5 minutes | [The book on one page](docs/BOOK_IN_ONE_PAGE.md) |
-| 20 minutes and a browser | the study site, [`site/index.html`](site/index.html): open the file and change attention inputs, model sizes and sampling settings to watch the book's numbers move |
+| 20 minutes and a browser | the study site, [`site/index.html`](site/index.html): open the file in a browser and change attention inputs, model sizes and sampling settings to watch the book's numbers move. GitHub shows the page's source, so download the file first (*Download raw file*) |
 | an evening per chapter | the [notebooks](notebooks/), one per chapter, each with predictions to make before you run a cell |
 | a question | `python study/search.py <words>` |
 | 15 minutes a day | `python study/quiz.py`: spaced repetition over 184 cards |
