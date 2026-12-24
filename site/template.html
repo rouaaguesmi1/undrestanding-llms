@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM from scratch hub</title>
+<meta name="claude:search" content="An interactive study companion for the book Build a Large Language Model (From Scratch). Sample next tokens with temperature and top-k, inspect self-attention weights, size GPT models and trace tensor shapes, plot learning-rate schedules and LoRA savings, then review spaced-repetition flashcards and a searchable glossary. Sky-blue bands, white panels and orange highlights; an interactive textbook and course workbook.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e6eef7);--mute:light-dark(#4a5c72,#a5b6ca);
+--line:light-dark(#d5dee8,#24384f);--sky:light-dark(#4fb3e8,#123a5c);--acc:#ff7a1a;
+--chip:light-dark(#e6f2fb,#15304c);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);
+--grid:light-dark(#e7e7e7,#22364d);--axis:light-dark(#c2c2c2,#4a5f78);
+--hlo:light-dark(#eef5fd,#10263d);--hhi:light-dark(#0e3d7e,#9dc8f7);--hon:light-dark(#ffffff,#0b1726);
+--frz:light-dark(#dfe6ee,#2a3e56)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,system-ui,sans-serif;font-weight:600;line-height:1.05;margin:0 0 .45em;letter-spacing:-.01em}
+h1{font-size:clamp(34px,5.4vw,52px)}
+h2{font-size:clamp(26px,3.3vw,36px);max-width:30ch}
+h3{font-size:20px;line-height:1.2;margin:1.6em 0 .5em}
+p{margin:0 0 .85em;max-width:68ch}
+a{color:inherit;text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:3px}
+code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+code{overflow-wrap:anywhere}
+pre,.scroll{overflow-x:auto}
+pre{background:var(--chip);border-radius:10px;padding:14px 16px;font-size:14px;line-height:1.5;margin:0}
+svg{max-width:100%}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--mute);margin-top:12px;max-width:68ch}
+.band{padding-block:clamp(32px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin-inline:auto}
+.sky{background:var(--sky)}
+.rule{border-top:1px solid var(--line)}
+.small{font-size:14px}
+.mute{color:var(--mute)}
+.sky .mute,.sky figcaption{color:inherit}
+.lede{font-size:clamp(17px,1.6vw,19px)}
+.big{font:600 clamp(26px,3vw,34px)/1.1 Outfit,Inter,sans-serif;margin:.2em 0 .3em}
+.nowrap{white-space:nowrap}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:500;text-decoration:none}
+button:hover,.btn:hover{border-color:var(--ink)}
+.pri,button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sky .btn:not(.pri){background:transparent;border-color:var(--ink)}
+button.link{display:inline;min-height:0;padding:0 2px;border:0;background:none;color:inherit;text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:3px;font-weight:500}
+select,input[type=number],input[type=text],input[type=search]{min-height:44px;width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=range]{width:100%;min-height:44px;accent-color:var(--acc);margin:0}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);margin:0;flex:none}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label,.lab{display:block;font-size:14px;color:var(--mute);font-weight:500}
+.sky label,.sky .lab{color:var(--ink)}
+label.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;color:var(--ink);cursor:pointer}
+output{color:var(--ink);font-weight:600}
+.f{display:grid;gap:2px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:12px 0}
+.row>.f{flex:1 1 160px}
+.row>.f.narrow{flex:0 1 130px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:clamp(24px,4vw,56px);align-items:start}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+kbd{border:1px solid currentColor;border-radius:5px;padding:0 5px;font-size:13px}
+#tip{position:fixed;z-index:50;max-width:300px;padding:8px 10px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;pointer-events:none;white-space:pre-line;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#tip[hidden]{display:none}
+
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-areas:"intro panel" "more panel";gap:0 clamp(24px,4vw,64px)}
+.intro{grid-area:intro;align-self:end}
+.more{grid-area:more;align-self:start}
+.hero>figure{grid-area:panel;align-self:center}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "panel" "more";row-gap:20px}}
+.panel{background:var(--bg);color:var(--ink);border-radius:18px;padding:clamp(16px,2.4vw,28px);box-shadow:0 24px 48px -28px rgba(8,24,44,.55)}
+.sent{font:600 clamp(24px,3vw,32px)/1.15 Outfit,Inter,sans-serif;margin:0 0 14px}
+.sent b{font-weight:600;border-bottom:5px solid var(--acc)}
+.br{display:grid;grid-template-columns:4.8em minmax(0,1fr) 3.8em 3.2em;gap:10px;align-items:center;min-height:32px;font-variant-numeric:tabular-nums}
+.br.h{min-height:0;font-size:13px;color:var(--mute);margin-bottom:2px}
+.br .v{text-align:right}
+.tr{height:14px;border-left:1px solid var(--axis)}
+.tr i{display:block;height:100%;background:var(--s1);border-radius:0 4px 4px 0}
+.br.on i{background:var(--acc)}
+.br.on>span:first-child{font-weight:700}
+.br.cut{color:var(--mute)}
+
+nav.scroll{display:flex;gap:2px;white-space:nowrap;background:var(--bg);border-bottom:1px solid var(--line);padding-inline:max(5vw,16px)}
+nav.scroll a{flex:none;display:inline-flex;align-items:center;min-height:48px;padding:0 12px;text-decoration:none;font-weight:500}
+nav.scroll a:hover{text-decoration:underline;text-decoration-color:var(--acc)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+
+.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:40px 28px;margin-top:28px}
+.step{border-top:2px solid var(--ink);padding-top:14px;display:flex;flex-direction:column}
+.step h3{margin:.3em 0 .45em}
+.step .k{font-size:14px;color:var(--mute);margin:0}
+.step .num b{font:600 18px/1.2 Outfit,Inter,sans-serif}
+.step .links{font-size:14px}
+.step .prog{margin-top:auto;padding-top:6px}
+.step .prog .row{margin:8px 0 0}
+.pb{height:8px;background:var(--chip);border-radius:4px;overflow:hidden;margin-bottom:6px}
+.pb i{display:block;height:100%;background:var(--acc)}
+
+.hm{display:grid;grid-template-columns:auto repeat(6,minmax(38px,1fr));gap:3px;font-variant-numeric:tabular-nums;min-width:320px}
+.hm .hd{text-align:center;color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;padding-bottom:4px;align-self:end}
+.hm .rh{min-height:40px;padding:0 10px 0 0;border:0;border-radius:0;background:none;color:var(--ink);justify-content:flex-end}
+.hm .rh[aria-pressed=true]{background:none;color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:3px;text-underline-offset:4px}
+.hm .c{display:grid;place-items:center;min-height:40px;border-radius:4px;background:color-mix(in oklch,var(--hhi) var(--f),var(--hlo));font-size:13px}
+.hm .c.hi{color:var(--hon)}
+.hm .c.sel{box-shadow:inset 0 0 0 2px var(--acc)}
+.hm .c.m{background:repeating-linear-gradient(135deg,var(--line) 0 2px,transparent 2px 7px)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 12px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:500}
+td.n,th.n{text-align:right}
+td.wb{width:38%;vertical-align:middle}
+td.wb i{display:block;height:12px;background:var(--s1);border-radius:0 4px 4px 0}
+
+.hr{margin:0 0 12px}
+.hl{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.hl .v{font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
+.hr .tr{height:12px;margin-top:4px}
+.hr.acc .tr i{background:var(--acc)}
+.sky .hr .tr i{background:var(--ink)}
+.sky .hr.acc .tr i{background:var(--acc)}
+
+.tok{display:inline-block;margin:2px 3px 2px 0;padding:2px 7px;border-radius:6px;background:var(--chip);font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre}
+.tok.new{background:var(--acc);color:#10223a}
+.pair{display:grid;grid-template-columns:1.4em minmax(0,1fr);gap:4px 8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.pair .lab{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.mat{display:inline-grid;grid-template-columns:repeat(var(--c),minmax(3.6em,auto));gap:3px;margin:4px 0 14px}
+.mat span{padding:6px;text-align:center;border-radius:6px;font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.mat .t{background:var(--chip)}
+.mat .p{border:1px dashed var(--axis);color:var(--mute)}
+.mat .e{background:var(--acc);color:#10223a}
+.mat .x{color:var(--mute);background:repeating-linear-gradient(135deg,var(--line) 0 2px,transparent 2px 7px)}
+.key span{display:inline-block;padding:0 6px;border-radius:5px;font:13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+svg.ch{display:block;width:100%;overflow:visible;touch-action:pan-y}
+.ch text{fill:var(--mute);font:13px Inter,system-ui,sans-serif}
+.ch .dl{fill:var(--ink);font-weight:600}
+.ch .gl{stroke:var(--grid)}
+.ch .ax{stroke:var(--axis)}
+.ch .mk{stroke:var(--ink);stroke-dasharray:4 4;opacity:.55}
+.ch path{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.ch .s1{stroke:var(--s1)}.ch .s2{stroke:var(--s2)}
+.ch .hd.s1{fill:var(--s1)}.ch .hd.s2{fill:var(--s2)}
+.ch .hd{stroke:var(--bg);stroke-width:2}
+.ch .dot{fill:var(--bg);stroke-width:2}
+.ch .xh{stroke:var(--mute);stroke-dasharray:3 3}
+svg.lora{display:block;width:100%}
+.lora .w{fill:var(--frz);stroke:var(--ink)}
+.lora .a{fill:var(--acc);stroke:var(--ink)}
+.lora text{fill:var(--ink);font:13px Inter,system-ui,sans-serif}
+.lora .op{font:600 22px Inter,system-ui,sans-serif}
+
+.qz{align-items:center}
+#qPanel{min-height:340px;display:flex;flex-direction:column}
+#qPanel:focus{outline:none}
+#qPanel:focus-visible{outline:3px solid var(--acc)}
+.qq{font:500 clamp(20px,2.2vw,24px)/1.35 Outfit,Inter,sans-serif;margin:.3em 0 .8em}
+.ans{border-top:1px solid var(--line);padding-top:12px;font-size:17px}
+#qBtns{margin-top:auto}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.chips button{padding:6px 12px}
+details.cx{border-bottom:1px solid var(--line)}
+details.cx summary{cursor:pointer;padding:11px 0;min-height:44px}
+.tag{font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:0 8px;margin:0 4px;white-space:nowrap}
+.sh{color:var(--mute)}
+details.cx .body{padding:0 0 14px 18px}
+.letter{font:600 22px Outfit,Inter,sans-serif;margin:26px 0 2px}
+ol,ul{padding-left:1.3em;margin:0 0 1em}
+li{margin:0 0 .5em;max-width:68ch}
+@media(prefers-reduced-motion:no-preference){.tr i,.pb i{transition:width .25s ease}}
+</style>
+</head>
+<body>
+<header class="band sky" id="top">
+<div class="in hero">
+  <div class="intro">
+    <h1>LLM from scratch hub</h1>
+    <p class="lede">Sebastian Raschka's <cite>Build a Large Language Model (From Scratch)</cite> (Manning, 2025) builds a GPT in about 370 pages. This hub turns those pages into things you can run, change and be tested on: ten notebooks, a live demo of each mechanism, <span id="nCards">184</span> spaced-repetition flashcards and a glossary of <span id="nConcepts">137</span> concepts.</p>
+  </div>
+  <div class="more">
+    <p>The panel shows a GPT's whole job: score every possible next token, then choose one. Lower the temperature and the choice hardens; raise it and the long tail wakes up.</p>
+    <div class="row"><a class="btn pri" href="#roadmap">Start the roadmap</a><a class="btn" href="#quiz">Quiz me</a></div>
+    <p class="small">An unofficial study companion. The demos run the book's own example numbers, so you can check your notebooks against them.</p>
+  </div>
+  <figure class="panel" id="nt">
+    <p class="sent" aria-live="polite">Every effort moves you <b id="ntWord">forward</b></p>
+    <div class="br h" aria-hidden="true"><span>Token</span><span style="grid-column:2/4">Probability</span><span class="v">Draws</span></div>
+    <div id="ntBars"></div>
+    <div class="row">
+      <div class="f"><label for="ntT">Temperature <output id="ntTv">1.0</output></label><input type="range" id="ntT" min="0.1" max="5" step="0.1" value="1"></div>
+      <div class="f narrow"><label for="ntK">Top-k</label><select id="ntK"><option value="9">all 9</option><option value="5">5</option><option value="3">3</option><option value="2">2</option><option value="1">1, greedy</option></select></div>
+    </div>
+    <div class="row"><button id="ntOne" class="pri">Sample a token</button><button id="ntGreedy">Most likely</button></div>
+    <figcaption>The nine-word vocabulary and its logits are the book's toy example from section 5.3. Draws count how often each word comes up in 1,000 samples at these settings. The book's own 1,000 draws at temperature 1: forward 582, toward 343, closer 73, inches 2. At temperature 5, pizza turns up about 4% of the time.</figcaption>
+  </figure>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#roadmap">Roadmap</a><a href="#attention">Attention</a><a href="#sizes">Sizes and shapes</a><a href="#text">Text to data</a><a href="#training">Training</a><a href="#finetune">Fine-tuning</a><a href="#quiz">Quiz</a><a href="#lookup">Look it up</a><a href="#watch">Watch and build</a>
+</nav>
+
+<section class="band" id="roadmap">
+<div class="in">
+  <h2>Eleven stops, one model</h2>
+  <p>Each stop is a notebook in the repository's <code>notebooks/</code> folder. Read the summary, run the notebook, then quiz that chapter until most of its cards reach box 4. Tick a stop when you have run its notebook; ticks and quiz progress stay in this browser.</p>
+  <div class="steps">
+    <article class="step" data-ch="A">
+      <p class="k">Appendix A · notebook 00_pytorch_primer</p>
+      <h3>PyTorch in an afternoon</h3>
+      <p>Tensors hold the numbers, autograd computes the gradients, <code>nn.Module</code> organises the model, and the training loop is four lines.</p>
+      <p class="num"><b>2,213</b> parameters in the appendix's 50 → 30 → 20 → 3 network</p>
+      <p class="links">Read <a href="https://pytorch.org/tutorials/beginner/basics/intro.html">PyTorch, Learn the Basics</a> · Build <a href="https://github.com/karpathy/micrograd">micrograd</a></p>
+      <div class="prog"></div>
+    </article>
+    <article class="step" data-ch="1">
+      <p class="k">Chapter 1 · notebook 01_understanding_llms</p>
+      <h3>What an LLM is</h3>
+      <p>A deep network trained to predict the next token on huge amounts of text: pretrained once at great cost, then fine-tuned cheaply for a task.</p>
+      <p class="num"><b>175 billion</b> parameters and 300 billion training tokens in GPT-3</p>
+      <p class="links">Watch <a href="https://www.youtube.com/watch?v=wjZofJX0v4M">3Blue1Brown, Transformers, the tech behind LLMs</a> · Read <a href="https://jalammar.github.io/illustrated-gpt2/">The Illustrated GPT-2</a></p>
+      <div class="prog"></div>
+    </article>
+    <article class="step" data-ch="2">
+      <p class="k">Chapter 2 · notebook 02_working_with_text</p>
+      <h3>Text to tensors</h3>
+      <p>Split text into tokens, map them to IDs, cut the ID stream into input–target windows shifted by one, and look up a trainable vector for each token and each position.</p>
+      <p class="num"><b>50,257</b> tokens in GPT-2's vocabulary; <code>&lt;|endoftext|&gt;</code> is 50256</p>
+      <p class="links">Watch <a href="https://www.youtube.com/watch?v=zduSFxRajkE">Karpathy, Let's build the GPT Tokenizer</a> · Play <a href="https://tiktokenizer.vercel.app/">tiktokenizer</a></p>
+      <div class="prog"></div>
+    </article>
+    <article class="step" data-ch="3">
+      <p class="k">Chapter 3 · notebook 03_attention</p>
+      <h3>Attention</h3>
+      <p>Each token rebuilds its vector as a weighted average of the value vectors of the tokens it can see; the weights are softmax-normalised query·key scores.</p>
+      <p class="num"><b>12 heads × 64</b> dimensions = 768 in GPT-2 small</p>
+      <p class="links">Watch <a href="https://www.youtube.com/watch?v=eMlx5fFNoYc">3Blue1Brown, Attention in transformers</a> · Play <a href="https://poloclub.github.io/transformer-explainer/">Transformer Explainer</a></p>
+      <div class="prog"></div>
+    </article>
+    <article class="step" data-ch="4">
+      <p class="k">Chapter 4 · notebook 04_gpt_model</p>
+      <h3>The GPT architecture</h3>
+      <p>Wrap attention and a feed-forward network in layer norms, dropout and shortcuts to make a transformer block; stack twelve between the embeddings and a linear output head.</p>
+      <p class="num"><b>163,009,536</b> parameters, or 124,412,160 with weight tying</p>
+      <p class="links">Watch <a href="https://www.youtube.com/watch?v=kCc8FmEb1nY">Karpathy, Let's build GPT</a> · Play <a href="https://bbycroft.net/llm">LLM Visualization</a></p>
+      <div class="prog"></div>
+    </article>
+    <article class="step" data-ch="5">
+      <p class="k">Chapter 5 · notebook 05_pretraining</p>
+      <h3>Pretraining</h3>
+      <p>Minimise cross-entropy on the next token, watch training and validation loss, tame randomness with temperature and top-k, then load OpenAI's weights instead of paying for pretraining.</p>
+      <p class="num"><b>10.8</b> loss for an untrained model: the natural log of 50,257, as if guessing uniformly</p>
+      <p class="links">Watch <a href="https://www.youtube.com/watch?v=l8pRSuU81PU">Karpathy, Let's reproduce GPT-2 (124M)</a> · Build <a href="https://github.com/karpathy/nanoGPT">nanoGPT</a></p>
+      <div class="prog"></div>
+    </article>
+    <article class="step" data-ch="6">
+      <p class="k">Chapter 6 · notebook 06_finetune_classification</p>
+      <h3>Fine-tuning for classification</h3>
+      <p>Swap the 50,257-way head for a 2-way head, freeze most of the network, and train on labelled messages using the last token's output.</p>
+      <p class="num"><b>95.67%</b> test accuracy on spam detection</p>
+      <p class="links">Build <a href="https://github.com/rasbt/LLMs-from-scratch/tree/main/ch06/03_bonus_imdb-classification">movie-review classifier (repo bonus)</a></p>
+      <div class="prog"></div>
+    </article>
+    <article class="step" data-ch="7">
+      <p class="k">Chapter 7 · notebook 07_finetune_instructions</p>
+      <h3>Fine-tuning to follow instructions</h3>
+      <p>Format instruction–response pairs with a fixed template, batch them with a collate function that pads and masks, fine-tune the whole model, then let a bigger LLM grade the answers.</p>
+      <p class="num"><b>50.32</b> average judge score for the fine-tuned GPT-2 medium</p>
+      <p class="links">Play <a href="https://ollama.com">Ollama</a> · Build <a href="https://github.com/rasbt/LLMs-from-scratch/tree/main/ch07/04_preference-tuning-with-dpo">preference tuning with DPO (repo bonus)</a></p>
+      <div class="prog"></div>
+    </article>
+    <article class="step" data-ch="D">
+      <p class="k">Appendix D · notebook 08_training_loop_extras</p>
+      <h3>Better training loops</h3>
+      <p>Warm the learning rate up, decay it along a cosine, and clip the gradient norm to 1 so no single step blows up.</p>
+      <p class="num"><b>27 of 135</b> steps spent warming up (20%)</p>
+      <p class="links">Read <a href="https://arxiv.org/abs/1608.03983">SGDR, the cosine schedule paper</a> · Build <a href="https://github.com/rasbt/LLMs-from-scratch/tree/main/ch05/04_learning_rate_schedulers">schedulers (repo bonus)</a></p>
+      <div class="prog"></div>
+    </article>
+    <article class="step" data-ch="E">
+      <p class="k">Appendix E · notebook 09_lora</p>
+      <h3>LoRA</h3>
+      <p>Freeze every weight and learn a low-rank update A·B beside each linear layer, with B starting at zero so training begins from the original model.</p>
+      <p class="num"><b>2,666,528</b> trainable parameters instead of 124 million</p>
+      <p class="links">Read <a href="https://arxiv.org/abs/2106.09685">the LoRA paper</a> · <a href="https://magazine.sebastianraschka.com/p/lora-and-dora-from-scratch">LoRA and DoRA from scratch</a></p>
+      <div class="prog"></div>
+    </article>
+    <article class="step" data-ch="X">
+      <p class="k">Beyond the book · docs/PAPER.md §8</p>
+      <h3>What changed after GPT-2</h3>
+      <p>Today's open models keep the same skeleton and swap parts: rotary positions, RMSNorm, SwiGLU feed-forwards, grouped-query attention, KV caches and mixtures of experts.</p>
+      <p class="links">Read <a href="https://magazine.sebastianraschka.com/p/the-big-llm-architecture-comparison">The Big LLM Architecture Comparison</a> · Build <a href="https://github.com/rasbt/LLMs-from-scratch/tree/main/ch05/07_gpt_to_llama">GPT to Llama (repo bonus)</a></p>
+      <div class="prog"></div>
+    </article>
+  </div>
+</div>
+</section>
+
+<section class="band rule" id="attention">
+<div class="in">
+  <h2>Attention: each word becomes a weighted average of the words it can see</h2>
+  <p>The book's six-word sentence, each word a 3-number embedding. Pick a query word: its scores against every word go through softmax, and the resulting weights mix the value vectors into a new context vector. Switch to the trainable projections of section 3.4, scale by √d<sub>k</sub>, or add the causal mask of section 3.5.</p>
+  <div class="two">
+    <figure>
+      <div class="scroll"><div id="hm" class="hm" role="group" aria-label="Attention weights between the six words of Your journey starts with one step"></div></div>
+      <figcaption>Rows are queries, columns are the words they attend to, and each row sums to 1. Darker means more attention; hatched cells are hidden by the mask. Select a word on the left to inspect its row.</figcaption>
+    </figure>
+    <div>
+      <span class="lab">Scores from</span>
+      <div class="seg" id="atMode"><button data-v="simple" aria-pressed="true">Raw embeddings, x·x</button><button data-v="qkv" aria-pressed="false"><span>Trainable W<sub>q</sub>, W<sub>k</sub>, W<sub>v</sub></span></button></div>
+      <label class="chk"><input type="checkbox" id="atScale"> <span>Divide scores by √d<sub>k</sub></span></label>
+      <label class="chk"><input type="checkbox" id="atMask"> Causal mask: hide later words</label>
+      <div id="atOut"></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="band rule" id="sizes">
+<div class="in">
+  <h2>Sizes and shapes: where the parameters live</h2>
+  <p>Change the configuration and watch the parameter count, the memory and every tensor shape update. With weight tying off, as in the book's own <code>GPTModel</code>, GPT-2 small counts 163,009,536 parameters; tie the output head to the token embedding and you get the familiar 124 million.</p>
+  <div class="two">
+    <div>
+      <div class="f"><label for="szPreset">Preset</label><select id="szPreset"><option value="small">GPT-2 small (124M)</option><option value="medium">GPT-2 medium (355M)</option><option value="large">GPT-2 large (774M)</option><option value="xl">GPT-2 XL (1558M)</option><option value="custom">Custom</option></select></div>
+      <div class="grid3" style="margin-top:12px">
+        <div class="f"><label for="szV">Vocabulary</label><input type="number" id="szV" min="1" value="50257"></div>
+        <div class="f"><label for="szC">Context length</label><input type="number" id="szC" min="1" value="1024"></div>
+        <div class="f"><label for="szD">Embedding size</label><input type="number" id="szD" min="1" value="768"></div>
+        <div class="f"><label for="szH">Heads</label><input type="number" id="szH" min="1" value="12"></div>
+        <div class="f"><label for="szL">Layers</label><input type="number" id="szL" min="1" value="12"></div>
+        <div class="f"><label for="szBytes">Precision</label><select id="szBytes"><option value="4">float32</option><option value="2">bfloat16</option></select></div>
+      </div>
+      <label class="chk"><input type="checkbox" id="szTie"> Tie the output head to the token embedding</label>
+      <label class="chk"><input type="checkbox" id="szBias"> Bias in query, key and value (OpenAI's weights have it)</label>
+    </div>
+    <div>
+      <p class="big"><span id="szTotal">163,009,536</span> parameters</p>
+      <p id="szMem" class="mute"></p>
+      <div id="szBars"></div>
+      <p id="szBlock" class="small"></p>
+    </div>
+  </div>
+  <h3>Shapes through one forward pass</h3>
+  <div class="row"><div class="f narrow"><label for="szB">Batch size b</label><input type="number" id="szB" min="1" value="2"></div><div class="f narrow"><label for="szN">Tokens n</label><input type="number" id="szN" min="1" value="4"></div></div>
+  <p id="szWarn" class="small"></p>
+  <div class="scroll"><table id="szShapes"></table></div>
+</div>
+</section>
+
+<section class="band rule" id="text">
+<div class="in">
+  <h2>From raw text to training examples</h2>
+  <div class="two">
+    <div>
+      <h3 style="margin-top:0">A sliding window makes the examples</h3>
+      <p>The first sentence of <cite>The Verdict</cite>, the short story the book trains on, split with the book's regular expression. Each window is an input; its target is the same window shifted one token to the right.</p>
+      <div class="row">
+        <div class="f"><label for="wL">Window length (max_length) <output id="wLv">4</output></label><input type="range" id="wL" min="2" max="8" value="4"></div>
+        <div class="f"><label for="wS">Stride <output id="wSv">1</output></label><input type="range" id="wS" min="1" max="8" value="1"></div>
+      </div>
+      <div id="win"></div>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Byte pair encoding, merge by merge</h3>
+      <p>BPE starts from single characters and keeps merging the most frequent neighbouring pair into a new token. Trained here on the story's opening paragraphs, lower-cased; ▁ marks a space.</p>
+      <div class="f"><label for="bM">Merges learned <output id="bMv">20</output></label><input type="range" id="bM" min="0" max="120" value="20"></div>
+      <div class="f" style="margin-top:8px"><label for="bIn">Text to encode</label><input type="text" id="bIn" value="The height of his glory" autocomplete="off"></div>
+      <div id="bpe" style="margin-top:12px"></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="band rule" id="training">
+<div class="in">
+  <h2 id="lossTitle">Pretraining: training loss falls to 0.39, validation loss stops improving at 6.13</h2>
+  <p>Ten epochs of section 5.2 on a 5,145-token story. After step 55 every gain on the training text is memorisation: validation loss creeps back up while the model learns to recite the story. That is why the book then loads OpenAI's pretrained weights. Hover or use the arrow keys for exact values and the perplexity, e<sup>loss</sup>.</p>
+  <figure>
+    <svg id="lossCh" class="ch" tabindex="0" role="img" aria-label="Training and validation loss over 85 steps of pretraining"></svg>
+    <figcaption id="lossCap">Lines: the losses at every fifth step. Circles: the checkpoints the book prints.</figcaption>
+  </figure>
+  <details><summary>Show the numbers</summary><div class="scroll"><table id="lossTb"></table></div></details>
+
+  <h3>Warmup, cosine decay and clipping (appendix D)</h3>
+  <div class="two">
+    <div>
+      <div class="grid3">
+        <div class="f"><label for="lrTot">Total steps</label><input type="number" id="lrTot" min="2" value="135"></div>
+        <div class="f"><label for="lrInit">Initial lr</label><input type="number" id="lrInit" step="any" min="0" value="0.0001"></div>
+        <div class="f"><label for="lrPeak">Peak lr</label><input type="number" id="lrPeak" step="any" min="0" value="0.01"></div>
+        <div class="f"><label for="lrMin">Minimum lr</label><input type="number" id="lrMin" step="any" min="0" value="0.00001"></div>
+      </div>
+      <div class="f" style="margin-top:12px"><label for="lrWarm">Warmup <output id="lrWarmv">20</output>% of steps</label><input type="range" id="lrWarm" min="0" max="50" value="20"></div>
+      <label class="chk"><input type="checkbox" id="lrCos" checked> Cosine decay after warmup</label>
+      <p class="small">Clipping rescales the whole gradient whenever its L2 norm exceeds a limit. The book's matrix [[1, 2], [2, 4]] has norm √(1 + 4 + 4 + 16) = 5, so clipping to 1 divides every entry by 5. In its GPT example the largest single gradient drops from 0.0411 to 0.0185.</p>
+    </div>
+    <figure>
+      <svg id="lrCh" class="ch" tabindex="0" role="img" aria-label="Learning rate at each training step"></svg>
+      <figcaption id="lrCap"></figcaption>
+    </figure>
+  </div>
+</div>
+</section>
+
+<section class="band rule" id="finetune">
+<div class="in">
+  <h2>Fine-tuning: training 2% of the weights matched training all of them</h2>
+  <p>Three ways the book and its exercises teach GPT-2 small to flag spam. The bars show how many weights each method trains; the right-hand figure is test accuracy on 300 held-out messages.</p>
+  <div id="ftBars"></div>
+  <p class="small mute">Single runs from the book: a point or two is within run-to-run noise. LoRA trained 12.10 minutes against 5.65 for chapter 6 in the book's runs: fewer weights to update does not mean a faster forward pass.</p>
+
+  <h3>LoRA: a thin A times a thin B instead of a full update</h3>
+  <div class="two">
+    <div>
+      <div class="grid3">
+        <div class="f"><label for="loIn">d_in</label><input type="number" id="loIn" min="1" value="768"></div>
+        <div class="f"><label for="loOut">d_out</label><input type="number" id="loOut" min="1" value="768"></div>
+      </div>
+      <div class="f" style="margin-top:12px"><label for="loR">Rank r <output id="loRv">16</output></label><input type="range" id="loR" min="1" max="64" value="16"></div>
+      <div id="loNums"></div>
+    </div>
+    <figure>
+      <svg id="loSvg" class="lora" role="img" aria-label="The frozen weight matrix W beside the two thin LoRA matrices A and B, drawn to scale"></svg>
+      <figcaption>Drawn to scale. The frozen W stays as it is; only A and B train, and their product A·B has W's shape. The book scales the update by alpha; the LoRA paper uses alpha / r.</figcaption>
+    </figure>
+  </div>
+
+  <h3>Instruction batches: pad, shift, mask</h3>
+  <div class="two">
+    <div>
+      <p>Chapter 7's collate function appends one <code>&lt;|endoftext|&gt;</code> (50256) to each example, pads to the longest, then shifts by one for the targets. Every padding target except the first becomes −100, which cross-entropy ignores. The one it keeps teaches the model to stop.</p>
+      <div class="grid3">
+        <div class="f"><label for="co0">Length of example 1</label><input type="number" id="co0" min="1" max="8" value="5"></div>
+        <div class="f"><label for="co1">Length of example 2</label><input type="number" id="co1" min="1" max="8" value="2"></div>
+        <div class="f"><label for="co2">Length of example 3</label><input type="number" id="co2" min="1" max="8" value="3"></div>
+      </div>
+      <p class="small key">Cells: <span class="t" style="background:var(--chip)">7</span> a real token · <span style="border:1px dashed var(--axis)">50256</span> padding · <span style="background:var(--acc);color:#10223a">50256</span> the end-of-text it must learn to predict · <span style="background:repeating-linear-gradient(135deg,var(--line) 0 2px,transparent 2px 7px)">−100</span> ignored by the loss</p>
+    </div>
+    <div id="coll" class="scroll"></div>
+  </div>
+  <h3>The prompt format the model learns (Alpaca style)</h3>
+  <pre>Below is an instruction that describes a task. Write a response that appropriately completes the request.
+
+### Instruction:
+Identify the correct spelling of the following word.
+
+### Input:
+Ocassion
+
+### Response:
+The correct spelling is 'Occasion.'</pre>
+  <p class="small mute" style="margin-top:8px">An entry from the chapter's 1,100-example dataset (935 train, 55 validation, 110 test). Entries without an input drop the Input block.</p>
+</div>
+</section>
+
+<section class="band sky" id="quiz">
+<div class="in two qz">
+  <div class="panel" id="qPanel" tabindex="-1">
+    <p class="small mute" id="qMeta">Loading cards…</p>
+    <p class="qq" id="qQ"></p>
+    <div class="ans" id="qA" hidden></div>
+    <div class="row" id="qBtns"></div>
+    <p class="small mute" id="qPos"></p>
+  </div>
+  <div>
+    <h2>Quiz yourself, a few cards a day</h2>
+    <p>Leitner boxes with the same rules as <code>study/quiz.py</code>: a card you know moves up a box and returns after 1, 2, 4, 8, then 16 days; a card you miss drops to box 1 and comes back once at the end of the session. Answer in your head before you reveal. Keys: Space shows the answer, then 1 again, 2 good, 3 easy, S skip.</p>
+    <div class="row">
+      <div class="f"><label for="qCh">Chapter</label><select id="qCh"><option value="all">All chapters</option></select></div>
+      <div class="f"><label for="qKind">Kind</label><select id="qKind"><option value="all">All kinds</option><option value="recall">Recall</option><option value="number">Number</option><option value="why">Explain why</option><option value="predict">Predict</option><option value="bug">Find the bug</option><option value="order">Put in order</option></select></div>
+      <div class="f narrow"><label for="qNew">New cards</label><select id="qNew"><option value="5">5</option><option value="10">10</option><option value="20">20</option><option value="40">40</option></select></div>
+    </div>
+    <div class="row"><button id="qStart" class="pri">New session</button><button id="qCram">Cram 10 random</button></div>
+    <div id="qStats"></div>
+    <p id="qSum"></p>
+  </div>
+</div>
+</section>
+
+<section class="band" id="lookup">
+<div class="in">
+  <h2>Look it up</h2>
+  <p>Search every concept and flashcard. Plain questions, abbreviations such as qkv, ffn or lr, and small typos all work. Clear the box to browse the whole glossary from A to Z.</p>
+  <div class="f"><label for="find">Search the book's concepts</label><input type="search" id="find" placeholder="why divide by the square root of d_k?" autocomplete="off"></div>
+  <p class="small" style="margin-top:8px">Try <button class="link" data-q="why scale by sqrt dk">why scale by √d<sub>k</sub></button> · <button class="link" data-q="causal mask">causal mask</button> · <button class="link" data-q="perplexity">perplexity</button> · <button class="link" data-q="weight tying">weight tying</button> · <button class="link" data-q="ignore index -100">ignore index −100</button></p>
+  <div id="gChips" class="chips" role="group" aria-label="Filter by chapter"></div>
+  <p id="fInfo" class="mute small"></p>
+  <div id="fRes"></div>
+</div>
+</section>
+
+<section class="band rule" id="watch">
+<div class="in">
+  <h2>Watch, play, build</h2>
+  <div class="two">
+    <div>
+      <h3 style="margin-top:0">Six videos, each after its notebook</h3>
+      <ol>
+        <li>After notebook 01: 3Blue1Brown, <a href="https://www.youtube.com/watch?v=wjZofJX0v4M">Transformers, the tech behind LLMs</a>. The big picture, beautifully animated.</li>
+        <li>After 02: Andrej Karpathy, <a href="https://www.youtube.com/watch?v=zduSFxRajkE">Let's build the GPT Tokenizer</a>. Why tokenization explains many odd LLM behaviours.</li>
+        <li>After 03: 3Blue1Brown, <a href="https://www.youtube.com/watch?v=eMlx5fFNoYc">Attention in transformers, step-by-step</a>. Attention as geometry.</li>
+        <li>After 04: Karpathy, <a href="https://www.youtube.com/watch?v=kCc8FmEb1nY">Let's build GPT: from scratch, in code, spelled out</a>. The same model built live in another style; seeing it twice makes it stick.</li>
+        <li>After 05: Karpathy, <a href="https://www.youtube.com/watch?v=l8pRSuU81PU">Let's reproduce GPT-2 (124M)</a>. What real pretraining adds.</li>
+        <li>Any time: Karpathy, <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI">Deep Dive into LLMs like ChatGPT</a>. The full pipeline, pretraining to assistant.</li>
+      </ol>
+      <h3>From the author</h3>
+      <ul>
+        <li><a href="https://github.com/rasbt/LLMs-from-scratch">The book's code repository</a>, with exercise solutions and bonus material per chapter.</li>
+        <li><a href="https://www.youtube.com/playlist?list=PLTKMiZHVd_2IIEsoJrWACkIxLRdfMlw11">Free code-along videos</a>, chapter by chapter, and the <a href="https://sebastianraschka.com/llms-from-scratch/">companion page</a>.</li>
+        <li><a href="https://magazine.sebastianraschka.com/">Ahead of AI</a>, long from-scratch articles on newer techniques.</li>
+        <li>Next: <a href="https://github.com/rasbt/reasoning-from-scratch">Build a Reasoning Model (From Scratch)</a>.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Play with a real model</h3>
+      <ul>
+        <li><a href="https://poloclub.github.io/transformer-explainer/">Transformer Explainer</a>: a live GPT-2 in the browser, every step visible.</li>
+        <li><a href="https://bbycroft.net/llm">LLM Visualization</a>: a 3D walk through every matrix of a small GPT.</li>
+        <li><a href="https://tiktokenizer.vercel.app/">tiktokenizer</a>: see any text split into GPT tokens.</li>
+      </ul>
+      <h3>Mini projects, small to big</h3>
+      <ol>
+        <li>A bigram name generator: notebook 01's mini project, then Karpathy's <a href="https://github.com/karpathy/makemore">makemore</a>.</li>
+        <li>Your own BPE tokenizer: <code>TinyBPE</code> in the repository, then <a href="https://github.com/karpathy/minbpe">minbpe</a>. Compare its merges with GPT-2's.</li>
+        <li>Pretrain on Project Gutenberg: <a href="https://github.com/rasbt/LLMs-from-scratch/tree/main/ch05/03_bonus_pretraining_on_gutenberg">the chapter 5 loop on real data</a>.</li>
+        <li>Turn GPT-2 into Llama, one change at a time: <a href="https://github.com/rasbt/LLMs-from-scratch/tree/main/ch05/07_gpt_to_llama">RoPE, RMSNorm, SwiGLU, grouped-query attention</a>.</li>
+        <li>Add a <a href="https://github.com/rasbt/LLMs-from-scratch/tree/main/ch04/03_kv-cache">KV cache</a> and watch generation speed up.</li>
+        <li>Preference-tune your chapter 7 model with <a href="https://github.com/rasbt/LLMs-from-scratch/tree/main/ch07/04_preference-tuning-with-dpo">DPO</a>.</li>
+        <li>Build a whole small ChatGPT with <a href="https://github.com/karpathy/nanochat">nanochat</a>, tokenizer to web UI.</li>
+      </ol>
+    </div>
+  </div>
+</div>
+</section>
+
+<footer class="band sky">
+<div class="in small">
+  <p>An unofficial study companion to <cite>Build a Large Language Model (From Scratch)</cite> by Sebastian Raschka (Manning, 2025). Summaries, demos and figures are original; numbers quoted from the book are there to check your own runs against. The book's code is published by its author under the Apache License 2.0 at github.com/rasbt/LLMs-from-scratch. <cite>The Verdict</cite> (Edith Wharton, 1908) is in the public domain.</p>
+  <p>Built from <code>study/kb.py</code> by <code>scripts/build_study_assets.py</code>. Quiz progress and ticks are saved in this browser only.</p>
+</div>
+</footer>
+<div id="tip" role="tooltip" hidden></div>
+
+<script>
+{
+let KB = /*__KB_JSON__*/null;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* no storage: progress lasts for this visit */ } }
+};
+const p2 = n => String(n).padStart(2, '0');
+const isoDay = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+const today = () => isoDay(new Date());
+const addDays = (iso, n) => { const [y, m, d] = iso.split('-').map(Number); return isoDay(new Date(y, m - 1, d + n)); };
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const go = id => $(id).scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'});
+function mulberry(seed) {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/* Everything the page needs to put back after a reload. */
+const S = {
+  T: 1, k: 9, pick: null,
+  q: 1, mode: 'simple', scale: false, mask: false,
+  preset: 'small', cfg: {V: 50257, C: 1024, d: 768, h: 12, L: 12, bias: false, tie: false, b: 2, n: 4, bytes: 4},
+  wl: 4, ws: 1, bm: 20, bin: 'The height of his glory',
+  lr: {total: 135, warm: 20, init: 0.0001, peak: 0.01, min: 0.00001, cos: true},
+  lora: {din: 768, dout: 768, r: 16}, coll: [5, 2, 3],
+  qz: {ch: 'all', kind: 'all', nNew: 10, queue: [], i: 0, shown: false, again: [], done: 0, known: 0},
+  find: '', gch: 'all'
+};
+
+/* ---------- tooltip shared by every mark ---------- */
+const tip = $('tip');
+function showTip(text, x, y) {
+  tip.textContent = text; tip.hidden = false;
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.max(8, Math.min(x + 14, innerWidth - w - 8)) + 'px';
+  tip.style.top = (y + 20 + h > innerHeight ? Math.max(8, y - h - 12) : y + 20) + 'px';
+}
+function hideTip() { tip.hidden = true; }
+function tipAt(e) {
+  if (!(e.target instanceof Element) || e.target.closest('svg.ch')) return;
+  const t = e.target.closest('[data-tip]');
+  if (t) showTip(t.dataset.tip, e.clientX, e.clientY); else hideTip();
+}
+document.addEventListener('pointermove', tipAt);
+document.addEventListener('pointerdown', tipAt);
+document.addEventListener('focusin', e => { const t = e.target instanceof Element && e.target.closest('[data-tip]'); if (t) { const r = t.getBoundingClientRect(); showTip(t.dataset.tip, r.left, r.bottom - 10); } });
+document.addEventListener('focusout', hideTip);
+addEventListener('scroll', hideTip, {passive: true});
+
+/* ---------- line charts: drawn at their width, crosshair + tooltip ---------- */
+function ticks(a, b, n) {
+  const raw = (b - a || 1) / n, p = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map(k => k * p).find(s => s >= raw), out = [];
+  for (let t = Math.ceil(a / step - 1e-9) * step; t <= b + step * 1e-9; t += step) out.push(+t.toFixed(12));
+  return out;
+}
+const niceMax = v => { const p = 10 ** Math.floor(Math.log10(v || 1)); return Math.ceil(v / p * 2) / 2 * p; };
+const charts = new Map();
+function drawChart(svg) {
+  const o = charts.get(svg);
+  if (!o) return;
+  const W = Math.max(280, Math.round(svg.clientWidth || 600)), H = o.h || 280, m = {l: 58, r: o.r ?? 96, t: 20, b: 46};
+  o.w = W;
+  const xs = o.x, x0 = xs[0], x1 = xs[xs.length - 1];
+  const vals = o.s.flatMap(s => s.v).concat((o.dots || []).map(d => d.y)).filter(v => v != null);
+  const y0 = o.y0 ?? 0, y1 = o.y1 ?? niceMax(Math.max(...vals));
+  const X = v => m.l + (v - x0) / (x1 - x0 || 1) * (W - m.l - m.r);
+  const Y = v => m.t + (1 - (v - y0) / (y1 - y0 || 1)) * (H - m.t - m.b);
+  let g = '';
+  for (const t of ticks(y0, y1, 5)) g += `<line class="gl" x1="${m.l}" x2="${W - m.r}" y1="${Y(t)}" y2="${Y(t)}"/><text x="${m.l - 8}" y="${Y(t) + 4}" text-anchor="end">${o.fy(t)}</text>`;
+  g += `<line class="ax" x1="${m.l}" x2="${W - m.r}" y1="${Y(y0)}" y2="${Y(y0)}"/>`;
+  for (const t of ticks(x0, x1, W < 480 ? 4 : 8)) g += `<text x="${X(t)}" y="${H - m.b + 18}" text-anchor="middle">${o.fx(t)}</text>`;
+  if (o.xl) g += `<text x="${(m.l + W - m.r) / 2}" y="${H - 6}" text-anchor="middle">${o.xl}</text>`;
+  for (const k of o.marks || []) {
+    const x = X(k.x), right = x > W * 0.7;
+    g += `<line class="mk" x1="${x}" x2="${x}" y1="${m.t}" y2="${H - m.b}"/><text x="${right ? x - 6 : x + 6}" y="${H - m.b - 8}" text-anchor="${right ? 'end' : 'start'}">${esc(k.label)}</text>`;
+  }
+  const labels = [];
+  for (const s of o.s) {
+    let d = '', pen = false, last = null;
+    s.v.forEach((v, i) => { if (v == null) { pen = false; return; } d += (pen ? 'L' : 'M') + X(xs[i]).toFixed(1) + ' ' + Y(v).toFixed(1); pen = true; last = i; });
+    g += `<path class="${s.c}" d="${d}"/>`;
+    if (o.s.length > 1 && last != null) labels.push({x: X(xs[last]) + 8, y: Y(s.v[last]) + 4, t: s.n});
+  }
+  labels.sort((a, b) => a.y - b.y);
+  for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < 16) labels[i].y = labels[i - 1].y + 16;
+  for (const l of labels) g += `<text class="dl" x="${l.x}" y="${l.y}">${esc(l.t)}</text>`;
+  for (const p of o.dots || []) g += `<circle class="dot ${p.c}" cx="${X(p.x)}" cy="${Y(p.y)}" r="4.5"/>`;
+  g += `<g class="hov" visibility="hidden"><line class="xh" y1="${m.t}" y2="${H - m.b}"/>${o.s.map(s => `<circle class="hd ${s.c}" r="5"/>`).join('')}</g>`;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('height', H);
+  svg.innerHTML = g;
+  o.X = X; o.Y = Y;
+  if (o.idx != null) hover(svg, o.idx);
+}
+function hover(svg, i, ev) {
+  const o = charts.get(svg), g = svg.querySelector('.hov');
+  if (!o || !g) return;
+  if (i == null) { g.setAttribute('visibility', 'hidden'); hideTip(); o.idx = null; return; }
+  o.idx = i;
+  const x = o.X(o.x[i]), ln = g.querySelector('line');
+  g.setAttribute('visibility', 'visible');
+  ln.setAttribute('x1', x); ln.setAttribute('x2', x);
+  g.querySelectorAll('circle').forEach((c, k) => { const v = o.s[k].v[i]; c.setAttribute('cx', x); c.setAttribute('cy', v == null ? -99 : o.Y(v)); c.style.display = v == null ? 'none' : ''; });
+  const r = svg.getBoundingClientRect(), sc = r.width / o.w, firstY = o.s.map(s => s.v[i]).find(v => v != null) ?? 0;
+  showTip(o.tip(i), ev ? ev.clientX : r.left + x * sc, ev ? ev.clientY : r.top + o.Y(firstY) * sc);
+}
+function nearest(svg, clientX) {
+  const o = charts.get(svg), r = svg.getBoundingClientRect(), x = (clientX - r.left) * o.w / r.width;
+  let best = 0, bd = Infinity;
+  o.x.forEach((v, i) => { const d = Math.abs(o.X(v) - x); if (d < bd) { bd = d; best = i; } });
+  return best;
+}
+const lastW = new WeakMap();
+const ro = new ResizeObserver(entries => { for (const e of entries) { const w = Math.round(e.contentRect.width); if (w && lastW.get(e.target) !== w) { lastW.set(e.target, w); if (e.target.id === 'loSvg') drawLora(); else drawChart(e.target); } } });
+function lineChart(svg, o) { const old = charts.get(svg); o.idx = old ? old.idx : null; if (o.idx != null && o.idx >= o.x.length) o.idx = null; charts.set(svg, o); drawChart(svg); }
+for (const svg of document.querySelectorAll('svg.ch')) {
+  svg.addEventListener('pointermove', e => { if (charts.has(svg)) hover(svg, nearest(svg, e.clientX), e); });
+  svg.addEventListener('pointerdown', e => { if (charts.has(svg)) hover(svg, nearest(svg, e.clientX), e); });
+  svg.addEventListener('pointerleave', () => hover(svg, null));
+  svg.addEventListener('blur', () => hover(svg, null));
+  svg.addEventListener('keydown', e => {
+    const o = charts.get(svg);
+    if (!o || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+    e.preventDefault();
+    hover(svg, Math.max(0, Math.min(o.x.length - 1, (o.idx ?? -1) + (e.key === 'ArrowRight' ? 1 : -1))));
+  });
+}
+
+/* ---------- next token (section 5.3) ---------- */
+const VOC = ['closer', 'every', 'effort', 'forward', 'inches', 'moves', 'pizza', 'toward', 'you'];
+const LOGITS = [4.51, 0.89, -1.90, 6.75, 1.63, -1.62, -1.89, 6.28, 1.79];
+const BYLOGIT = VOC.map((_, i) => i).sort((a, b) => LOGITS[b] - LOGITS[a]);
+function probs(T, k) {
+  const keep = new Set(BYLOGIT.slice(0, k));
+  const z = LOGITS.map((v, i) => keep.has(i) ? v / T : -Infinity);
+  const mx = Math.max(...z), e = z.map(v => Math.exp(v - mx)), s = e.reduce((a, b) => a + b, 0);
+  return e.map(v => v / s);
+}
+function draw(p, r) { let u = r(), last = 0; for (let i = 0; i < p.length; i++) { if (p[i] > 0) last = i; u -= p[i]; if (u < 0) return i; } return last; }
+const oneRng = mulberry(Date.now() % 2147483647);
+function renderNT() {
+  const p = probs(S.T, S.k), top = p.indexOf(Math.max(...p));
+  const pick = S.pick != null && p[S.pick] > 0 ? S.pick : top;
+  const r = mulberry(123), counts = VOC.map(() => 0);
+  for (let i = 0; i < 1000; i++) counts[draw(p, r)]++;
+  $('ntWord').textContent = VOC[pick];
+  $('ntTv').textContent = S.T.toFixed(1);
+  $('ntBars').innerHTML = BYLOGIT.map(i => {
+    const pc = 100 * p[i], cut = p[i] === 0;
+    const val = cut ? 'cut' : pc < 0.1 ? '<0.1%' : pc.toFixed(1) + '%';
+    const t = cut ? `${VOC[i]}: removed by top-k` : `${VOC[i]}: logit ${LOGITS[i].toFixed(2)}, divided by the temperature ${(LOGITS[i] / S.T).toFixed(2)}, probability ${p[i].toFixed(4)}`;
+    return `<div class="br${i === pick ? ' on' : ''}${cut ? ' cut' : ''}" tabindex="0" data-tip="${esc(t)}"><span>${VOC[i]}</span><span class="tr"><i style="width:${pc.toFixed(2)}%"></i></span><span class="v">${val}</span><span class="v">${fmt(counts[i])}</span></div>`;
+  }).join('');
+}
+
+/* ---------- attention (sections 3.3 to 3.5) ---------- */
+const WORDS = ['Your', 'journey', 'starts', 'with', 'one', 'step'];
+const XE = [[0.43, 0.15, 0.89], [0.55, 0.87, 0.66], [0.57, 0.85, 0.64], [0.22, 0.58, 0.33], [0.77, 0.25, 0.10], [0.05, 0.80, 0.55]];
+/* torch.manual_seed(123); torch.rand(3, 2) three times, as in section 3.4.1 */
+const WQ = [[0.29611194133758545, 0.516562283039093], [0.2516707181930542, 0.6885567903518677], [0.07397246360778809, 0.866521954536438]];
+const WK = [[0.13657987117767334, 0.10247904062271118], [0.18405646085739136, 0.7264467477798462], [0.3152539134025574, 0.6871066689491272]];
+const WV = [[0.07563531398773193, 0.19663816690444946], [0.31641197204589844, 0.4017401337623596], [0.1185683012008667, 0.8273953795433044]];
+const mm = (A, B) => A.map(row => B[0].map((_, j) => row.reduce((s, v, k) => s + v * B[k][j], 0)));
+const tr = A => A[0].map((_, j) => A.map(row => row[j]));
+const vec = v => '[' + v.map(x => x.toFixed(4)).join(', ') + ']';
+const BOOKCHECK = {'simple,0,0,1': '[0.4419, 0.6515, 0.5683] in section 3.3.1', 'qkv,1,0,1': '[0.3061, 0.8210] in section 3.4.1'};
+function renderAtt() {
+  const qkv = S.mode === 'qkv';
+  const Q = qkv ? mm(XE, WQ) : XE, K = qkv ? mm(XE, WK) : XE, V = qkv ? mm(XE, WV) : XE, dk = K[0].length;
+  const raw = mm(Q, tr(K)), sc = raw.map(row => row.map(s => S.scale ? s / Math.sqrt(dk) : s));
+  const W = sc.map((row, i) => { const z = row.map((s, j) => S.mask && j > i ? -Infinity : s); const mx = Math.max(...z), e = z.map(v => Math.exp(v - mx)), t = e.reduce((a, b) => a + b, 0); return e.map(v => v / t); });
+  const Z = mm(W, V);
+  let h = '<span></span>' + WORDS.map(w => `<span class="hd">${w}</span>`).join('');
+  W.forEach((row, i) => {
+    h += `<button class="rh" data-q="${i}" aria-pressed="${i === S.q}">${WORDS[i]}</button>`;
+    h += row.map((w, j) => {
+      const masked = S.mask && j > i, f = Math.sqrt(w);
+      const t = masked ? `${WORDS[i]} cannot see ${WORDS[j]}: masked` : `${WORDS[i]} → ${WORDS[j]}: score ${sc[i][j].toFixed(4)}, weight ${w.toFixed(4)}`;
+      return `<span class="c${f > 0.62 ? ' hi' : ''}${masked ? ' m' : ''}${i === S.q ? ' sel' : ''}" data-tip="${esc(t)}" style="--f:${(100 * f).toFixed(1)}%">${masked ? '' : w.toFixed(2)}</span>`;
+    }).join('');
+  });
+  $('hm').innerHTML = h;
+  for (const b of $('atMode').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.v === S.mode);
+  const i = S.q, check = BOOKCHECK[`${S.mode},${+S.scale},${+S.mask},${i}`];
+  $('atOut').innerHTML = `<table><thead><tr><th>${esc(WORDS[i])} looks at</th><th class="n">Score${S.scale ? ' ÷ √d<sub>k</sub>' : ''}</th><th>Weight</th><th class="n"></th></tr></thead><tbody>${
+    W[i].map((w, j) => `<tr><td>${WORDS[j]}</td><td class="n">${S.mask && j > i ? 'masked' : sc[i][j].toFixed(4)}</td><td class="wb"><i style="width:${(100 * w).toFixed(1)}%"></i></td><td class="n">${w.toFixed(4)}</td></tr>`).join('')
+  }</tbody></table><p style="margin-top:12px">Context vector for <b>${WORDS[i]}</b>, the weighted sum of the ${qkv ? 'value vectors x·W<sub>v</sub>' : 'embeddings'}: <code>${vec(Z[i])}</code></p>${
+    check ? `<p class="small">Matches the book: ${check}.</p>` : `<p class="small mute">The book prints this vector for journey with ${qkv ? 'scaling on and no mask' : 'scaling and mask off'}.</p>`}`;
+}
+
+/* ---------- sizes and shapes (chapter 4) ---------- */
+const PRESETS = {small: {d: 768, L: 12, h: 12}, medium: {d: 1024, L: 24, h: 16}, large: {d: 1280, L: 36, h: 20}, xl: {d: 1600, L: 48, h: 25}};
+function count(c) {
+  const d = c.d, att = 4 * d * d + d + (c.bias ? 3 * d : 0), ff = 8 * d * d + 5 * d, ln = 4 * d;
+  const parts = [['Token embedding', c.V * d], ['Position embedding', c.C * d], [`Attention, ${c.L} blocks`, c.L * att], [`Feed-forward, ${c.L} blocks`, c.L * ff], ['Layer norms', c.L * ln + 2 * d], [c.tie ? 'Output head (tied)' : 'Output head', c.tie ? 0 : d * c.V]];
+  return {att, ff, ln, block: att + ff + ln, parts, total: parts.reduce((s, x) => s + x[1], 0)};
+}
+function presetOf(c) {
+  if (c.V !== 50257 || c.C !== 1024) return 'custom';
+  for (const [k, p] of Object.entries(PRESETS)) if (p.d === c.d && p.L === c.L && p.h === c.h) return k;
+  return 'custom';
+}
+function renderSz() {
+  const c = S.cfg, r = count(c), max = Math.max(...r.parts.map(x => x[1]));
+  $('szTotal').textContent = fmt(r.total);
+  const mb = r.total * c.bytes / 1024 ** 2;
+  $('szMem').textContent = `${mb.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} MB of weights in ${c.bytes === 4 ? 'float32' : 'bfloat16'} · ` + (c.d % c.h ? `${c.d} does not divide into ${c.h} heads` : `${c.h} heads of ${c.d / c.h} dimensions`);
+  $('szBars').innerHTML = r.parts.map(([n, v], k) => `<div class="hr${k === 3 ? ' acc' : ''}" tabindex="0" data-tip="${esc(`${n}: ${fmt(v)} parameters, ${(100 * v / r.total).toFixed(1)}% of the model`)}"><div class="hl"><span>${esc(n)}</span><span class="v">${fmt(v)}</span></div><div class="tr"><i style="width:${(100 * v / max).toFixed(2)}%"></i></div></div>`).join('');
+  $('szBlock').textContent = `One block: attention ${fmt(r.att)} + feed-forward ${fmt(r.ff)} + two layer norms ${fmt(r.ln)} = ${fmt(r.block)}. The feed-forward network holds about two thirds of every block.`;
+  const {b, n, d, h, V} = c, hd = d % h ? +(d / h).toFixed(2) : d / h;
+  const rows = [
+    ['Token IDs', '(b, n)', [b, n]],
+    ['Token embeddings', '(b, n, d)', [b, n, d]],
+    ['Add position embeddings, shape (n, d), broadcast', '(b, n, d)', [b, n, d]],
+    ['In each block: layer norm 1', '(b, n, d)', [b, n, d]],
+    ['Queries, keys and values', '(b, n, d) each', [b, n, d]],
+    ['Split into heads', '(b, h, n, d/h)', [b, h, n, hd]],
+    ['Scores Q·Kᵀ, mask, softmax', '(b, h, n, n)', [b, h, n, n]],
+    ['Weights times values', '(b, h, n, d/h)', [b, h, n, hd]],
+    ['Merge heads, project, add shortcut', '(b, n, d)', [b, n, d]],
+    ['Layer norm 2, feed-forward expands', '(b, n, 4d)', [b, n, 4 * d]],
+    ['GELU, contract, add shortcut', '(b, n, d)', [b, n, d]],
+    ['Final layer norm', '(b, n, d)', [b, n, d]],
+    ['Output head: logits', '(b, n, V)', [b, n, V]],
+    ['Next-token logits, logits[:, -1, :]', '(b, V)', [b, V]]];
+  $('szShapes').innerHTML = `<thead><tr><th>Step</th><th>Shape</th><th>Here</th></tr></thead><tbody>${rows.map(([s, f, v]) => `<tr><td>${esc(s)}</td><td><code>${f}</code></td><td><code>(${v.map(x => Number.isInteger(x) ? fmt(x) : x).join(', ')})</code></td></tr>`).join('')}</tbody>`;
+  $('szWarn').textContent = n > c.C ? `n = ${fmt(n)} is longer than the context length, ${fmt(c.C)}: the position embedding has no row for it, so the model cannot run.` : '';
+}
+
+/* ---------- text to data (chapter 2) ---------- */
+const VERDICT = 'I HAD always thought Jack Gisburn rather a cheap genius--though a good fellow enough--so it was no great surprise to me to hear that, in the height of his glory, he had dropped his painting, married a rich widow, and established himself in a villa on the Riviera.';
+const TOKS = VERDICT.split(/([,.:;?_!"()']|--|\s)/).map(s => (s || '').trim()).filter(Boolean);
+const chip = (t, cls = '') => `<span class="tok${cls}">${esc(t)}</span>`;
+function renderWin() {
+  const L = S.wl, st = S.ws, N = TOKS.length, starts = [];
+  for (let i = 0; i < N - L; i += st) starts.push(i);
+  $('wLv').textContent = L; $('wSv').textContent = st;
+  const how = st < L ? 'windows overlap' : st > L ? 'some tokens are skipped' : 'no overlap, no gaps';
+  $('win').innerHTML = `<p class="small">${N} tokens make <b>${starts.length}</b> input–target pairs; ${how}. The first four:</p>` +
+    starts.slice(0, 4).map(s => `<div class="pair"><span class="lab">x</span><div>${TOKS.slice(s, s + L).map(t => chip(t)).join('')}</div><span class="lab">y</span><div>${TOKS.slice(s + 1, s + L + 1).map((t, j) => chip(t, j === L - 1 ? ' new' : '')).join('')}</div></div>`).join('') +
+    `<p class="small" style="margin-top:10px">One window holds ${L} predictions, trained at once: ${TOKS.slice(0, L).map((_, j) => `<span class="nowrap">${esc(TOKS.slice(0, j + 1).join(' '))} → <b>${esc(TOKS[j + 1])}</b></span>`).join(' · ')}</p>`;
+}
+const CORPUS = `I HAD always thought Jack Gisburn rather a cheap genius--though a good fellow enough--so it was no great surprise to me to hear that, in the height of his glory, he had dropped his painting, married a rich widow, and established himself in a villa on the Riviera. (Though I rather thought it would have been Rome or Florence.)
+"The height of his glory"--that was what the women called it. I can hear Mrs. Gideon Thwing--his last Chicago sitter--deploring his unaccountable abdication. "Of course it's going to send the value of my picture 'way up; but I don't think of that, Mr. Rickham--the loss to Arrt is all I think of." The word, on Mrs. Thwing's lips, multiplied its _rs_ as though they were reflected in an endless vista of mirrors. And it was not only the Mrs. Thwings who mourned. Had not the exquisite Hermia Croft, at the last Grafton Gallery show, stopped me before Gisburn's "Moon-dancers" to say, with tears in her eyes: "We shall not look upon its like again"?`;
+const preTok = s => s.toLowerCase().match(/ ?[a-z]+| ?[0-9]+| ?[^\sa-z0-9]+/g) || [];
+const startSeq = w => [...w.replace(/^ /, '▁')];
+function mergeOnce(s, a, b) { const o = []; for (let i = 0; i < s.length; i++) { if (s[i] === a && s[i + 1] === b) { o.push(a + b); i++; } else o.push(s[i]); } return o; }
+const BASE = new Set(preTok(CORPUS).flatMap(startSeq)).size;
+const MERGES = (() => {
+  const freq = new Map();
+  for (const w of preTok(CORPUS)) freq.set(w, (freq.get(w) || 0) + 1);
+  let seqs = [...freq].map(([w, c]) => [startSeq(w), c]);
+  const out = [];
+  for (let m = 0; m < 120; m++) {
+    const pc = new Map();
+    for (const [s, c] of seqs) for (let i = 0; i < s.length - 1; i++) { const k = s[i] + '\u0000' + s[i + 1]; pc.set(k, (pc.get(k) || 0) + c); }
+    let best = null, bc = 1;
+    for (const [k, c] of pc) if (c > bc) { best = k; bc = c; }
+    if (!best) break;
+    const [a, b] = best.split('\u0000');
+    out.push([a, b, bc]);
+    seqs = seqs.map(([s, c]) => [mergeOnce(s, a, b), c]);
+  }
+  return out;
+})();
+function renderBpe() {
+  const n = Math.min(S.bm, MERGES.length);
+  const toks = preTok(S.bin).flatMap(w => MERGES.slice(0, n).reduce((s, [a, b]) => mergeOnce(s, a, b), startSeq(w)));
+  const recent = MERGES.slice(Math.max(0, n - 5), n).reverse();
+  $('bMv').textContent = n;
+  $('bpe').innerHTML = `<div>${toks.map(t => chip(t)).join('') || '<span class="mute">Type some text.</span>'}</div>
+    <p class="small" style="margin-top:8px">${[...S.bin].length} characters → <b>${toks.length}</b> tokens · vocabulary: ${BASE} characters + ${n} merges = ${BASE + n}. GPT-2 made 50,000 merges on top of 256 bytes, so every possible text still has a spelling.</p>
+    ${recent.length ? `<p class="small">Latest merges: ${recent.map(([a, b, c]) => `<span class="nowrap">${chip(a)}+${chip(b)}→${chip(a + b, ' new')}<span class="mute">${c}×</span></span>`).join(' ')}</p>` : ''}`;
+}
+
+/* ---------- training (section 5.2 and appendix D) ---------- */
+const BOOKLOSS = [[0, 9.781, 9.933], [5, 8.111, 8.339], [10, 6.661, 7.048], [15, 5.961, 6.616], [80, 0.541, 6.393], [85, 0.391, 6.452]];
+/* our CPU re-run of notebook 05 (seed 123), losses every 5 steps; it matches every checkpoint the book prints */
+const RUN = {
+  train: [9.781, 8.111, 6.661, 5.961, 5.726, 5.201, 4.417, 4.069, 3.732, 2.850, 2.427, 2.104, 1.882, 1.320, 0.985, 0.717, 0.541, 0.391],
+  val: [9.933, 8.339, 7.048, 6.616, 6.600, 6.348, 6.278, 6.226, 6.160, 6.179, 6.141, 6.134, 6.233, 6.238, 6.242, 6.293, 6.393, 6.452]
+};
+const ppl = v => { const e = Math.exp(v); return e < 100 ? e.toFixed(1) : fmt(e); };
+function renderLoss() {
+  const xs = []; for (let s = 0; s <= 85; s += 5) xs.push(s);
+  const book = new Map(BOOKLOSS.map(r => [r[0], r]));
+  const trn = RUN ? RUN.train : xs.map(s => book.get(s)?.[1] ?? null), val = RUN ? RUN.val : xs.map(s => book.get(s)?.[2] ?? null);
+  lineChart($('lossCh'), {x: xs, s: [{n: 'training', c: 's1', v: trn}, {n: 'validation', c: 's2', v: val}],
+    dots: RUN ? BOOKLOSS.flatMap(([s, a, b]) => [{x: s, y: a, c: 's1'}, {x: s, y: b, c: 's2'}]) : [],
+    marks: RUN ? [{x: 55, label: 'validation loss lowest, step 55'}] : [],
+    y0: 0, y1: 10, fx: v => fmt(v), fy: v => String(v), xl: 'Training step (2 sequences × 256 tokens each)', r: 92,
+    tip: i => { const s = xs[i], b = book.get(s); return `Step ${s} · epoch ${Math.floor(s / 9) + 1} · ${fmt((s + 1) * 512)} tokens seen` +
+      (trn[i] != null ? `\ntraining loss ${trn[i].toFixed(3)} · perplexity ${ppl(trn[i])}` : '') +
+      (val[i] != null ? `\nvalidation loss ${val[i].toFixed(3)} · perplexity ${ppl(val[i])}` : '') +
+      (b && RUN ? `\nthe book: ${b[1]} and ${b[2]}` : ''); }});
+  $('lossCap').textContent = RUN ? 'Lines: our re-run of notebook 05 on a laptop CPU (seed 123, 7.7 minutes), every fifth step. Circles: the six checkpoints the book prints, which the re-run matches exactly; the book skips steps 20 to 75.' : 'The checkpoints the book prints; its printout skips steps 20 to 75.';
+  $('lossTb').innerHTML = `<thead><tr><th>Step</th><th class="n">Training loss</th><th class="n">Validation loss</th><th class="n">Book</th></tr></thead><tbody>${xs.map((s, i) => { const b = book.get(s); return `<tr><td>${s}</td><td class="n">${trn[i] != null ? trn[i].toFixed(3) : ''}</td><td class="n">${val[i] != null ? val[i].toFixed(3) : ''}</td><td class="n">${b ? `${b[1]} / ${b[2]}` : ''}</td></tr>`; }).join('')}</tbody>`;
+}
+function renderLR() {
+  const {total, warm, init, peak, min, cos} = S.lr, ws = Math.floor(total * warm / 100), inc = ws ? (peak - init) / ws : 0, xs = [], ys = [];
+  for (let s = 0; s < total; s++) {
+    let v;
+    if (s < ws) v = init + s * inc;
+    else if (cos) v = min + (peak - min) * 0.5 * (1 + Math.cos(Math.PI * (s - ws) / Math.max(1, total - ws)));
+    else v = peak;
+    xs.push(s); ys.push(v);
+  }
+  $('lrWarmv').textContent = warm;
+  const f3 = v => String(+v.toPrecision(3));
+  lineChart($('lrCh'), {x: xs, s: [{n: 'learning rate', c: 's1', v: ys}], fx: v => fmt(v), fy: f3, xl: 'Training step', r: 24, h: 260,
+    marks: ws ? [{x: ws, label: `warmup ends, step ${ws}`}] : [], tip: i => `Step ${i}\nlearning rate ${f3(ys[i])}`});
+  $('lrCap').textContent = (ws ? `Climbs from ${f3(init)} to ${f3(peak)} over ${ws} warmup steps, ` : `No warmup: starts at ${f3(peak)}, `) +
+    (cos ? `then follows half a cosine down to ${f3(ys[ys.length - 1])} at step ${total - 1}.` : 'then stays flat.') + ' The book uses 135 steps, 27 of them warmup.';
+}
+
+/* ---------- fine-tuning (chapters 6, 7 and appendix E) ---------- */
+const FT = [['Every weight (exercise 6.2)', 124441346, '96.67%'], ['Last block, final norm and new head (chapter 6)', 7090946, '95.67%'], ['LoRA at rank 16 (appendix E)', 2666528, '98.00%']];
+function renderFT() {
+  $('ftBars').innerHTML = FT.map(([n, v, acc], k) => `<div class="hr${k === 2 ? ' acc' : ''}" tabindex="0" data-tip="${esc(`${n}: ${fmt(v)} trainable weights, ${(100 * v / FT[0][1]).toFixed(1)}% of the model; test accuracy ${acc}`)}"><div class="hl"><span>${esc(n)}</span><span class="v">${fmt(v)} · <b>${acc}</b></span></div><div class="tr"><i style="width:${(100 * v / FT[0][1]).toFixed(2)}%"></i></div></div>`).join('');
+}
+function renderLora() {
+  const {din, dout, r} = S.lora, full = din * dout, lo = r * (din + dout), gpt = 166658 * r;
+  $('loRv').textContent = r;
+  $('loNums').innerHTML = `<p class="big">${fmt(lo)} <span class="small mute">trainable instead of ${fmt(full)}, ${(100 * lo / full).toFixed(1)}%</span></p>
+    <p>A is ${fmt(din)} × ${r} and B is ${r} × ${fmt(dout)}. Across GPT-2 small with LoRA on every linear layer, as in appendix E, rank ${r} trains <b>${fmt(gpt)}</b> of 124,441,346 weights (${(100 * gpt / 124441346).toFixed(2)}%)${r === 16 ? ': the book\'s 2,666,528' : ''}.</p>`;
+  drawLora();
+}
+function drawLora() {
+  const svg = $('loSvg'), W = Math.max(280, Math.round(svg.clientWidth || 480)), {din, dout, r} = S.lora;
+  const s = Math.min((W - 96) / (2 * dout + r), 180 / Math.max(din, r)), top = 12;
+  const wW = dout * s, wH = din * s, aW = Math.max(3, r * s), bH = Math.max(3, r * s);
+  const x1 = 8, x2 = x1 + wW + 40, x3 = x2 + aW + 30, H = top + Math.max(wH, bH) + 62;
+  const label = (x, y, a, b) => `<text x="${x}" y="${y}">${a}</text><text x="${x}" y="${y + 17}" class="mute">${b}</text>`;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('height', H);
+  svg.innerHTML = `<rect class="w" x="${x1}" y="${top}" width="${wW}" height="${wH}" rx="3"/>
+    <text class="op" x="${x1 + wW + 20}" y="${top + wH / 2 + 8}" text-anchor="middle">+</text>
+    <rect class="a" x="${x2}" y="${top}" width="${aW}" height="${wH}" rx="2"/>
+    <text class="op" x="${x2 + aW + 15}" y="${top + 15}" text-anchor="middle">×</text>
+    <rect class="a" x="${x3}" y="${top}" width="${wW}" height="${bH}" rx="2"/>
+    ${label(x1, top + wH + 22, 'W, frozen', `${fmt(din)} × ${fmt(dout)}`)}
+    ${label(x2, top + wH + 22, 'A', `${fmt(din)} × ${r}`)}
+    ${label(x3, top + bH + 22, 'B, starts at 0', `${r} × ${fmt(dout)}`)}`;
+}
+function renderColl() {
+  let id = 0;
+  const seqs = S.coll.map(n => Array.from({length: n}, () => id++)), maxL = Math.max(...seqs.map(s => s.length + 1));
+  const rows = seqs.map(s => {
+    const p = s.concat([50256]); while (p.length < maxL) p.push(50256);
+    let first = true;
+    return {inp: p.slice(0, -1).map(v => [v, v === 50256 ? 'p' : 't']), tgt: p.slice(1).map(v => v !== 50256 ? [v, 't'] : first ? (first = false, [v, 'e']) : [-100, 'x'])};
+  });
+  const mat = (name, key) => `<p class="lab">${name}, shape (3, ${maxL - 1})</p><div class="mat" style="--c:${maxL - 1}">${rows.map(r => r[key].map(([v, k]) => `<span class="${k}">${v < 0 ? '−' + -v : v}</span>`).join('')).join('')}</div>`;
+  $('coll').innerHTML = mat('inputs', 'inp') + mat('targets', 'tgt');
+}
+
+/* ---------- knowledge base: roadmap progress, quiz, look-up ---------- */
+const QK = 'llmfs.quiz.v1', DK = 'llmfs.done.v1', INTERVAL = {1: 1, 2: 2, 3: 4, 4: 8, 5: 16};
+const KIND = {recall: 'recall', number: 'number', why: 'explain why', predict: 'predict', bug: 'find the bug', order: 'put in order'};
+let QS = store.get(QK, null);
+if (!QS || typeof QS !== 'object' || !QS.cards || !QS.days) QS = {cards: {}, days: {}};
+const DONE = store.get(DK, {}) || {};
+let DB = {chapters: [], concepts: [], cards: []}, ORDER = [], CHT = {}, CON = new Map(), CARD = new Map();
+const chName = ch => /\d/.test(ch) ? `Chapter ${ch}` : ch === 'X' ? 'Beyond the book' : `Appendix ${ch}`;
+const chTag = ch => /\d/.test(ch) ? `ch ${ch}` : ch === 'X' ? 'beyond' : `app ${ch}`;
+function whereText(w) {
+  if (!w) return 'docs/PAPER.md, section 8';
+  const [nb, ...rest] = w.split(' '), stem = (DB.chapters.find(c => c.notebook && c.notebook.startsWith(nb)) || {}).notebook || nb;
+  return `notebook ${stem} ${rest.join(' ')}`.trim();
+}
+function grade(e, a, day) {
+  e = Object.assign({box: 0, seen: 0, wrong: 0}, e || {});
+  e.seen += 1;
+  if (a === 'n') { e.box = 1; e.wrong += 1; }
+  else { const step = a === 'e' ? 2 : 1; e.box = e.box ? Math.min(5, Math.max(1, e.box) + step) : Math.min(5, step + 1); }
+  e.due = addDays(day, INTERVAL[e.box]); e.last = day;
+  return e;
+}
+function streak() { let n = 0; const d = today(); while (QS.days[addDays(d, -n)]) n++; return n; }
+const pool = () => DB.cards.filter(c => (S.qz.ch === 'all' || c.ch === S.qz.ch) && (S.qz.kind === 'all' || c.kind === S.qz.kind));
+function newSession(cram) {
+  const day = today(), cards = pool();
+  let q;
+  if (cram) q = shuffle(cards.slice()).slice(0, 10);
+  else {
+    const due = shuffle(cards.filter(c => QS.cards[c.id] && QS.cards[c.id].due <= day)).sort((a, b) => QS.cards[a.id].box - QS.cards[b.id].box);
+    const fresh = shuffle(cards.filter(c => !QS.cards[c.id]).sort((a, b) => ORDER.indexOf(a.ch) - ORDER.indexOf(b.ch)).slice(0, S.qz.nNew));
+    q = due.concat(fresh);
+  }
+  Object.assign(S.qz, {queue: q.map(c => c.id), i: 0, shown: false, again: [], done: 0, known: 0});
+  renderQuiz();
+}
+function answer(a) {
+  const z = S.qz, id = z.queue[z.i];
+  if (!id) return;
+  z.done += 1;
+  if (a !== 's' && !z.again.includes(id)) {
+    const day = today();
+    QS.cards[id] = grade(QS.cards[id], a, day);
+    QS.days[day] = (QS.days[day] || 0) + 1;
+    store.set(QK, QS);
+    if (a !== 'n') z.known += 1;
+    else { z.again.push(id); z.queue.push(id); }
+  }
+  z.i += 1; z.shown = false;
+  renderQuiz(); renderProgress();
+}
+function renderQuiz() {
+  const z = S.qz, c = CARD.get(z.queue[z.i]);
+  if (!c) {
+    $('qMeta').textContent = z.queue.length ? 'Session done' : 'Nothing due';
+    $('qQ').textContent = z.queue.length ? `${z.done} cards, ${z.known} known the first time. Come back tomorrow for the ones that fall due.` : 'No cards are due for this selection. Try another chapter, a cram round, or come back tomorrow.';
+    $('qA').hidden = true;
+    $('qBtns').innerHTML = '<button class="pri" data-a="new">New session</button>';
+    $('qPos').textContent = '';
+  } else {
+    const e = QS.cards[c.id];
+    $('qMeta').textContent = `${chName(c.ch)} · ${KIND[c.kind] || c.kind} · ${e ? 'box ' + e.box : 'new card'}`;
+    $('qQ').textContent = c.q;
+    $('qA').textContent = c.a;
+    $('qA').hidden = !z.shown;
+    $('qBtns').innerHTML = z.shown
+      ? '<button data-a="n">Again <kbd>1</kbd></button><button class="pri" data-a="y">Good <kbd>2</kbd></button><button data-a="e">Easy <kbd>3</kbd></button><button data-a="s">Skip <kbd>S</kbd></button>'
+      : '<button class="pri" data-a="show">Show answer <kbd>Space</kbd></button>';
+    $('qPos').textContent = `Card ${z.i + 1} of ${z.queue.length}${z.again.includes(c.id) ? ' · second try, practice only' : ''}`;
+  }
+  renderStats();
+}
+function renderStats() {
+  const cards = pool(), day = today(), cnt = [0, 0, 0, 0, 0, 0];
+  let due = 0;
+  for (const c of cards) { const e = QS.cards[c.id]; if (!e) cnt[0]++; else { cnt[e.box]++; if (e.due <= day) due++; } }
+  const names = ['New', 'Box 1', 'Box 2', 'Box 3', 'Box 4', 'Box 5'], max = Math.max(1, ...cnt), st = streak();
+  $('qStats').innerHTML = cnt.map((n, b) => `<div class="hr${b >= 4 ? ' acc' : ''}"><div class="hl"><span>${names[b]}${b ? `, back in ${INTERVAL[b]} day${b > 1 ? 's' : ''}` : ''}</span><span class="v">${n}</span></div><div class="tr"><i style="width:${(100 * n / max).toFixed(1)}%"></i></div></div>`).join('');
+  $('qSum').innerHTML = `<b>${due}</b> due today · <b>${cnt[4] + cnt[5]}</b> of ${cards.length} mastered (box 4 or 5) · study streak ${st} day${st === 1 ? '' : 's'}`;
+}
+function renderProgress() {
+  for (const el of document.querySelectorAll('.step')) {
+    const ch = el.dataset.ch, cards = DB.cards.filter(c => c.ch === ch), nCon = DB.concepts.filter(c => c.ch === ch).length;
+    const mastered = cards.filter(c => (QS.cards[c.id]?.box || 0) >= 4).length, pct = cards.length ? 100 * mastered / cards.length : 0;
+    el.querySelector('.prog').innerHTML = `<div class="pb" tabindex="0" data-tip="${esc(`${mastered} of ${cards.length} cards in box 4 or 5`)}"><i style="width:${pct.toFixed(1)}%"></i></div>
+      <p class="small mute" style="margin:0">${mastered} of ${cards.length} cards mastered · ${nCon} concepts</p>
+      <div class="row"><button data-go="quiz" data-ch="${ch}">Quiz</button><button data-go="find" data-ch="${ch}">Concepts</button>
+      <label class="chk"><input type="checkbox" id="done-${ch}" data-done="${ch}"${DONE[ch] ? ' checked' : ''}> Notebook run</label></div>`;
+  }
+}
+
+const STOP = new Set('a an the of to in on for and or is are be by with what why how does do did it its this that from as at into than then when which who there their was were can i you we my your me'.split(' '));
+const EXPAND = {qkv: 'query key value', mha: 'multi head attention', ffn: 'feed forward', ff: 'feed forward', mlp: 'feed forward', lr: 'learning rate', bpe: 'byte pair encoding', ln: 'layer norm', layernorm: 'layer norm', kv: 'key value', ce: 'cross entropy', ppl: 'perplexity', eos: 'endoftext end text', eot: 'endoftext end text', pe: 'positional embedding', sft: 'instruction fine tuning', dk: 'scale square root dimension', sqrt: 'square root scale', topk: 'top k', temp: 'temperature', lora: 'lora low rank', gpt2: 'gpt 2'};
+function stem(w) {
+  if (w.length <= 3) return w;
+  w = w.replace(/(ss|x|ch|sh)es$/, '$1').replace(/ies$/, 'y').replace(/([^s])s$/, '$1');
+  if (w.length > 5) w = w.replace(/(ing|ed)$/, '');
+  return w.length > 4 ? w.replace(/e$/, '') : w;
+}
+const words = s => String(s).toLowerCase().replace(/√/g, ' sqrt ').split(/[^a-z0-9]+/).filter(w => w.length > 1);
+const FIELDS = [['term', 6], ['aka', 5], ['short', 3], ['why', 1.5], ['explain', 1]];
+function lev(a, b) {
+  const d = Array.from({length: b.length + 1}, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) { let prev = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = t; } }
+  return d[b.length];
+}
+let VOCAB = [];
+function prepKB(recs) {
+  const list = Array.isArray(recs) ? recs : [];
+  DB = {chapters: list.filter(r => r.type === 'chapter'), concepts: list.filter(r => r.type === 'concept'), cards: list.filter(r => r.type === 'card')};
+  ORDER = DB.chapters.map(c => c.key);
+  for (const c of DB.chapters) CHT[c.key] = c.title;
+  for (const c of DB.concepts) {
+    c.aka = Array.isArray(c.aka) ? c.aka : []; c.see = Array.isArray(c.see) ? c.see : [];
+    c.ix = {term: words(c.term).map(stem), aka: words(c.aka.join(' ')).map(stem), short: words(c.short).map(stem), why: words(c.why || '').map(stem), explain: words(c.explain).map(stem)};
+    CON.set(c.id, c);
+  }
+  for (const c of DB.cards) { c.ix = {q: words(c.q).map(stem), a: words(c.a).map(stem)}; CARD.set(c.id, c); }
+  VOCAB = [...new Set(DB.concepts.flatMap(c => words(c.term + ' ' + c.aka.join(' '))))];
+  $('nCards').textContent = DB.cards.length;
+  $('nConcepts').textContent = DB.concepts.length;
+}
+function queryGroups(q) {
+  return words(q).filter(w => !STOP.has(w)).map(w => [...new Set([w, ...(EXPAND[w] ? words(EXPAND[w]) : [])].map(stem))]);
+}
+const has = (list, a) => list.some(t => t === a || (a.length >= 3 && t.startsWith(a)));
+function scoreConcept(c, groups, phrase) {
+  let score = 0, hit = 0;
+  for (const alts of groups) {
+    let best = 0;
+    for (const [f, w] of FIELDS) if (w > best && alts.some(a => has(c.ix[f], a))) best = w;
+    if (best) { hit++; score += best; }
+  }
+  if (!hit) return 0;
+  const term = c.term.toLowerCase();
+  if (term === phrase || c.aka.some(a => a.toLowerCase() === phrase)) score += 20;
+  else if (phrase.length > 2 && term.includes(phrase)) score += 8;
+  return score * (hit / groups.length) ** 2;
+}
+function conceptHTML(c, open) {
+  const see = c.see.map(id => CON.get(id)).filter(Boolean);
+  return `<details class="cx"${open ? ' open' : ''}><summary><b>${esc(c.term)}</b><span class="tag">${chTag(c.ch)}</span><span class="sh">${esc(c.short)}</span></summary><div class="body">
+    <p>${esc(c.explain)}</p>${c.why ? `<p><b>Why it matters.</b> ${esc(c.why)}</p>` : ''}
+    ${c.aka.length ? `<p class="small">Also called ${c.aka.map(esc).join(', ')}.</p>` : ''}
+    <p class="small">Study it in ${esc(whereText(c.where))}.${see.length ? ' See also ' + see.map(s => `<button class="link" data-see="${esc(s.term)}">${esc(s.term)}</button>`).join(', ') + '.' : ''}</p></div></details>`;
+}
+function renderChips() {
+  const opts = [['all', 'All']].concat(ORDER.map(k => [k, /\d/.test(k) ? `Ch ${k}` : k === 'X' ? 'Beyond' : `App ${k}`]));
+  $('gChips').innerHTML = opts.map(([k, t]) => `<button data-g="${esc(k)}" aria-pressed="${S.gch === k}"${k !== 'all' ? ` title="${esc(CHT[k] || '')}"` : ''}>${esc(t)}</button>`).join('');
+}
+function renderFind() {
+  const q = S.find.trim(), groups = queryGroups(q), inCh = c => S.gch === 'all' || c.ch === S.gch;
+  const scope = S.gch === 'all' ? '' : ` in ${chName(S.gch).toLowerCase()}`;
+  if (!groups.length) {
+    const list = DB.concepts.filter(inCh).sort((a, b) => a.term.localeCompare(b.term, 'en', {sensitivity: 'base'}));
+    let html = '', letter = '';
+    for (const c of list) { const L = /[a-z]/i.test(c.term[0]) ? c.term[0].toUpperCase() : '#'; if (L !== letter) { letter = L; html += `<p class="letter">${L}</p>`; } html += conceptHTML(c, false); }
+    $('fInfo').textContent = `${list.length} concepts${scope}, A to Z. Open one for its explanation, why it matters and where to study it.`;
+    $('fRes').innerHTML = html;
+    return;
+  }
+  const phrase = q.toLowerCase();
+  const hits = DB.concepts.filter(inCh).map(c => [scoreConcept(c, groups, phrase), c]).filter(x => x[0] >= 1.5).sort((a, b) => b[0] - a[0]).slice(0, 12);
+  const cards = DB.cards.filter(inCh).map(c => {
+    let s = 0, hit = 0;
+    for (const alts of groups) { const w = alts.some(a => has(c.ix.q, a)) ? 2 : alts.some(a => has(c.ix.a, a)) ? 1 : 0; if (w) { hit++; s += w; } }
+    return [s * (hit / groups.length) ** 2, c];
+  }).filter(x => x[0] >= 1).sort((a, b) => b[0] - a[0]).slice(0, 6);
+  let html = hits.map(([, c], i) => conceptHTML(c, i < 2)).join('');
+  if (cards.length) html += `<h3>Flashcards about it</h3>` + cards.map(([, c]) => `<details class="cx"><summary>${esc(c.q)} <span class="tag">${chTag(c.ch)}</span></summary><div class="body"><p>${esc(c.a)}</p></div></details>`).join('');
+  let info = hits.length || cards.length ? `${hits.length} concept${hits.length === 1 ? '' : 's'} and ${cards.length} flashcard${cards.length === 1 ? '' : 's'}${scope}.` : `Nothing found${scope}.`;
+  if (!hits.length) {
+    const fixed = words(q).map(w => { if (w.length < 4 || VOCAB.includes(w)) return w; let best = w, bd = w.length > 6 ? 3 : 2; for (const v of VOCAB) { const d = lev(w, v); if (d < bd) { bd = d; best = v; } } return best; }).join(' ');
+    if (fixed !== words(q).join(' ')) html = `<p>Did you mean <button class="link" data-see="${esc(fixed)}">${esc(fixed)}</button>?</p>` + html;
+  }
+  $('fInfo').textContent = info;
+  $('fRes').innerHTML = html;
+}
+async function loadKB() {
+  if (KB) return KB;
+  const say = t => { $('qMeta').textContent = t; $('fInfo').textContent = t; };
+  say('Loading the cards and the glossary…');
+  const res = await fetch('kb.json');
+  if (!res.ok) throw new Error(`kb.json answered ${res.status}`);
+  const rd = res.body && res.body.getReader ? res.body.getReader() : null;
+  if (!rd) return res.json();
+  const parts = [];
+  let got = 0;
+  for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); got += value.length; say(`Loading the cards and the glossary… ${Math.round(got / 1024)} KB`); }
+  return JSON.parse(await new Blob(parts).text());
+}
+
+/* ---------- controls ---------- */
+const SZ = {szV: 'V', szC: 'C', szD: 'd', szH: 'h', szL: 'L', szB: 'b', szN: 'n'};
+const SZMAX = {V: 1e6, C: 1e6, d: 65536, h: 4096, L: 2000, b: 4096, n: 1e6};
+function syncControls() {
+  $('ntT').value = S.T; $('ntK').value = S.k;
+  $('atScale').checked = S.scale; $('atMask').checked = S.mask;
+  $('szPreset').value = S.preset;
+  for (const [id, k] of Object.entries(SZ)) $(id).value = S.cfg[k];
+  $('szBytes').value = S.cfg.bytes; $('szTie').checked = S.cfg.tie; $('szBias').checked = S.cfg.bias;
+  $('wL').value = S.wl; $('wS').value = S.ws; $('bM').value = S.bm; $('bIn').value = S.bin;
+  $('lrTot').value = S.lr.total; $('lrInit').value = S.lr.init; $('lrPeak').value = S.lr.peak; $('lrMin').value = S.lr.min; $('lrWarm').value = S.lr.warm; $('lrCos').checked = S.lr.cos;
+  $('loIn').value = S.lora.din; $('loOut').value = S.lora.dout; $('loR').value = S.lora.r;
+  S.coll.forEach((n, i) => { $('co' + i).value = n; });
+  $('qKind').value = S.qz.kind; $('qNew').value = S.qz.nNew; $('find').value = S.find;
+}
+$('ntT').addEventListener('input', e => { S.T = +e.target.value; renderNT(); });
+$('ntK').addEventListener('change', e => { S.k = +e.target.value; S.pick = null; renderNT(); });
+$('ntOne').addEventListener('click', () => { S.pick = draw(probs(S.T, S.k), oneRng); renderNT(); });
+$('ntGreedy').addEventListener('click', () => { S.pick = null; renderNT(); });
+
+$('hm').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (b) { S.q = +b.dataset.q; renderAtt(); $('hm').querySelector(`[data-q="${S.q}"]`)?.focus(); } });
+$('atMode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.mode = b.dataset.v; S.scale = S.mode === 'qkv'; $('atScale').checked = S.scale; renderAtt(); });
+$('atScale').addEventListener('change', e => { S.scale = e.target.checked; renderAtt(); });
+$('atMask').addEventListener('change', e => { S.mask = e.target.checked; renderAtt(); });
+
+$('szPreset').addEventListener('change', e => {
+  S.preset = e.target.value;
+  const p = PRESETS[S.preset];
+  if (p) { Object.assign(S.cfg, {V: 50257, C: 1024}, p); for (const [id, k] of Object.entries(SZ)) $(id).value = S.cfg[k]; }
+  renderSz();
+});
+for (const [id, k] of Object.entries(SZ)) $(id).addEventListener('input', e => {
+  const v = Math.floor(+e.target.value);
+  if (!(v >= 1)) return;
+  S.cfg[k] = Math.min(v, SZMAX[k]); S.preset = presetOf(S.cfg); $('szPreset').value = S.preset; renderSz();
+});
+$('szBytes').addEventListener('change', e => { S.cfg.bytes = +e.target.value; renderSz(); });
+$('szTie').addEventListener('change', e => { S.cfg.tie = e.target.checked; renderSz(); });
+$('szBias').addEventListener('change', e => { S.cfg.bias = e.target.checked; renderSz(); });
+
+$('wL').addEventListener('input', e => { S.wl = +e.target.value; renderWin(); });
+$('wS').addEventListener('input', e => { S.ws = +e.target.value; renderWin(); });
+$('bM').addEventListener('input', e => { S.bm = +e.target.value; renderBpe(); });
+$('bIn').addEventListener('input', e => { S.bin = e.target.value.slice(0, 400); renderBpe(); });
+
+for (const [id, k] of Object.entries({lrTot: 'total', lrInit: 'init', lrPeak: 'peak', lrMin: 'min'})) $(id).addEventListener('input', e => {
+  const v = +e.target.value;
+  if (!(v > 0)) return;
+  S.lr[k] = k === 'total' ? Math.min(20000, Math.max(2, Math.round(v))) : v; renderLR();
+});
+$('lrWarm').addEventListener('input', e => { S.lr.warm = +e.target.value; renderLR(); });
+$('lrCos').addEventListener('change', e => { S.lr.cos = e.target.checked; renderLR(); });
+
+for (const [id, k] of Object.entries({loIn: 'din', loOut: 'dout'})) $(id).addEventListener('input', e => { const v = Math.floor(+e.target.value); if (v >= 1) { S.lora[k] = Math.min(v, 65536); renderLora(); } });
+$('loR').addEventListener('input', e => { S.lora.r = +e.target.value; renderLora(); });
+[0, 1, 2].forEach(i => $('co' + i).addEventListener('input', e => { const v = Math.floor(+e.target.value); if (v >= 1 && v <= 8) { S.coll[i] = v; renderColl(); } }));
+
+$('roadmap').addEventListener('click', e => {
+  const b = e.target.closest('[data-go]');
+  if (!b) return;
+  if (b.dataset.go === 'quiz') { S.qz.ch = b.dataset.ch; $('qCh').value = S.qz.ch; newSession(false); go('quiz'); }
+  else { S.gch = b.dataset.ch; S.find = ''; $('find').value = ''; renderChips(); renderFind(); go('lookup'); }
+});
+$('roadmap').addEventListener('change', e => { const c = e.target.closest('[data-done]'); if (c) { DONE[c.dataset.done] = c.checked; store.set(DK, DONE); } });
+
+$('qBtns').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const a = b.dataset.a;
+  if (a === 'show') { S.qz.shown = true; renderQuiz(); }
+  else if (a === 'new') newSession(false);
+  else answer(a);
+  $('qPanel').focus({preventScroll: true});
+});
+$('qPanel').addEventListener('keydown', e => {
+  if (e.target.closest('button,input,select') || e.altKey || e.ctrlKey || e.metaKey) return;
+  const z = S.qz;
+  if (!z.queue[z.i]) return;
+  if (!z.shown && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); z.shown = true; renderQuiz(); }
+  else if (z.shown && {1: 'n', 2: 'y', 3: 'e', s: 's', S: 's'}[e.key]) { e.preventDefault(); answer({1: 'n', 2: 'y', 3: 'e', s: 's', S: 's'}[e.key]); }
+});
+$('qCh').addEventListener('change', e => { S.qz.ch = e.target.value; newSession(false); });
+$('qKind').addEventListener('change', e => { S.qz.kind = e.target.value; newSession(false); });
+$('qNew').addEventListener('change', e => { S.qz.nNew = +e.target.value; newSession(false); });
+$('qStart').addEventListener('click', () => { newSession(false); $('qPanel').focus({preventScroll: true}); });
+$('qCram').addEventListener('click', () => { newSession(true); $('qPanel').focus({preventScroll: true}); });
+
+$('find').addEventListener('input', e => { S.find = e.target.value.slice(0, 200); renderFind(); });
+$('lookup').addEventListener('click', e => {
+  const t = e.target.closest('[data-q],[data-see],[data-g]');
+  if (!t) return;
+  if (t.dataset.g) { S.gch = t.dataset.g; renderChips(); }
+  else { S.find = t.dataset.q || t.dataset.see; $('find').value = S.find; if (t.dataset.see) S.gch = 'all', renderChips(); }
+  renderFind();
+});
+
+function merge(dst, src) {
+  for (const k of Object.keys(src || {})) {
+    if (!(k in dst)) continue;
+    const v = src[k];
+    if (v && typeof v === 'object' && !Array.isArray(v) && dst[k] && typeof dst[k] === 'object' && !Array.isArray(dst[k])) merge(dst[k], v);
+    else if (typeof v === typeof dst[k] || dst[k] === null) dst[k] = v;
+  }
+}
+async function start(data) {
+  try { merge(S, data); } catch (e) { /* ignore a malformed snapshot */ }
+  syncControls();
+  renderNT(); renderAtt(); renderSz(); renderWin(); renderBpe(); renderLoss(); renderLR(); renderFT(); renderLora(); renderColl();
+  for (const svg of [...document.querySelectorAll('svg.ch'), $('loSvg')]) ro.observe(svg);
+  try { prepKB(await loadKB()); }
+  catch (e) {
+    $('qMeta').textContent = 'The cards could not be loaded.';
+    $('fInfo').textContent = `The glossary could not be loaded (${e.message}). Open the page through a web server, or run scripts/build_study_assets.py to inline it.`;
+    return;
+  }
+  $('qCh').innerHTML = '<option value="all">All chapters</option>' + ORDER.map(k => `<option value="${esc(k)}">${esc(chName(k))}: ${esc((CHT[k] || '').replace(/^Appendix [A-Z]: /, ''))}</option>`).join('');
+  $('qCh').value = S.qz.ch;
+  renderProgress(); renderChips(); renderFind();
+  if (S.qz.queue.length) renderQuiz(); else newSession(false);
+}
+window.claude?.hot?.snapshot?.(() => S);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>

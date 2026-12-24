@@ -1,0 +1,16 @@
+# Core (everything in chapters 2-7 + appendices)
+torch>=2.2          # GPU users: install the CUDA build from https://pytorch.org first
+tiktoken>=0.7       # GPT-2 byte-pair-encoding tokenizer (chapter 2+)
+numpy
+pandas              # spam dataset (chapter 6)
+matplotlib          # plots & figures
+tqdm                # progress bars
+safetensors>=0.4    # load OpenAI GPT-2 weights from Hugging Face without TensorFlow (chapter 5+)
+requests            # downloads
+
+# Notebooks
+jupyterlab          # or: notebook / VS Code with the Jupyter extension
+ipywidgets          # optional: nicer progress bars
+
+# Tests & drills
+pytest

@@ -1,0 +1,32 @@
+# --- Never commit the book itself (it is copyrighted) ---
+*.pdf
+book/
+
+# --- Downloaded datasets (re-downloaded automatically by the code) ---
+data/sms_spam/
+data/*.zip
+data/instruction-data*.json
+# the-verdict.txt is public domain and tiny, so it may stay in the repo
+
+# --- Model weights & checkpoints (hundreds of MB; they live in ~/.cache/llm_from_scratch by default) ---
+*.pth
+*.pt
+*.safetensors
+*.ckpt
+models/
+checkpoints/
+
+# --- Python / Jupyter ---
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# --- OS / editors ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

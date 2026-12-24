@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm-from-scratch-study"
+version = "0.1.0"
+description = "A study companion to Build a Large Language Model (From Scratch): runnable notebooks, a small GPT package, drills, flashcards and a search tool."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.2",
+    "tiktoken>=0.7",
+    "numpy",
+    "pandas",
+    "matplotlib",
+    "tqdm",
+    "safetensors>=0.4",
+    "requests",
+]
+
+[project.optional-dependencies]
+notebooks = ["jupyterlab", "ipywidgets", "nbformat", "nbclient", "ipykernel"]
+test = ["pytest"]
+
+[tool.setuptools]
+# study/drills holds exercise files you edit in place, so it is not installed
+packages = ["llm_from_scratch", "study"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

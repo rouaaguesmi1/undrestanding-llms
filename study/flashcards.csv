@@ -1,0 +1,188 @@
+#separator:Comma
+#html:false
+#columns:Front,Back,Tags
+#tags column:3
+Name the three parts of PyTorch the book relies on.,"A tensor library (NumPy-like, GPU-capable), autograd (automatic gradients) and a deep-learning library (torch.nn, losses, optimizers).",llm-from-scratch appA recall
+"What is the rank of a tensor of shape (2, 6, 768)?","3 (three dimensions: here batch, tokens, features).",llm-from-scratch appA recall
+"Default dtype of torch.tensor([1, 2, 3]) and of torch.tensor([1.0, 2.0])?",int64 and float32.,llm-from-scratch appA recall
+When does .view fail where .reshape works?,When the tensor is not contiguous in memory (for example after .transpose); .reshape copies if it must.,llm-from-scratch appA why
+What does loss.backward() do?,Walks the computation graph backwards and stores ∂loss/∂p in p.grad for every parameter p that requires gradients.,llm-from-scratch appA recall
+"Put the four lines of a training step in order: optimizer.step(), loss = ..., optimizer.zero_grad(), loss.backward()",optimizer.zero_grad() → loss = ... → loss.backward() → optimizer.step().,llm-from-scratch appA order
+Why call optimizer.zero_grad() every step?,"PyTorch adds new gradients to the old ones in .grad. Without resetting, each update would use the sum of all previous gradients.",llm-from-scratch appA why
+model.eval() vs torch.no_grad(): what does each do?,eval() changes layer behavior (dropout off). no_grad() stops recording the computation graph (saves memory and time). Use both for evaluation.,llm-from-scratch appA recall
+How many parameters does appendix A's network (50 inputs → 30 → 20 → 3 outputs) have?,"2,213 = (50·30 + 30) + (30·20 + 20) + (20·3 + 3).",llm-from-scratch appA number
+"What does a Dataset's __getitem__ return, and what does the DataLoader add?","One example (features, label). The DataLoader groups examples into batches, shuffles them and can load in parallel.",llm-from-scratch appA recall
+Why drop_last=True for the training loader?,A very small last batch gives a noisy gradient update; dropping it keeps updates consistent.,llm-from-scratch appA why
+How do you save and restore a model's weights?,"torch.save(model.state_dict(), 'm.pth') and model.load_state_dict(torch.load('m.pth')).",llm-from-scratch appA recall
+RuntimeError: expected all tensors to be on the same device. Most likely cause?,The model was moved to the GPU but a batch was not (or the reverse). Call .to(device) on both.,llm-from-scratch appA bug
+What does DistributedDataParallel do?,"Runs a model copy on each GPU, gives each a different data slice, and averages gradients after each backward pass.",llm-from-scratch appA recall
+"How many parameters does a Linear(30, 20) layer have?",30 × 20 weights + 20 biases = 620.,llm-from-scratch appA number
+What single task is a GPT trained on during pretraining?,Predicting the next token given all previous tokens.,llm-from-scratch ch1 recall
+Why is pretraining called self-supervised?,"The labels come from the text itself: each token's target is just the next token, so no human annotation is needed.",llm-from-scratch ch1 why
+"BERT vs GPT: which half of the transformer, and what does each predict?","BERT: encoder only, predicts masked words. GPT: decoder only, predicts the next word.",llm-from-scratch ch1 recall
+What was the original 2017 transformer designed for?,"Machine translation, with an encoder reading the source sentence and a decoder writing the translation.",llm-from-scratch ch1 recall
+What are the two training stages behind a ChatGPT-like model in this book?,"Pretraining on unlabeled text (base model), then fine-tuning on labeled data (classification or instructions).",llm-from-scratch ch1 recall
+"How many tokens was GPT-3 trained on, out of how many available?","300 billion, sampled from a 499-billion-token dataset.",llm-from-scratch ch1 number
+GPT-3: how many parameters and transformer layers?,"175 billion parameters, 96 layers.",llm-from-scratch ch1 number
+Estimated cost of GPT-3's pretraining according to the book?,About $4.6 million of cloud compute.,llm-from-scratch ch1 number
+Name the book's three stages.,"1: build (data, attention, architecture). 2: pretrain (training loop, evaluation, loading weights). 3: fine-tune (classifier, assistant).",llm-from-scratch ch1 recall
+What is emergent behavior?,"An ability the model was never trained for directly, such as translation, that appears from next-word prediction on diverse text.",llm-from-scratch ch1 recall
+Zero-shot vs few-shot prompting?,Zero-shot: task description only. Few-shot: a few solved examples are included in the prompt.,llm-from-scratch ch1 recall
+Why can next-word prediction teach a model so much?,"To predict well across varied text, the model has to capture grammar, facts and patterns of reasoning that the text contains.",llm-from-scratch ch1 why
+Why does a bigram model generate poor text even with perfect counts?,"It sees only one previous token, so it cannot use any longer context.",llm-from-scratch ch1 why
+Which data source dominated GPT-3's mix?,"Filtered CommonCrawl web data: 410 billion tokens, 60% of the training mix.",llm-from-scratch ch1 number
+Why must tokens be turned into embeddings?,Networks compute with continuous numbers; embeddings map each discrete token ID to a trainable vector.,llm-from-scratch ch2 why
+How many characters and GPT-2 tokens does The Verdict have?,"20,479 characters; 5,145 GPT-2 tokens.",llm-from-scratch ch2 number
+Size of chapter 2's simple vocabulary for The Verdict (before special tokens)?,"1,130 unique tokens.",llm-from-scratch ch2 number
+IDs of <|endoftext|> and <|unk|> in chapter 2's vocabulary?,1130 and 1131.,llm-from-scratch ch2 number
+"GPT-2's vocabulary size, and the ID of <|endoftext|>?","50,257; ID 50256 (the last one).",llm-from-scratch ch2 number
+How does BPE cope with a word it has never seen?,"It splits it into known subwords, down to single bytes if needed, so it never needs an <|unk|> token.",llm-from-scratch ch2 recall
+Describe one step of BPE training.,"Count all adjacent token pairs, merge the most frequent pair into a new token, add it to the vocabulary, and repeat.",llm-from-scratch ch2 recall
+"In the sliding-window dataset, how is the target related to the input?",It is the same window shifted one token to the right: target[i] is the token after input[i].,llm-from-scratch ch2 recall
+max_length = 4 and stride = 4: do the windows overlap? And with stride = 1?,No overlap with stride 4 (each token used once). With stride 1 consecutive windows share 3 tokens.,llm-from-scratch ch2 predict
+"What does nn.Embedding(50257, 256) contain?","A trainable 50,257 × 256 matrix; row i is token i's 256-dimensional vector.",llm-from-scratch ch2 recall
+Why is an embedding lookup the same as a one-hot matrix multiplication?,Multiplying a one-hot vector by the weight matrix selects exactly one row; the lookup selects that row directly.,llm-from-scratch ch2 why
+Why does a GPT need positional embeddings?,Self-attention ignores order on its own; without position information 'dog bites man' and 'man bites dog' look alike.,llm-from-scratch ch2 why
+"Shape of the input embeddings for batch 8, 4 tokens, embedding size 256?","(8, 4, 256): token embeddings (8, 4, 256) plus positional embeddings (4, 256), broadcast over the batch.",llm-from-scratch ch2 number
+What kind of positional embeddings does GPT-2 use?,"Learned absolute positional embeddings: one trainable vector per position, up to 1,024.",llm-from-scratch ch2 recall
+"SimpleTokenizerV1 raises KeyError: 'Hello'. Why, and what are the two fixes?",'Hello' is not in the vocabulary built from The Verdict. Fix: map unknown words to <|unk|> (V2) or use BPE.,llm-from-scratch ch2 bug
+Which special tokens does GPT-2 use?,"Only <|endoftext|>. It also serves as the padding token; there is no [UNK], [BOS] or [PAD].",llm-from-scratch ch2 recall
+Why keep punctuation as separate tokens?,"Punctuation carries meaning, and splitting it off keeps 'step' and 'step.' from becoming different vocabulary entries.",llm-from-scratch ch2 why
+Embedding size of GPT-2 small vs GPT-3?,"768 vs 12,288.",llm-from-scratch ch2 number
+What is the role of stride when creating training examples?,It is how far the window moves between examples; smaller stride gives more but more overlapping (correlated) examples.,llm-from-scratch ch2 recall
+The three steps of simple self-attention for one query?,1) scores: dot product of the query with every input; 2) weights: softmax over the scores; 3) context vector: weighted sum of the inputs.,llm-from-scratch ch3 order
+Context vector of 'journey' in the book's example (no trainable weights)?,"[0.4419, 0.6515, 0.5683].",llm-from-scratch ch3 number
+Why softmax rather than dividing the scores by their sum?,"Softmax keeps weights positive even for negative scores, handles extreme values well and gives better gradients.",llm-from-scratch ch3 why
+"What are the roles of query, key and value?",Query: what this token looks for. Key: what each token offers for matching. Value: the content that gets mixed into the output.,llm-from-scratch ch3 recall
+Why divide attention scores by √d_k?,"Dot products grow with the dimension; large scores make softmax nearly one-hot, where gradients vanish. Scaling keeps their spread near 1.",llm-from-scratch ch3 why
+What is d_k for one head of GPT-2 small?,64 (768 / 12 heads).,llm-from-scratch ch3 number
+Difference between SelfAttention_v1 and v2?,"v2 uses nn.Linear layers instead of nn.Parameter matrices: same math, better initialization, optional bias.",llm-from-scratch ch3 recall
+What does the causal mask prevent?,"Tokens attending to later tokens, which would let the model see the token it is supposed to predict.",llm-from-scratch ch3 why
+Two ways to apply the causal mask?,"Softmax, zero the upper triangle, renormalize rows; or set future scores to −∞, then softmax (simpler, same result).",llm-from-scratch ch3 recall
+Why does filling with −∞ before softmax work?,"e^(−∞) = 0, so masked positions get zero weight and the other weights still sum to 1.",llm-from-scratch ch3 why
+You zero the future attention weights after softmax but forget to renormalize. Symptom?,"Rows no longer sum to 1 (earlier tokens get smaller totals), unlike the book's output.",llm-from-scratch ch3 bug
+Dropout with p = 0.5 keeps an attention weight of 0.2. What is its new value?,0.4: kept values are scaled by 1 / (1 − 0.5) = 2.,llm-from-scratch ch3 number
+Is dropout active during generation?,No. model.eval() switches dropout off.,llm-from-scratch ch3 recall
+Why store the causal mask with register_buffer?,It is not trainable but must move with the model to the GPU and be saved in the state_dict.,llm-from-scratch ch3 why
+Multi-head attention in one sentence?,Several attention heads with separate projections run in parallel; their outputs are concatenated and mixed by out_proj.,llm-from-scratch ch3 recall
+"Output shape of MultiHeadAttentionWrapper with 2 heads of d_out = 2 on a (2, 6, 3) batch?","(2, 6, 4): the two 2-dimensional head outputs are concatenated.",llm-from-scratch ch3 number
+Why is MultiHeadAttention faster than the wrapper?,It computes all heads with one large matrix multiplication instead of looping over separate head modules.,llm-from-scratch ch3 why
+"What does .view(b, n, heads, head_dim).transpose(1, 2) turn (2, 6, 768) into for 12 heads?","(2, 12, 6, 64).",llm-from-scratch ch3 number
+Shape of the attention-score tensor inside multi-head attention?,"(batch, heads, tokens, tokens).",llm-from-scratch ch3 number
+"If every key vector were identical, what would the attention weights look like?","Uniform: every token gets weight 1/n, so the context vector is the plain average of the values.",llm-from-scratch ch3 predict
+What problem did Bahdanau attention (2014) solve?,It let an RNN decoder look at all encoder states instead of one compressed hidden state.,llm-from-scratch ch3 recall
+What is 'self' about self-attention?,"Queries, keys and values all come from the same sequence.",llm-from-scratch ch3 recall
+Causal mask on 6 tokens: how many attention weights are nonzero (before dropout)?,21 = 6 + 5 + 4 + 3 + 2 + 1 (the lower triangle including the diagonal).,llm-from-scratch ch3 predict
+What does out_proj do in MultiHeadAttention?,A Linear layer that mixes the concatenated head outputs back into one d_out-dimensional vector.,llm-from-scratch ch3 recall
+List GPT_CONFIG_124M.,"vocab_size 50257, context_length 1024, emb_dim 768, n_heads 12, n_layers 12, drop_rate 0.1, qkv_bias False.",llm-from-scratch ch4 recall
+What does layer normalization do to each token's vector?,"Subtracts its mean and divides by its standard deviation (over the 768 features), then applies a trainable scale and shift.",llm-from-scratch ch4 recall
+Why layer norm instead of batch norm in LLMs?,"It normalizes each example independently, so it works the same for any batch size, including 1 at inference and across GPUs.",llm-from-scratch ch4 why
+Why does the book's LayerNorm use unbiased=False?,Dividing by n (not n − 1) matches GPT-2's original implementation; for 768 features the difference is negligible.,llm-from-scratch ch4 why
+GELU vs ReLU?,"GELU is smooth and lets small negative values through, so negative inputs still get gradients; ReLU outputs 0 for all negatives.",llm-from-scratch ch4 recall
+Hidden size of GPT-2 small's feed-forward network?,"3,072 = 4 × 768.",llm-from-scratch ch4 number
+Parameters in one feed-forward block of GPT-2 small?,"4,722,432 = (768·3072 + 3072) + (3072·768 + 768).",llm-from-scratch ch4 number
+Parameters in one multi-head attention module of GPT-2 small (qkv_bias False)?,"2,360,064 = 3 · 768² + (768² + 768).",llm-from-scratch ch4 number
+What problem do shortcut connections solve?,Vanishing gradients: adding the input to the output gives gradients a direct path back to early layers.,llm-from-scratch ch4 why
+"In the book's shortcut demo, the first layer's mean gradient with vs without shortcuts?",About 0.2217 with shortcuts vs 0.0002 without.,llm-from-scratch ch4 number
+Write the transformer block's forward pass.,x = x + drop(att(norm1(x))); then x = x + drop(ff(norm2(x))).,llm-from-scratch ch4 order
+Why can transformer blocks be stacked any number of times?,"Each block maps (batch, tokens, 768) to the same shape.",llm-from-scratch ch4 why
+"Put in order: out_head, trf_blocks, tok_emb + pos_emb, final_norm, drop_emb.",tok_emb + pos_emb → drop_emb → trf_blocks → final_norm → out_head.,llm-from-scratch ch4 order
+"Output shape of GPTModel for an input of shape (2, 4)?","(2, 4, 50257): a logit for every vocabulary token at every position.",llm-from-scratch ch4 number
+Total parameters of the book's GPTModel (124M config)?,"163,009,536.",llm-from-scratch ch4 number
+Why is GPT-2 small called 124M when the book counts 163M?,"Weight tying: GPT-2 reuses the token embedding matrix as the output layer. 163,009,536 − 38,597,376 = 124,412,160.",llm-from-scratch ch4 why
+Memory needed for 163M float32 parameters?,About 621.83 MB (4 bytes each).,llm-from-scratch ch4 number
+What does generate_text_simple do in each step?,"Crop to the context size, run the model, take the last position's logits, argmax, append the new token.",llm-from-scratch ch4 order
+Why does greedy generation not need softmax?,Softmax preserves order: the largest logit is also the largest probability.,llm-from-scratch ch4 why
+Why crop the input to context_size before each forward pass?,"The positional embedding table has only context_length rows, so longer sequences cannot be embedded.",llm-from-scratch ch4 why
+"What does an untrained GPTModel produce from 'Hello, I am'?","Gibberish, for example 'Featureiman Byeswickattribute argue': the weights are random.",llm-from-scratch ch4 predict
+"GPT-2 medium, large and XL: emb_dim / layers / heads?","medium 1024/24/16, large 1280/36/20, XL 1600/48/25.",llm-from-scratch ch4 number
+Pre-LN vs post-LN?,Pre-LN (GPT-2) normalizes before attention and feed-forward inside the residual branch; the original transformer normalized after the addition. Pre-LN trains more stably.,llm-from-scratch ch4 recall
+How many parameters does one LayerNorm with emb_dim 768 have?,"1,536 (768 scale + 768 shift).",llm-from-scratch ch4 number
+Your LayerNorm forgets keepdim=True in mean(dim=-1). What happens?,"The mean has shape (b, n) instead of (b, n, 1), so x − mean broadcasts wrongly or raises a shape error.",llm-from-scratch ch4 bug
+Compute the loss by hand from logits: list the steps.,softmax → probability of each target token → log → average → negate.,llm-from-scratch ch5 order
+Why minimize the negative log probability instead of maximizing probability?,"Logs turn tiny products into manageable sums, and minimizing a negative is the standard optimizer convention.",llm-from-scratch ch5 why
+"How do you call cross_entropy for logits (b, n, V) and targets (b, n)?","F.cross_entropy(logits.flatten(0, 1), targets.flatten()): shapes (b·n, V) and (b·n).",llm-from-scratch ch5 recall
+What is perplexity?,exp(loss): roughly the number of tokens the model is choosing between. Untrained: close to the vocabulary size.,llm-from-scratch ch5 recall
+"Loss of the untrained model on The Verdict, and the uniform-guess value?","About 10.99 (train 10.988, validation 10.981); a uniform guess gives ln(50,257) ≈ 10.82.",llm-from-scratch ch5 number
+The book's example loss 10.7940 corresponds to what perplexity?,"About 48,726 (e^10.794).",llm-from-scratch ch5 number
+How many training and validation batches does The Verdict give in chapter 5?,"9 training batches and 1 validation batch (batch size 2, 256-token windows, 90/10 split).",llm-from-scratch ch5 number
+Chapter 5's optimizer settings?,"AdamW, lr 0.0004, weight_decay 0.1, 10 epochs.",llm-from-scratch ch5 recall
+Signs of overfitting in chapter 5?,"Training loss falls below 1 while validation loss stays around 6.5, and generated text repeats passages from the story.",llm-from-scratch ch5 recall
+What does temperature do?,"Divides logits by T before softmax. T < 1 sharpens (more deterministic), T > 1 flattens (more random).",llm-from-scratch ch5 recall
+What happens as the temperature approaches 0?,Sampling approaches greedy (argmax) decoding.,llm-from-scratch ch5 predict
+What does top-k sampling do?,"Keeps the k largest logits, sets the rest to −∞, then samples among the survivors.",llm-from-scratch ch5 recall
+Top-k with k = 1?,"Equivalent to greedy decoding, whatever the temperature.",llm-from-scratch ch5 predict
+Order of operations in the book's generate()?,Crop context → last-position logits → top-k filter → temperature scaling → softmax → sample (argmax if T = 0) → append; stop at eos_id.,llm-from-scratch ch5 order
+"In the book's 1,000-sample experiment at T = 1, how often does 'forward' appear?","582 times ('toward' 343, 'closer' 73, 'pizza' 0).",llm-from-scratch ch5 number
+Why save the optimizer's state_dict with the model?,AdamW keeps running averages per parameter; resuming without them resets its adaptive step sizes.,llm-from-scratch ch5 why
+Which config changes does loading OpenAI's GPT-2 require?,"context_length 1024 and qkv_bias True (plus the size's emb_dim, n_layers, n_heads).",llm-from-scratch ch5 recall
+"How is OpenAI's c_attn weight mapped onto W_query, W_key and W_value?","Split the (768, 2304) matrix into three (768, 768) parts and transpose each (OpenAI's Conv1D stores in × out).",llm-from-scratch ch5 recall
+Pretraining cost example given in the book?,"Llama 2 7B: 184,320 A100 GPU hours on 2 trillion tokens, about $690,000.",llm-from-scratch ch5 number
+"Top-k filtering with top_logits[:, -1] works for one prompt but fails for a batch of prompts. Why?","top_logits[:, -1] has shape (b,), which cannot broadcast against logits (b, V). Use top_logits[:, -1:] to keep shape (b, 1).",llm-from-scratch ch5 bug
+Validation loss is much lower than expected and generations are identical every run. What did you forget?,"Probably model.eval() for dropout (and seeds), or you are evaluating on training data. Check eval mode and the split.",llm-from-scratch ch5 bug
+"Why pretrain on a 20,000-character story at all?",To run the exact pretraining code in minutes on a laptop; real pretraining differs only in data size and compute.,llm-from-scratch ch5 why
+Real GPT-2's most likely next token after 'Every effort moves you'?,' forward' (about 17% probability for GPT-2 small).,llm-from-scratch ch5 recall
+Classification vs instruction fine-tuning?,Classification: output one of fixed labels (spam / not spam). Instruction: generate free-text responses to instructions.,llm-from-scratch ch6 recall
+Spam dataset: class counts before and after balancing?,"4,825 ham and 747 spam; undersampled to 747 + 747 = 1,494.",llm-from-scratch ch6 number
+Chapter 6 split sizes?,"1,045 train / 149 validation / 300 test (70/10/20).",llm-from-scratch ch6 number
+"Longest training message in tokens, and the padding token?",120 tokens; padded with <|endoftext|> (50256).,llm-from-scratch ch6 number
+How is GPT-2 turned into a classifier?,"Replace out_head with nn.Linear(768, 2), freeze the model, unfreeze the last transformer block, the final norm and the new head.",llm-from-scratch ch6 recall
+Why classify from the last token's output?,With causal attention only the last position has seen the whole message.,llm-from-scratch ch6 why
+Test accuracy if you use the first token instead of the last (exercise 6.3)?,"75.00%, down from 95.67%.",llm-from-scratch ch6 number
+Chapter 6 accuracies before and after fine-tuning?,"Before: about 45–49% (random head). After 5 epochs: 97.21% train, 97.32% validation, 95.67% test.",llm-from-scratch ch6 number
+Chapter 6 training settings?,"AdamW lr 5e-5, weight_decay 0.1, batch size 8, 5 epochs, eval every 50 steps on 5 batches.",llm-from-scratch ch6 recall
+Why train on cross-entropy but report accuracy?,"Accuracy is not differentiable (argmax), so it cannot drive gradients; cross-entropy is its smooth stand-in.",llm-from-scratch ch6 why
+Exercise 6.2: test accuracy when fine-tuning the whole model?,96.67% (vs 95.67% with only the last block).,llm-from-scratch ch6 number
+"Exercise 6.1: test accuracy when padding everything to 1,024 tokens?","78.33%: far worse, the last position is mostly padding.",llm-from-scratch ch6 number
+Why freeze most layers?,"Faster training, less memory, and less risk of overwriting what pretraining learned; the lower layers capture general language features.",llm-from-scratch ch6 why
+"The printed classify_review reads the supported context length from pos_emb.weight.shape[1]. What is wrong, and when does it matter?","shape[1] is the embedding size (768); the context length is shape[0] (1,024). It matters once max_length exceeds 768: inputs get cut to 768 tokens.",llm-from-scratch ch6 bug
+What are the two labels and their IDs?,"0 = not spam (ham), 1 = spam.",llm-from-scratch ch6 recall
+What is instruction fine-tuning?,Supervised training on instruction–response pairs so that a base model learns to follow instructions (SFT).,llm-from-scratch ch7 recall
+Size and split of the chapter 7 dataset?,"1,100 entries: 935 train, 55 validation, 110 test (85/10/5).",llm-from-scratch ch7 number
+The three fields of each instruction example?,"'instruction', 'input' (may be empty) and 'output'.",llm-from-scratch ch7 recall
+Section headers of the Alpaca prompt format?,"A fixed preamble, then '### Instruction:', optional '### Input:', and '### Response:'.",llm-from-scratch ch7 recall
+How does the Phi-3 format differ from Alpaca?,"It wraps the prompt in '<|user|>' and the answer after '<|assistant|>': shorter, with no preamble.",llm-from-scratch ch7 recall
+"What does custom_collate_fn do, in order?",Pad each sequence to the batch's longest (+1) with 50256 → inputs = all but last → targets = shifted by one → replace all padding in targets except the first with −100 → optionally truncate → move to device.,llm-from-scratch ch7 order
+Why pad per batch instead of to the longest example in the dataset?,"Less padding per batch, so less wasted computation.",llm-from-scratch ch7 why
+What does ignore_index = −100 mean?,"PyTorch's cross_entropy skips targets equal to −100, so padding does not count toward the loss.",llm-from-scratch ch7 recall
+Why keep the first <|endoftext|> in the targets?,So the model learns to produce an end token and stop after its answer.,llm-from-scratch ch7 why
+Exercise 7.2: what happens when the instruction tokens are masked too?,Performance gets slightly worse in the book's run (about 4 points lower score).,llm-from-scratch ch7 number
+"Which GPT-2 size does the book fine-tune in chapter 7, and why not 124M?",GPT-2 medium (355M); 124M is too small to follow instructions convincingly.,llm-from-scratch ch7 recall
+Chapter 7 training settings?,"2 epochs, AdamW lr 5e-5, weight_decay 0.1, batch size 8, allowed_max_length 1024.",llm-from-scratch ch7 recall
+How does the book score the fine-tuned model's answers?,LLM-as-a-judge: Llama 3 8B (via Ollama) scores each answer from 0 to 100 against the reference answer.,llm-from-scratch ch7 recall
+Average judge score of the book's fine-tuned GPT-2 medium?,50.32 (over all 110 test answers).,llm-from-scratch ch7 number
+How is the response extracted from the generated text?,"Drop the input prompt (the first len(prompt) characters), remove '### Response:' and strip whitespace.",llm-from-scratch ch7 recall
+Weakness of LLM-as-a-judge?,"The judge has its own biases and errors (length, style, self-preference); scores are noisy and not human-validated.",llm-from-scratch ch7 why
+What usually comes after instruction fine-tuning?,Preference tuning (RLHF or DPO) to make answers more helpful and better aligned.,llm-from-scratch ch7 recall
+Exercise 7.4: how does LoRA change instruction fine-tuning?,About 28% faster training with a similar score (about 50).,llm-from-scratch ch7 number
+The model rambles past its answer and never stops. Which collate detail might be missing?,"Keeping one <|endoftext|> as a real target: if all end tokens are masked, the model never learns to stop.",llm-from-scratch ch7 bug
+Why warm up the learning rate?,"Random weights give large, noisy gradients; small early steps avoid destabilizing updates.",llm-from-scratch appD why
+"Appendix D's warmup: total steps, warmup steps, initial and peak learning rates?","135 total steps (9 batches × 15 epochs), 27 warmup steps (20%), 0.0001 rising to 0.01.",llm-from-scratch appD number
+Cosine decay formula after warmup?,"lr = min_lr + (peak − min_lr) · ½ · (1 + cos(π · progress)), progress going 0 → 1.",llm-from-scratch appD recall
+Learning rate halfway through the cosine phase?,The midpoint between peak and minimum: cos(π/2) = 0 gives ½ · (peak + min).,llm-from-scratch appD predict
+"What does clip_grad_norm_(params, max_norm=1.0) do?","If the norm of all gradients together exceeds 1, it scales every gradient by 1 / norm; the direction is unchanged.",llm-from-scratch appD recall
+"L2 norm of the gradient [[1, 2], [2, 4]], and after clipping to 1?","5; clipped: [[0.2, 0.4], [0.4, 0.8]].",llm-from-scratch appD number
+Largest gradient before and after clipping in the book's demo?,"0.0411 before, 0.0185 after (the total norm was about 2.2).",llm-from-scratch appD number
+Where does clipping go in the training step?,"After loss.backward(), before optimizer.step().",llm-from-scratch appD order
+"In train_model, which learning rate is the peak?","The optimizer's lr. The book's peak_lr = 5e-4 is never passed to AdamW, so the default 0.001 is used.",llm-from-scratch appD bug
+The printed train_model clips when global_step > warmup_steps. What is off?,It skips clipping on the first step after warmup; >= clips from that step on (fixed in this repo).,llm-from-scratch appD bug
+How do you change the learning rate during training in PyTorch?,Set param_group['lr'] for every group in optimizer.param_groups at each step.,llm-from-scratch appD recall
+Core idea of LoRA?,"Freeze W and learn a low-rank update ΔW = A·B (A: d_in × r, B: r × d_out); output = x W + α · x A B.",llm-from-scratch appE recall
+LoRA parameters for one 768 × 768 matrix at r = 16?,"24,576 = 16 · (768 + 768), versus 589,824 for the full matrix.",llm-from-scratch appE number
+"LoRA parameters for a 768 × 3,072 feed-forward matrix at r = 16?","61,440 = 16 · (768 + 3,072).",llm-from-scratch appE number
+"Trainable parameters on the spam task: before, after freezing, after LoRA?","124,441,346 → 0 → 2,666,528.",llm-from-scratch appE number
+Why is B initialized to zeros?,"Then A·B = 0 at the start, so the model starts exactly as the pretrained one (same accuracy before training).",llm-from-scratch appE why
+Why are the accuracies identical before and after wrapping with LoRA?,"B = 0 makes every LoRA path output zero, so nothing changes until training starts.",llm-from-scratch appE why
+Appendix E's final accuracies?,"100.00% train, 96.64% validation, 98.00% test.",llm-from-scratch appE number
+Why is LoRA training slower per step than chapter 6's approach on a laptop?,"Every block has LoRA parameters, so gradients flow back through all 12 blocks; chapter 6 only trained the last block.",llm-from-scratch appE why
+How do you remove LoRA's inference overhead?,"Merge: W' = W + α (A B)ᵀ (transposed for nn.Linear's (out, in) layout); then use a plain Linear layer.",llm-from-scratch appE recall
+Book's LoRA scaling vs the LoRA paper / PEFT?,The book multiplies by α; the paper and PEFT multiply by α / r.,llm-from-scratch appE recall
+You call replace_linear_with_lora first and then freeze all parameters. Result?,"A and B are frozen too: 0 trainable parameters, nothing learns. Freeze first, then replace.",llm-from-scratch appE bug
+Practical benefit of LoRA beyond memory?,One small adapter file per task on top of a single shared base model.,llm-from-scratch appE why
+Name two LoRA descendants.,QLoRA (LoRA on a 4-bit quantized base model) and DoRA (weight-decomposed LoRA).,llm-from-scratch appE recall
+"What does a KV cache store, and why?","The keys and values of all previous tokens, so each new token's attention does not recompute them: faster generation, more memory.",llm-from-scratch beyond recall
+What replaced GPT-2's learned positional embeddings in most modern LLMs?,RoPE: rotary positional embeddings applied to queries and keys inside attention.,llm-from-scratch beyond recall
+RMSNorm vs LayerNorm?,RMSNorm skips the mean subtraction and the shift; it only divides by the root mean square and scales.,llm-from-scratch beyond recall
+What is grouped-query attention?,"Several query heads share one key/value head, which shrinks the KV cache.",llm-from-scratch beyond recall
+What is a mixture-of-experts layer?,Many feed-forward experts with a router that sends each token to only a few of them.,llm-from-scratch beyond recall
+Which feed-forward variant do most modern LLMs use instead of GELU?,SwiGLU: a gated feed-forward network with SiLU activation.,llm-from-scratch beyond recall
