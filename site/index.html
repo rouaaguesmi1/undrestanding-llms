@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LLM from scratch hub</title>
-<meta name="claude:search" content="An interactive study companion for the book Build a Large Language Model (From Scratch). Sample next tokens with temperature and top-k, inspect self-attention weights, size GPT models and trace tensor shapes, plot learning-rate schedules and LoRA savings, then review spaced-repetition flashcards and a searchable glossary. Sky-blue bands, white panels and orange highlights; an interactive textbook and course workbook.">
+<meta name="description" content="An interactive study companion for the book Build a Large Language Model (From Scratch). Sample next tokens with temperature and top-k, inspect self-attention weights, size GPT models and trace tensor shapes, plot learning-rate schedules and LoRA savings, then review spaced-repetition flashcards and a searchable glossary. Sky-blue bands, white panels and orange highlights; an interactive textbook and course workbook.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600&display=swap">
@@ -1222,8 +1222,7 @@ async function start(data) {
   renderProgress(); renderChips(); renderFind();
   if (S.qz.queue.length) renderQuiz(); else newSession(false);
 }
-window.claude?.hot?.snapshot?.(() => S);
-window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+start({});
 }
 </script>
 </body>

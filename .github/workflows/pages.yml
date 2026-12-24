@@ -2,8 +2,9 @@
 #
 # On GitHub's free plan, Pages needs a public repository, so the job skips itself while the
 # repository is private. One-time setup after making it public:
-#   1. Settings -> Pages -> Build and deployment -> Source: GitHub Actions
-#   2. Actions -> "Publish study site" -> Run workflow
+#   1. Settings -> Pages (left sidebar) -> Build and deployment -> Source: GitHub Actions
+#   2. The Actions tab at the top of the repository page (not Settings -> Actions)
+#      -> "Publish study site" -> Run workflow
 # After that, every push that changes site/ republishes it.
 name: Publish study site
 
