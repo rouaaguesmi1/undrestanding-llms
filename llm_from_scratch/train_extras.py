@@ -1,3 +1,5 @@
+# Adapted from Sebastian Raschka's LLMs-from-scratch (https://github.com/rasbt/LLMs-from-scratch),
+# Apache License 2.0, Copyright 2023-2026 Sebastian Raschka. Changed here: see NOTICE.md.
 """Appendix D - three upgrades to the training loop: warmup, cosine decay, gradient clipping.
 
     learning rate

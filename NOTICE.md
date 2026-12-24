@@ -4,6 +4,12 @@ This repository is an **unofficial study companion** to *Build a Large Language 
 Sebastian Raschka (Manning Publications, ©2025, ISBN 9781633437166). It is not affiliated with, reviewed by
 or endorsed by the author or the publisher. Buy the book: it is the source of everything here.
 
+## Licence
+
+This repository is licensed under the Apache License 2.0 ([LICENSE](LICENSE)), Copyright 2026 Rouaa Guesmi.
+The code adapted from the book's repository keeps its original copyright notice (see *Code* below). Neither
+licence covers the book itself.
+
 ## The book
 
 - No text, figures or listings from the book are reproduced. The summaries, notebooks, figures, flashcards
@@ -17,7 +23,9 @@ or endorsed by the author or the publisher. Buy the book: it is the source of ev
 The package in `llm_from_scratch/` follows the structure and the algorithms of the book's official code,
 published by Sebastian Raschka at <https://github.com/rasbt/LLMs-from-scratch> under the
 [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) (Copyright 2023-2026 Sebastian Raschka).
-What changed here:
+That licence adds one exclusion to the standard Apache text: the books and the images related to the code are
+not covered. A copy is in [licenses/LLMs-from-scratch-LICENSE.txt](licenses/LLMs-from-scratch-LICENSE.txt),
+and each adapted module in `llm_from_scratch/` says so in its first two lines. What changed here:
 
 - the chapter code is reorganised into an importable package with type hints and docstrings;
 - the errata listed in `docs/PAPER.md` are fixed in code, each with a comment;
@@ -25,7 +33,8 @@ What changed here:
   `safetensors` file instead of TensorFlow checkpoints, and the learning-rate schedule as a function.
 
 Everything else (`notebooks/`, `study/`, `scripts/`, `site/`, `tests/`, `docs/`) was written for this
-repository.
+repository. The notebooks and the drills build the same algorithms step by step, so their code follows the
+book's code too.
 
 ## Data and weights
 

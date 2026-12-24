@@ -1,3 +1,5 @@
+# Adapted from Sebastian Raschka's LLMs-from-scratch (https://github.com/rasbt/LLMs-from-scratch),
+# Apache License 2.0, Copyright 2023-2026 Sebastian Raschka. Changed here: see NOTICE.md.
 """Appendix E - LoRA (low-rank adaptation): fine-tune 2% of the parameters, keep the rest frozen.
 
 Instead of learning a full update dW (768 x 768 = 589,824 numbers) for a weight matrix W,

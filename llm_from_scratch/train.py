@@ -1,3 +1,5 @@
+# Adapted from Sebastian Raschka's LLMs-from-scratch (https://github.com/rasbt/LLMs-from-scratch),
+# Apache License 2.0, Copyright 2023-2026 Sebastian Raschka. Changed here: see NOTICE.md.
 """Chapter 5 - pretraining: teach the model to predict the next token.
 
 The loss in one line: cross-entropy = average of -log(probability the model gave to the correct

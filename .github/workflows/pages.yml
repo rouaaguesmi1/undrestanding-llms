@@ -1,0 +1,41 @@
+# Publishes site/ (the interactive study site) to GitHub Pages.
+#
+# On GitHub's free plan, Pages needs a public repository, so the job skips itself while the
+# repository is private. One-time setup after making it public:
+#   1. Settings -> Pages -> Build and deployment -> Source: GitHub Actions
+#   2. Actions -> "Publish study site" -> Run workflow
+# After that, every push that changes site/ republishes it.
+name: Publish study site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v5

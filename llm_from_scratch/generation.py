@@ -1,3 +1,5 @@
+# Adapted from Sebastian Raschka's LLMs-from-scratch (https://github.com/rasbt/LLMs-from-scratch),
+# Apache License 2.0, Copyright 2023-2026 Sebastian Raschka. Changed here: see NOTICE.md.
 """Chapters 4-5 - turning the model's scores (logits) into text, one token at a time.
 
     "Every effort moves you" -> model -> logits for the LAST position -> pick a token -> append

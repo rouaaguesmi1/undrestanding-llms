@@ -1,3 +1,5 @@
+# Adapted from Sebastian Raschka's LLMs-from-scratch (https://github.com/rasbt/LLMs-from-scratch),
+# Apache License 2.0, Copyright 2023-2026 Sebastian Raschka. Changed here: see NOTICE.md.
 """Chapter 4 - the GPT architecture.
 
     token IDs -> token embedding + positional embedding -> dropout

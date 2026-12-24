@@ -19,7 +19,7 @@ copy. Credits and licences are in [NOTICE.md](NOTICE.md).
 | You have | Start with |
 |---|---|
 | 5 minutes | [The book on one page](docs/BOOK_IN_ONE_PAGE.md) |
-| 20 minutes and a browser | the study site, [`site/index.html`](site/index.html): open the file in a browser and change attention inputs, model sizes and sampling settings to watch the book's numbers move. GitHub shows the page's source, so download the file first (*Download raw file*) |
+| 20 minutes and a browser | the study site, online at <https://rouaaguesmi1.github.io/undrestanding-llms/>: change attention inputs, model sizes and sampling settings to watch the book's numbers move. Offline, open [`site/index.html`](site/index.html) from your own copy (GitHub shows the page's source, so download the file first with *Download raw file*) |
 | an evening per chapter | the [notebooks](notebooks/), one per chapter, each with predictions to make before you run a cell |
 | a question | `python study/search.py <words>` |
 | 15 minutes a day | `python study/quiz.py`: spaced repetition over 184 cards |
@@ -161,6 +161,8 @@ site/               the interactive study site (template.html is the source)
 tests/              pytest suite
 scripts/            builders for notebooks, figures and study assets
 data/               the-verdict.txt (public domain); downloaded datasets land here and are git-ignored
+licenses/           the licence of the book's code, which llm_from_scratch/ adapts
+.github/workflows/  publishes site/ to GitHub Pages
 ```
 
 ## Credits
@@ -168,3 +170,5 @@ data/               the-verdict.txt (public domain); downloaded datasets land he
 The code follows [rasbt/LLMs-from-scratch](https://github.com/rasbt/LLMs-from-scratch) (Apache-2.0, © Sebastian
 Raschka) with the changes listed in [NOTICE.md](NOTICE.md). The summaries, diagrams, notebook text and study tools are
 our own. Buy the book: it is far better than any summary.
+
+This repository is licensed under the Apache License 2.0: see [LICENSE](LICENSE).

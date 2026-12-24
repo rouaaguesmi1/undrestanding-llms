@@ -1,3 +1,5 @@
+# Adapted from Sebastian Raschka's LLMs-from-scratch (https://github.com/rasbt/LLMs-from-scratch),
+# Apache License 2.0, Copyright 2023-2026 Sebastian Raschka. Changed here: see NOTICE.md.
 """Chapter 2 - from one long text to (input, target) training pairs.
 
 The trick behind LLM pretraining: the *labels come from the text itself*. Slide a window over
