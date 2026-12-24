@@ -94,6 +94,10 @@ nav.scroll a:hover{text-decoration:underline;text-decoration-color:var(--acc)}
 .step{border-top:2px solid var(--ink);padding-top:14px;display:flex;flex-direction:column}
 .step h3{margin:.3em 0 .45em}
 .step .k{font-size:14px;color:var(--mute);margin:0}
+.step .k a{color:var(--ink);font-weight:500;white-space:nowrap}
+.step .sum{font-weight:600;margin-top:-.3em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ext{font-size:.85em;margin-left:2px}
 .step .num b{font:600 18px/1.2 Outfit,Inter,sans-serif}
 .step .links{font-size:14px}
 .step .prog{margin-top:auto;padding-top:6px}
@@ -184,7 +188,7 @@ li{margin:0 0 .5em;max-width:68ch}
   </div>
   <div class="more">
     <p>The panel shows a GPT's whole job: score every possible next token, then choose one. Lower the temperature and the choice hardens; raise it and the long tail wakes up.</p>
-    <div class="row"><a class="btn pri" href="#roadmap">Start the roadmap</a><a class="btn" href="#quiz">Quiz me</a></div>
+    <div class="row"><a class="btn pri" href="#roadmap">Start the roadmap</a><a class="btn" href="book.html">Read the chapter summaries</a><a class="btn" href="#quiz">Quiz me</a></div>
     <p class="small">An unofficial study companion. The demos run the book's own example numbers, so you can check your notebooks against them.</p>
   </div>
   <figure class="panel" id="nt">
@@ -202,99 +206,110 @@ li{margin:0 0 .5em;max-width:68ch}
 </header>
 
 <nav class="scroll" aria-label="Sections">
-  <a href="#roadmap">Roadmap</a><a href="#attention">Attention</a><a href="#sizes">Sizes and shapes</a><a href="#text">Text to data</a><a href="#training">Training</a><a href="#finetune">Fine-tuning</a><a href="#quiz">Quiz</a><a href="#lookup">Look it up</a><a href="#watch">Watch and build</a>
+  <a href="#roadmap">Roadmap</a><a href="book.html">Chapter summaries</a><a href="#attention">Attention</a><a href="#sizes">Sizes and shapes</a><a href="#text">Text to data</a><a href="#training">Training</a><a href="#finetune">Fine-tuning</a><a href="#quiz">Quiz</a><a href="#lookup">Look it up</a><a href="#watch">Watch and build</a>
 </nav>
 
 <section class="band" id="roadmap">
 <div class="in">
   <h2>Eleven stops, one model</h2>
-  <p>Each stop is a notebook in the repository's <code>notebooks/</code> folder. Read the summary, run the notebook, then quiz that chapter until most of its cards reach box 4. Tick a stop when you have run its notebook; ticks and quiz progress stay in this browser.</p>
+  <p>Each stop has a full summary, the chapter told as one story, on <a href="book.html">the book as a scroll</a>, and a notebook in the repository that opens on GitHub in a new tab. Read the summary, run the notebook, then quiz that chapter until most of its cards reach box 4. Tick a stop when you have run its notebook; ticks and quiz progress stay in this browser.</p>
   <div class="steps">
     <article class="step" data-ch="A">
-      <p class="k">Appendix A · notebook 00_pytorch_primer</p>
+      <p class="k">Appendix A · <a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/00_pytorch_primer.ipynb" target="_blank" rel="noopener">notebook 00_pytorch_primer<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
       <h3>PyTorch in an afternoon</h3>
-      <p>Tensors hold the numbers, autograd computes the gradients, <code>nn.Module</code> organises the model, and the training loop is four lines.</p>
+      <p>Tensors hold the numbers, autograd computes the gradients, <code>nn.Module</code> organises the model, and the training loop is five lines.</p>
+      <p class="sum"><a href="book.html#ch-A">Read the full summary →</a></p>
       <p class="num"><b>2,213</b> parameters in the appendix's 50 → 30 → 20 → 3 network</p>
-      <p class="links">Read <a href="https://pytorch.org/tutorials/beginner/basics/intro.html">PyTorch, Learn the Basics</a> · Build <a href="https://github.com/karpathy/micrograd">micrograd</a></p>
+      <p class="links">Read <a href="https://pytorch.org/tutorials/beginner/basics/intro.html" target="_blank" rel="noopener">PyTorch, Learn the Basics</a> · Build <a href="https://github.com/karpathy/micrograd" target="_blank" rel="noopener">micrograd</a></p>
       <div class="prog"></div>
     </article>
     <article class="step" data-ch="1">
-      <p class="k">Chapter 1 · notebook 01_understanding_llms</p>
+      <p class="k">Chapter 1 · <a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/01_understanding_llms.ipynb" target="_blank" rel="noopener">notebook 01_understanding_llms<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
       <h3>What an LLM is</h3>
       <p>A deep network trained to predict the next token on huge amounts of text: pretrained once at great cost, then fine-tuned cheaply for a task.</p>
+      <p class="sum"><a href="book.html#ch-1">Read the full summary →</a></p>
       <p class="num"><b>175 billion</b> parameters and 300 billion training tokens in GPT-3</p>
-      <p class="links">Watch <a href="https://www.youtube.com/watch?v=wjZofJX0v4M">3Blue1Brown, Transformers, the tech behind LLMs</a> · Read <a href="https://jalammar.github.io/illustrated-gpt2/">The Illustrated GPT-2</a></p>
+      <p class="links">Watch <a href="https://www.youtube.com/watch?v=wjZofJX0v4M" target="_blank" rel="noopener">3Blue1Brown, Transformers, the tech behind LLMs</a> · Read <a href="https://jalammar.github.io/illustrated-gpt2/" target="_blank" rel="noopener">The Illustrated GPT-2</a></p>
       <div class="prog"></div>
     </article>
     <article class="step" data-ch="2">
-      <p class="k">Chapter 2 · notebook 02_working_with_text</p>
+      <p class="k">Chapter 2 · <a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/02_working_with_text.ipynb" target="_blank" rel="noopener">notebook 02_working_with_text<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
       <h3>Text to tensors</h3>
       <p>Split text into tokens, map them to IDs, cut the ID stream into input–target windows shifted by one, and look up a trainable vector for each token and each position.</p>
+      <p class="sum"><a href="book.html#ch-2">Read the full summary →</a></p>
       <p class="num"><b>50,257</b> tokens in GPT-2's vocabulary; <code>&lt;|endoftext|&gt;</code> is 50256</p>
-      <p class="links">Watch <a href="https://www.youtube.com/watch?v=zduSFxRajkE">Karpathy, Let's build the GPT Tokenizer</a> · Play <a href="https://tiktokenizer.vercel.app/">tiktokenizer</a></p>
+      <p class="links">Watch <a href="https://www.youtube.com/watch?v=zduSFxRajkE" target="_blank" rel="noopener">Karpathy, Let's build the GPT Tokenizer</a> · Play <a href="https://tiktokenizer.vercel.app/" target="_blank" rel="noopener">tiktokenizer</a></p>
       <div class="prog"></div>
     </article>
     <article class="step" data-ch="3">
-      <p class="k">Chapter 3 · notebook 03_attention</p>
+      <p class="k">Chapter 3 · <a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/03_attention.ipynb" target="_blank" rel="noopener">notebook 03_attention<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
       <h3>Attention</h3>
       <p>Each token rebuilds its vector as a weighted average of the value vectors of the tokens it can see; the weights are softmax-normalised query·key scores.</p>
+      <p class="sum"><a href="book.html#ch-3">Read the full summary →</a></p>
       <p class="num"><b>12 heads × 64</b> dimensions = 768 in GPT-2 small</p>
-      <p class="links">Watch <a href="https://www.youtube.com/watch?v=eMlx5fFNoYc">3Blue1Brown, Attention in transformers</a> · Play <a href="https://poloclub.github.io/transformer-explainer/">Transformer Explainer</a></p>
+      <p class="links">Watch <a href="https://www.youtube.com/watch?v=eMlx5fFNoYc" target="_blank" rel="noopener">3Blue1Brown, Attention in transformers</a> · Play <a href="https://poloclub.github.io/transformer-explainer/" target="_blank" rel="noopener">Transformer Explainer</a></p>
       <div class="prog"></div>
     </article>
     <article class="step" data-ch="4">
-      <p class="k">Chapter 4 · notebook 04_gpt_model</p>
+      <p class="k">Chapter 4 · <a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/04_gpt_model.ipynb" target="_blank" rel="noopener">notebook 04_gpt_model<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
       <h3>The GPT architecture</h3>
       <p>Wrap attention and a feed-forward network in layer norms, dropout and shortcuts to make a transformer block; stack twelve between the embeddings and a linear output head.</p>
+      <p class="sum"><a href="book.html#ch-4">Read the full summary →</a></p>
       <p class="num"><b>163,009,536</b> parameters, or 124,412,160 with weight tying</p>
-      <p class="links">Watch <a href="https://www.youtube.com/watch?v=kCc8FmEb1nY">Karpathy, Let's build GPT</a> · Play <a href="https://bbycroft.net/llm">LLM Visualization</a></p>
+      <p class="links">Watch <a href="https://www.youtube.com/watch?v=kCc8FmEb1nY" target="_blank" rel="noopener">Karpathy, Let's build GPT</a> · Play <a href="https://bbycroft.net/llm" target="_blank" rel="noopener">LLM Visualization</a></p>
       <div class="prog"></div>
     </article>
     <article class="step" data-ch="5">
-      <p class="k">Chapter 5 · notebook 05_pretraining</p>
+      <p class="k">Chapter 5 · <a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/05_pretraining.ipynb" target="_blank" rel="noopener">notebook 05_pretraining<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
       <h3>Pretraining</h3>
       <p>Minimise cross-entropy on the next token, watch training and validation loss, tame randomness with temperature and top-k, then load OpenAI's weights instead of paying for pretraining.</p>
+      <p class="sum"><a href="book.html#ch-5">Read the full summary →</a></p>
       <p class="num"><b>10.8</b> loss for an untrained model: the natural log of 50,257, as if guessing uniformly</p>
-      <p class="links">Watch <a href="https://www.youtube.com/watch?v=l8pRSuU81PU">Karpathy, Let's reproduce GPT-2 (124M)</a> · Build <a href="https://github.com/karpathy/nanoGPT">nanoGPT</a></p>
+      <p class="links">Watch <a href="https://www.youtube.com/watch?v=l8pRSuU81PU" target="_blank" rel="noopener">Karpathy, Let's reproduce GPT-2 (124M)</a> · Build <a href="https://github.com/karpathy/nanoGPT" target="_blank" rel="noopener">nanoGPT</a></p>
       <div class="prog"></div>
     </article>
     <article class="step" data-ch="6">
-      <p class="k">Chapter 6 · notebook 06_finetune_classification</p>
+      <p class="k">Chapter 6 · <a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/06_finetune_classification.ipynb" target="_blank" rel="noopener">notebook 06_finetune_classification<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
       <h3>Fine-tuning for classification</h3>
       <p>Swap the 50,257-way head for a 2-way head, freeze most of the network, and train on labelled messages using the last token's output.</p>
+      <p class="sum"><a href="book.html#ch-6">Read the full summary →</a></p>
       <p class="num"><b>95.67%</b> test accuracy on spam detection</p>
-      <p class="links">Build <a href="https://github.com/rasbt/LLMs-from-scratch/tree/main/ch06/03_bonus_imdb-classification">movie-review classifier (repo bonus)</a></p>
+      <p class="links">Build <a href="https://github.com/rasbt/LLMs-from-scratch/tree/main/ch06/03_bonus_imdb-classification" target="_blank" rel="noopener">movie-review classifier (repo bonus)</a></p>
       <div class="prog"></div>
     </article>
     <article class="step" data-ch="7">
-      <p class="k">Chapter 7 · notebook 07_finetune_instructions</p>
+      <p class="k">Chapter 7 · <a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/07_finetune_instructions.ipynb" target="_blank" rel="noopener">notebook 07_finetune_instructions<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
       <h3>Fine-tuning to follow instructions</h3>
       <p>Format instruction–response pairs with a fixed template, batch them with a collate function that pads and masks, fine-tune the whole model, then let a bigger LLM grade the answers.</p>
+      <p class="sum"><a href="book.html#ch-7">Read the full summary →</a></p>
       <p class="num"><b>50.32</b> average judge score for the fine-tuned GPT-2 medium</p>
-      <p class="links">Play <a href="https://ollama.com">Ollama</a> · Build <a href="https://github.com/rasbt/LLMs-from-scratch/tree/main/ch07/04_preference-tuning-with-dpo">preference tuning with DPO (repo bonus)</a></p>
+      <p class="links">Play <a href="https://ollama.com" target="_blank" rel="noopener">Ollama</a> · Build <a href="https://github.com/rasbt/LLMs-from-scratch/tree/main/ch07/04_preference-tuning-with-dpo" target="_blank" rel="noopener">preference tuning with DPO (repo bonus)</a></p>
       <div class="prog"></div>
     </article>
     <article class="step" data-ch="D">
-      <p class="k">Appendix D · notebook 08_training_loop_extras</p>
+      <p class="k">Appendix D · <a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/08_training_loop_extras.ipynb" target="_blank" rel="noopener">notebook 08_training_loop_extras<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
       <h3>Better training loops</h3>
       <p>Warm the learning rate up, decay it along a cosine, and clip the gradient norm to 1 so no single step blows up.</p>
+      <p class="sum"><a href="book.html#ch-D">Read the full summary →</a></p>
       <p class="num"><b>27 of 135</b> steps spent warming up (20%)</p>
-      <p class="links">Read <a href="https://arxiv.org/abs/1608.03983">SGDR, the cosine schedule paper</a> · Build <a href="https://github.com/rasbt/LLMs-from-scratch/tree/main/ch05/04_learning_rate_schedulers">schedulers (repo bonus)</a></p>
+      <p class="links">Read <a href="https://arxiv.org/abs/1608.03983" target="_blank" rel="noopener">SGDR, the cosine schedule paper</a> · Build <a href="https://github.com/rasbt/LLMs-from-scratch/tree/main/ch05/04_learning_rate_schedulers" target="_blank" rel="noopener">schedulers (repo bonus)</a></p>
       <div class="prog"></div>
     </article>
     <article class="step" data-ch="E">
-      <p class="k">Appendix E · notebook 09_lora</p>
+      <p class="k">Appendix E · <a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/notebooks/09_lora.ipynb" target="_blank" rel="noopener">notebook 09_lora<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
       <h3>LoRA</h3>
       <p>Freeze every weight and learn a low-rank update A·B beside each linear layer, with B starting at zero so training begins from the original model.</p>
+      <p class="sum"><a href="book.html#ch-E">Read the full summary →</a></p>
       <p class="num"><b>2,666,528</b> trainable parameters instead of 124 million</p>
-      <p class="links">Read <a href="https://arxiv.org/abs/2106.09685">the LoRA paper</a> · <a href="https://magazine.sebastianraschka.com/p/lora-and-dora-from-scratch">LoRA and DoRA from scratch</a></p>
+      <p class="links">Read <a href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener">the LoRA paper</a> · <a href="https://magazine.sebastianraschka.com/p/lora-and-dora-from-scratch" target="_blank" rel="noopener">LoRA and DoRA from scratch</a></p>
       <div class="prog"></div>
     </article>
     <article class="step" data-ch="X">
-      <p class="k">Beyond the book · docs/PAPER.md §8</p>
+      <p class="k">Beyond the book · <a href="https://github.com/rouaaguesmi1/undrestanding-llms/blob/main/docs/PAPER.md#8-what-changed-after-gpt-2" target="_blank" rel="noopener">docs/PAPER.md §8<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a></p>
       <h3>What changed after GPT-2</h3>
       <p>Today's open models keep the same skeleton and swap parts: rotary positions, RMSNorm, SwiGLU feed-forwards, grouped-query attention, KV caches and mixtures of experts.</p>
-      <p class="links">Read <a href="https://magazine.sebastianraschka.com/p/the-big-llm-architecture-comparison">The Big LLM Architecture Comparison</a> · Build <a href="https://github.com/rasbt/LLMs-from-scratch/tree/main/ch05/07_gpt_to_llama">GPT to Llama (repo bonus)</a></p>
+      <p class="sum"><a href="book.html#ch-X">Read the full summary →</a></p>
+      <p class="links">Read <a href="https://magazine.sebastianraschka.com/p/the-big-llm-architecture-comparison" target="_blank" rel="noopener">The Big LLM Architecture Comparison</a> · Build <a href="https://github.com/rasbt/LLMs-from-scratch/tree/main/ch05/07_gpt_to_llama" target="_blank" rel="noopener">GPT to Llama (repo bonus)</a></p>
       <div class="prog"></div>
     </article>
   </div>
@@ -502,37 +517,37 @@ The correct spelling is 'Occasion.'</pre>
     <div>
       <h3 style="margin-top:0">Six videos, each after its notebook</h3>
       <ol>
-        <li>After notebook 01: 3Blue1Brown, <a href="https://www.youtube.com/watch?v=wjZofJX0v4M">Transformers, the tech behind LLMs</a>. The big picture, beautifully animated.</li>
-        <li>After 02: Andrej Karpathy, <a href="https://www.youtube.com/watch?v=zduSFxRajkE">Let's build the GPT Tokenizer</a>. Why tokenization explains many odd LLM behaviours.</li>
-        <li>After 03: 3Blue1Brown, <a href="https://www.youtube.com/watch?v=eMlx5fFNoYc">Attention in transformers, step-by-step</a>. Attention as geometry.</li>
-        <li>After 04: Karpathy, <a href="https://www.youtube.com/watch?v=kCc8FmEb1nY">Let's build GPT: from scratch, in code, spelled out</a>. The same model built live in another style; seeing it twice makes it stick.</li>
-        <li>After 05: Karpathy, <a href="https://www.youtube.com/watch?v=l8pRSuU81PU">Let's reproduce GPT-2 (124M)</a>. What real pretraining adds.</li>
-        <li>Any time: Karpathy, <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI">Deep Dive into LLMs like ChatGPT</a>. The full pipeline, pretraining to assistant.</li>
+        <li>After notebook 01: 3Blue1Brown, <a href="https://www.youtube.com/watch?v=wjZofJX0v4M" target="_blank" rel="noopener">Transformers, the tech behind LLMs</a>. The big picture, beautifully animated.</li>
+        <li>After 02: Andrej Karpathy, <a href="https://www.youtube.com/watch?v=zduSFxRajkE" target="_blank" rel="noopener">Let's build the GPT Tokenizer</a>. Why tokenization explains many odd LLM behaviours.</li>
+        <li>After 03: 3Blue1Brown, <a href="https://www.youtube.com/watch?v=eMlx5fFNoYc" target="_blank" rel="noopener">Attention in transformers, step-by-step</a>. Attention as geometry.</li>
+        <li>After 04: Karpathy, <a href="https://www.youtube.com/watch?v=kCc8FmEb1nY" target="_blank" rel="noopener">Let's build GPT: from scratch, in code, spelled out</a>. The same model built live in another style; seeing it twice makes it stick.</li>
+        <li>After 05: Karpathy, <a href="https://www.youtube.com/watch?v=l8pRSuU81PU" target="_blank" rel="noopener">Let's reproduce GPT-2 (124M)</a>. What real pretraining adds.</li>
+        <li>Any time: Karpathy, <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI" target="_blank" rel="noopener">Deep Dive into LLMs like ChatGPT</a>. The full pipeline, pretraining to assistant.</li>
       </ol>
       <h3>From the author</h3>
       <ul>
-        <li><a href="https://github.com/rasbt/LLMs-from-scratch">The book's code repository</a>, with exercise solutions and bonus material per chapter.</li>
-        <li><a href="https://www.youtube.com/playlist?list=PLTKMiZHVd_2IIEsoJrWACkIxLRdfMlw11">Free code-along videos</a>, chapter by chapter, and the <a href="https://sebastianraschka.com/llms-from-scratch/">companion page</a>.</li>
-        <li><a href="https://magazine.sebastianraschka.com/">Ahead of AI</a>, long from-scratch articles on newer techniques.</li>
-        <li>Next: <a href="https://github.com/rasbt/reasoning-from-scratch">Build a Reasoning Model (From Scratch)</a>.</li>
+        <li><a href="https://github.com/rasbt/LLMs-from-scratch" target="_blank" rel="noopener">The book's code repository</a>, with exercise solutions and bonus material per chapter.</li>
+        <li><a href="https://www.youtube.com/playlist?list=PLTKMiZHVd_2IIEsoJrWACkIxLRdfMlw11" target="_blank" rel="noopener">Free code-along videos</a>, chapter by chapter, and the <a href="https://sebastianraschka.com/llms-from-scratch/" target="_blank" rel="noopener">companion page</a>.</li>
+        <li><a href="https://magazine.sebastianraschka.com/" target="_blank" rel="noopener">Ahead of AI</a>, long from-scratch articles on newer techniques.</li>
+        <li>Next: <a href="https://github.com/rasbt/reasoning-from-scratch" target="_blank" rel="noopener">Build a Reasoning Model (From Scratch)</a>.</li>
       </ul>
     </div>
     <div>
       <h3 style="margin-top:0">Play with a real model</h3>
       <ul>
-        <li><a href="https://poloclub.github.io/transformer-explainer/">Transformer Explainer</a>: a live GPT-2 in the browser, every step visible.</li>
-        <li><a href="https://bbycroft.net/llm">LLM Visualization</a>: a 3D walk through every matrix of a small GPT.</li>
-        <li><a href="https://tiktokenizer.vercel.app/">tiktokenizer</a>: see any text split into GPT tokens.</li>
+        <li><a href="https://poloclub.github.io/transformer-explainer/" target="_blank" rel="noopener">Transformer Explainer</a>: a live GPT-2 in the browser, every step visible.</li>
+        <li><a href="https://bbycroft.net/llm" target="_blank" rel="noopener">LLM Visualization</a>: a 3D walk through every matrix of a small GPT.</li>
+        <li><a href="https://tiktokenizer.vercel.app/" target="_blank" rel="noopener">tiktokenizer</a>: see any text split into GPT tokens.</li>
       </ul>
       <h3>Mini projects, small to big</h3>
       <ol>
-        <li>A bigram name generator: notebook 01's mini project, then Karpathy's <a href="https://github.com/karpathy/makemore">makemore</a>.</li>
-        <li>Your own BPE tokenizer: <code>TinyBPE</code> in the repository, then <a href="https://github.com/karpathy/minbpe">minbpe</a>. Compare its merges with GPT-2's.</li>
-        <li>Pretrain on Project Gutenberg: <a href="https://github.com/rasbt/LLMs-from-scratch/tree/main/ch05/03_bonus_pretraining_on_gutenberg">the chapter 5 loop on real data</a>.</li>
-        <li>Turn GPT-2 into Llama, one change at a time: <a href="https://github.com/rasbt/LLMs-from-scratch/tree/main/ch05/07_gpt_to_llama">RoPE, RMSNorm, SwiGLU, grouped-query attention</a>.</li>
-        <li>Add a <a href="https://github.com/rasbt/LLMs-from-scratch/tree/main/ch04/03_kv-cache">KV cache</a> and watch generation speed up.</li>
-        <li>Preference-tune your chapter 7 model with <a href="https://github.com/rasbt/LLMs-from-scratch/tree/main/ch07/04_preference-tuning-with-dpo">DPO</a>.</li>
-        <li>Build a whole small ChatGPT with <a href="https://github.com/karpathy/nanochat">nanochat</a>, tokenizer to web UI.</li>
+        <li>A bigram name generator: notebook 01's mini project, then Karpathy's <a href="https://github.com/karpathy/makemore" target="_blank" rel="noopener">makemore</a>.</li>
+        <li>Your own BPE tokenizer: <code>TinyBPE</code> in the repository, then <a href="https://github.com/karpathy/minbpe" target="_blank" rel="noopener">minbpe</a>. Compare its merges with GPT-2's.</li>
+        <li>Pretrain on Project Gutenberg: <a href="https://github.com/rasbt/LLMs-from-scratch/tree/main/ch05/03_bonus_pretraining_on_gutenberg" target="_blank" rel="noopener">the chapter 5 loop on real data</a>.</li>
+        <li>Turn GPT-2 into Llama, one change at a time: <a href="https://github.com/rasbt/LLMs-from-scratch/tree/main/ch05/07_gpt_to_llama" target="_blank" rel="noopener">RoPE, RMSNorm, SwiGLU, grouped-query attention</a>.</li>
+        <li>Add a <a href="https://github.com/rasbt/LLMs-from-scratch/tree/main/ch04/03_kv-cache" target="_blank" rel="noopener">KV cache</a> and watch generation speed up.</li>
+        <li>Preference-tune your chapter 7 model with <a href="https://github.com/rasbt/LLMs-from-scratch/tree/main/ch07/04_preference-tuning-with-dpo" target="_blank" rel="noopener">DPO</a>.</li>
+        <li>Build a whole small ChatGPT with <a href="https://github.com/karpathy/nanochat" target="_blank" rel="noopener">nanochat</a>, tokenizer to web UI.</li>
       </ol>
     </div>
   </div>
@@ -1218,6 +1233,9 @@ async function start(data) {
     return;
   }
   $('qCh').innerHTML = '<option value="all">All chapters</option>' + ORDER.map(k => `<option value="${esc(k)}">${esc(chName(k))}: ${esc((CHT[k] || '').replace(/^Appendix [A-Z]: /, ''))}</option>`).join('');
+  /* the scroll page's "Quiz this chapter" buttons open index.html?quiz=<chapter>#quiz */
+  const asked = new URLSearchParams(location.search).get('quiz');
+  if (asked && ORDER.includes(asked)) { S.qz.ch = asked; S.qz.queue = []; }
   $('qCh').value = S.qz.ch;
   renderProgress(); renderChips(); renderFind();
   if (S.qz.queue.length) renderQuiz(); else newSession(false);

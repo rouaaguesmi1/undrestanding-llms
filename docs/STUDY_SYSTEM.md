@@ -25,7 +25,8 @@ predicting, rebuilding and explaining.
 1. **Warm up: retrieve (10 min).** `python study/quiz.py`. Due cards first, mixed chapters. Grade yourself
    honestly; a "no" is information, not failure.
 2. **Learn: one notebook section (30–40 min).** Read the TL;DR, look at the figure, then *predict* before
-   every 🔮 cell. Write the prediction down. Run, compare, and note the surprise.
+   every 🔮 cell. Write the prediction down. Run, compare, and note the surprise. On the first day of a
+   chapter, read its [summary](summaries/) first (10 min) so you know where the chapter is going.
 3. **Generate: build or explain (15–20 min).** Do the chapter's drill, or explain today's idea out loud in
    five sentences without notes (the Feynman prompt below).
 4. **Connect (5 min).** One sentence linking today's idea to an earlier chapter. "Causal masking (3) is why

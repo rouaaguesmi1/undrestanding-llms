@@ -7,6 +7,7 @@
 # | | |
 # |---|---|
 # | **Book** | Appendix A (sections A.1–A.9) |
+# | **Summary** | [the chapter as one story](../docs/summaries/A-pytorch.md), also on [the illustrated scroll](https://rouaaguesmi1.github.io/undrestanding-llms/book.html#ch-A) |
 # | **Video** | Raschka's free course, video 1 "Set up your code environment" ([playlist](https://www.youtube.com/playlist?list=PLTKMiZHVd_2IIEsoJrWACkIxLRdfMlw11)) |
 # | **Time** | ~40 min, runs in seconds on any laptop |
 # | **Why first?** | Every later chapter is "tensors + autograd + training loop" at a bigger scale |

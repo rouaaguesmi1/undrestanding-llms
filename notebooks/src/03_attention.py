@@ -7,6 +7,7 @@
 # | | |
 # |---|---|
 # | **Book** | Chapter 3, sections 3.1–3.6 |
+# | **Summary** | [the chapter as one story](../docs/summaries/3-attention.md), also on [the illustrated scroll](https://rouaaguesmi1.github.io/undrestanding-llms/book.html#ch-3) |
 # | **Video** | Raschka's free course, video 3 "Coding attention mechanisms" (2 h 15 min, [playlist](https://www.youtube.com/playlist?list=PLTKMiZHVd_2IIEsoJrWACkIxLRdfMlw11)) |
 # | **Code** | `llm_from_scratch/attention.py` |
 # | **Time** | ~90 min: the most important chapter of the book, go slowly |

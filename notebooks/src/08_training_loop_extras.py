@@ -7,6 +7,7 @@
 # | | |
 # |---|---|
 # | **Book** | Appendix D, sections D.1–D.4 |
+# | **Summary** | [the chapter as one story](../docs/summaries/D-training-loop.md), also on [the illustrated scroll](https://rouaaguesmi1.github.io/undrestanding-llms/book.html#ch-D) |
 # | **Code** | `llm_from_scratch/train_extras.py` |
 # | **Time** | ~40 min; training ~6–10 min on a laptop CPU (`LLMFS_QUICK=1`: 2 epochs) |
 #

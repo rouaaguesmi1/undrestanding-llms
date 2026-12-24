@@ -7,6 +7,7 @@
 # | | |
 # |---|---|
 # | **Book** | Chapter 6, sections 6.1–6.8 |
+# | **Summary** | [the chapter as one story](../docs/summaries/6-classification.md), also on [the illustrated scroll](https://rouaaguesmi1.github.io/undrestanding-llms/book.html#ch-6) |
 # | **Video** | Raschka's free course, video 6 "Fine-tuning LLMs for classification" (2 h 15 min, [playlist](https://www.youtube.com/playlist?list=PLTKMiZHVd_2IIEsoJrWACkIxLRdfMlw11)) |
 # | **Code** | `llm_from_scratch/classifier.py` |
 # | **Time** | ~60 min; training ~20 min on a laptop CPU (5.7 min on the book's M3 MacBook Air; `LLMFS_QUICK=1`: 1 epoch) |

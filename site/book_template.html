@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The book as a scroll · LLM from scratch hub</title>
+<meta name="description" content="Every chapter of Build a Large Language Model (From Scratch) told as one illustrated story in plain words: what each section does and why, the figures that explain it, live demos of attention, embeddings, layer normalization, cross-entropy, prompt templates and gradient clipping, numbers to remember, common mistakes and self-test questions, with a link to each chapter's notebook. Sky-blue bands, white panels and orange highlights; a long-form study guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600&display=swap">
+<style>
+/*__SHARED_CSS__*/
+/* ---------- the scroll ---------- */
+html{scroll-padding-top:24px}
+.progress{position:fixed;top:0;left:0;right:0;height:4px;z-index:30;pointer-events:none}
+.progress i{display:block;height:100%;width:0;background:var(--acc)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ext{font-size:.85em;margin-left:2px}
+.back{display:inline-flex;align-items:center;min-height:44px;font-weight:500}
+.book{display:grid;grid-template-columns:250px minmax(0,1fr);gap:clamp(28px,4vw,64px);max-width:1240px;margin-inline:auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+main{max-width:780px;padding-bottom:48px}
+.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;padding:28px 0 28px;font-size:15px}
+.toch{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 8px;font-weight:600}
+.toc ol{list-style:none;padding:0;margin:0}
+.toc li{margin:0;max-width:none}
+.toc .top>li>a{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:6px;padding:7px 8px;border-radius:8px;text-decoration:none;line-height:1.3}
+.toc .tk{color:var(--mute);font-size:13px;padding-top:1px;font-variant-numeric:tabular-nums}
+.toc a:hover{background:var(--chip)}
+.toc li.on>a{background:var(--chip);font-weight:600;box-shadow:inset 3px 0 0 var(--acc)}
+.toc .sub{display:none;margin:2px 0 8px 4.9em;border-left:1px solid var(--line)}
+.toc li.on .sub{display:block}
+.toc .sub a{display:block;padding:4px 10px;font-size:13.5px;color:var(--mute);text-decoration:none;line-height:1.35}
+.toc .sub a.on{color:var(--ink);font-weight:600;box-shadow:inset 2px 0 0 var(--acc)}
+@media(max-width:960px){
+  html{scroll-padding-top:72px}
+  .book{grid-template-columns:minmax(0,1fr);gap:0}
+  .toc{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding:0;max-height:none;overflow:visible;margin-inline:calc(-1 * max(5vw,16px))}
+  .toch{display:none}
+  .toc .top{display:flex;overflow-x:auto;scrollbar-width:thin;padding:6px max(5vw,16px)}
+  .toc .top>li{flex:none}
+  .toc .top>li>a{display:flex;gap:6px;align-items:center;white-space:nowrap;min-height:44px;padding:0 12px}
+  .toc .tn{display:none}
+  .toc li.on .sub{display:none}
+}
+.chap{padding:clamp(40px,6vw,76px) 0 8px;border-top:1px solid var(--line)}
+.chap:first-child{border-top:0}
+.chap>.k{font-size:15px;color:var(--mute);margin:0 0 6px}
+.chap>.k a{color:var(--ink);font-weight:500}
+.chap h2{font-size:clamp(30px,4vw,44px);max-width:22ch;margin-bottom:.35em}
+.one{font:500 clamp(20px,2.3vw,25px)/1.38 Outfit,Inter,sans-serif;border-left:5px solid var(--acc);padding:2px 0 2px 18px;margin:16px 0 26px;max-width:46ch}
+.onel{display:block;font:600 12px/1.4 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.09em;color:var(--mute);margin-bottom:6px}
+.bnn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin:0 0 10px}
+.bnn>div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.45}
+.bnn .now{border:2px solid var(--ink)}
+.bnn b{display:block;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+.chap h3{font:600 13px/1.2 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.09em;color:var(--mute);margin:52px 0 6px;padding-top:12px;border-top:2px solid var(--ink);max-width:none}
+.chap h4{font:600 clamp(21px,2.2vw,24px)/1.2 Outfit,Inter,sans-serif;margin:34px 0 10px;letter-spacing:-.01em}
+.chap h3+h4{margin-top:18px}
+.chap p,.chap li{font-size:17px;line-height:1.62}
+.chap li::marker{color:var(--mute)}
+.chap table{margin:6px 0 4px}
+.chap td,.chap th{font-size:15.5px}
+.fig{margin:26px 0}
+.fig img{display:block;max-width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:#fff}
+.fig figcaption{font-size:15px}
+.flow{list-style:none;padding:0;margin:10px 0 4px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 0}
+.flow li{margin:0;padding:9px 13px;border-radius:10px;background:var(--chip);font-size:15px;line-height:1.3;max-width:24ch}
+.flow li:not(:last-child)::after{content:"→";position:relative;left:16px;margin-right:16px;color:var(--acc);font-weight:700}
+.flow li:not(:last-child){margin-right:22px}
+.flow li:last-child{background:var(--ink);color:var(--bg);font-weight:600}
+details.cx summary{font-weight:500}
+details.cx .body p{font-size:16px}
+.go{margin:30px 0 0}
+.go .btn{font-size:15px}
+
+/* ---------- interactive figures ---------- */
+.viz{margin:28px 0;border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.6vw,26px);background:var(--bg);box-shadow:0 18px 40px -30px rgba(8,24,44,.5)}
+.viz>.vk{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute);font-weight:600;margin:0 0 4px}
+.viz>.vk::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:1px}
+.viz>.vt{font:600 clamp(20px,2vw,23px)/1.2 Outfit,Inter,sans-serif;margin:0 0 8px}
+.viz p,.viz li{font-size:15.5px}
+.viz figcaption{font-size:14px}
+.viz .two{gap:20px 32px;margin-top:8px}
+.viz .seg{margin-bottom:6px}
+.viz .seg button{min-height:40px;padding:6px 12px;font-size:15px}
+.calc{font-size:14px;margin:4px 0}
+.calc td,.calc th{font-size:14px;padding:6px 10px 6px 0;white-space:nowrap}
+.calc td.m,.calc .m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+.calc tr.sep td{border-top:2px solid var(--line)}
+.calc tfoot td{font-weight:600;border-bottom:0}
+.calc tr.off td{color:var(--mute)}
+.calc td.wb{width:34%;min-width:90px}
+.stp{font:600 15px/1.3 Inter,system-ui,sans-serif;margin:18px 0 4px}
+.stp b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:13px;margin-right:8px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;color:var(--mute);margin:4px 0 10px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.sw.s1{background:var(--s1)}.sw.s2{background:var(--s2)}.sw.ac{background:var(--acc)}.sw.ig{background:repeating-linear-gradient(135deg,var(--axis) 0 2px,transparent 2px 6px);border:1px solid var(--axis)}
+.dm{display:grid;grid-template-columns:minmax(9em,1.1fr) minmax(0,2fr);grid-template-rows:auto auto;gap:3px 14px;width:100%;min-height:0;padding:8px 10px;margin:0 0 4px;border-radius:10px;border:1px solid transparent;background:none;text-align:left;font-weight:400;justify-content:stretch;align-items:center}
+.dm:hover{border-color:var(--line)}
+.dm.on{border-color:var(--ink);background:var(--hlo)}
+.dm .dmn{grid-row:1/3;font-weight:500;font-size:15px}
+.dmb{display:grid;grid-template-columns:minmax(0,1fr) 3.6em;gap:8px;align-items:center;font-variant-numeric:tabular-nums;font-size:13.5px}
+.dmb .tr{height:10px}
+.dmb .tr i{min-width:2px}
+.dmb .tr i.b2{background:var(--s2)}
+.dmb .v{text-align:right}
+.mx{display:grid;grid-template-columns:auto repeat(3,minmax(4.4em,auto));gap:3px;font:13.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;justify-content:start}
+.mx span{padding:6px 8px;border-radius:6px;text-align:right}
+.mx .rl{color:var(--mute);text-align:left;padding-left:0;font-family:Inter,system-ui,sans-serif;font-size:13px;white-space:nowrap}
+.mx .cl{background:var(--chip)}
+.mx .use{background:color-mix(in oklch,var(--s1) 22%,var(--bg))}
+.mx .hit{background:var(--acc);color:#10223a}
+.mx button.rl{min-height:0;padding:6px 8px 6px 0;border:0;background:none;justify-content:flex-start;font-weight:400;color:var(--ink)}
+.mx button.rl[aria-pressed=true]{font-weight:700;text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:3px;text-underline-offset:4px;background:none;color:var(--ink)}
+.grid6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+@media(max-width:560px){.grid6{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.grid6 input{padding:8px 6px;text-align:right;font-variant-numeric:tabular-nums}
+svg.vb{display:block;width:100%;overflow:visible}
+.vb text{fill:var(--mute);font:13px Inter,system-ui,sans-serif}
+.vb .dl{fill:var(--ink);font-weight:600}
+.vb .gl{stroke:var(--grid)}
+.vb .ax{stroke:var(--axis)}
+.vb .mk{stroke:var(--ink);stroke-dasharray:4 4;opacity:.6}
+.vb .b1{fill:var(--s1)}.vb .b2{fill:var(--s2)}.vb .bac{fill:var(--acc)}
+.vb .l1{stroke:var(--s1);stroke-width:2.5}.vb .l2{stroke:var(--s2);stroke-width:2.5}
+.vb .d1{fill:var(--s1);stroke:var(--bg);stroke-width:2}.vb .d2{fill:var(--s2);stroke:var(--bg);stroke-width:2}
+.vb .ring{fill:none;stroke:var(--ink);stroke-dasharray:5 4;opacity:.55}
+.vb .join{stroke:var(--axis);stroke-width:2}
+.vb .hitbox{fill:transparent}
+.big2{font:600 clamp(24px,2.6vw,30px)/1.1 Outfit,Inter,sans-serif;margin:.2em 0 .25em}
+.big2 small{font:400 15px Inter,system-ui,sans-serif;color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}
+.kpis div{border-top:2px solid var(--ink);padding-top:6px}
+.kpis b{display:block;font:600 22px/1.15 Outfit,Inter,sans-serif;font-variant-numeric:tabular-nums}
+.kpis span{font-size:13.5px;color:var(--mute)}
+.lt{display:grid;gap:3px;font-size:13.5px;min-width:300px}
+.lt .hd{color:var(--mute);text-align:center;padding-bottom:4px;align-self:end;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lt .hd.pad,.lt .rh.pad{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+.lt .rh{min-height:36px;padding:0 10px 0 0;border:0;border-radius:0;background:none;color:var(--ink);justify-content:flex-end;font-weight:400;white-space:nowrap}
+.lt .rh[aria-pressed=true]{font-weight:700;background:none;color:var(--ink);text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:3px;text-underline-offset:4px}
+.lt .c{min-height:36px;border-radius:5px;background:var(--chip);display:grid;place-items:center;color:var(--mute);font-size:12px}
+.lt .c.on{background:color-mix(in oklch,var(--hhi) 70%,var(--hlo));color:var(--hon)}
+.lt .c.m{background:repeating-linear-gradient(135deg,var(--line) 0 2px,transparent 2px 7px)}
+.lt .tag2{justify-self:start;align-self:center;font-size:12px;color:var(--ink);background:var(--acc);border-radius:999px;padding:1px 8px;white-space:nowrap;color:#10223a}
+pre.tpl{white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.55;margin:10px 0}
+pre.tpl .rp{background:color-mix(in oklch,var(--acc) 28%,var(--bg));border-radius:4px;padding:1px 2px}
+pre.tpl.mask .pp{color:var(--mute);background:repeating-linear-gradient(135deg,var(--line) 0 2px,transparent 2px 7px)}
+pre.tpl .eot{display:inline-block;padding:0 6px;border-radius:5px;background:var(--acc);color:#10223a;font-weight:600}
+textarea{font:inherit;font-size:15px;width:100%;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.tplf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin:8px 0}
+.note{font-size:14px;color:var(--mute)}
+@media(prefers-reduced-motion:no-preference){.dmb .tr i{transition:width .25s ease}}
+</style>
+</head>
+<body>
+<div class="progress" aria-hidden="true"><i id="prog"></i></div>
+<header class="band sky" id="top">
+<div class="in">
+  <p class="small" style="margin:0 0 10px"><a class="back" href="index.html">← LLM from scratch hub</a></p>
+  <h1>The book as a scroll</h1>
+  <p class="lede">All eleven stops of Sebastian Raschka's <cite>Build a Large Language Model (From Scratch)</cite>, told one after another as a story in plain words. For each section: what it does, why, and how it leads to the next. With the figures that explain it, ten live demos, the numbers worth remembering, the usual mistakes and questions to test yourself.</p>
+  <p>Each chapter links to its notebook, which opens on GitHub in a new tab. The same summaries are in the repository's <a href="https://github.com/rouaaguesmi1/undrestanding-llms/tree/main/docs/summaries" target="_blank" rel="noopener">docs/summaries</a> folder.</p>
+  <div class="row"><a class="btn pri" href="#ch-A">Start reading</a><a class="btn" href="#ch-3">Jump to attention</a><a class="btn" href="index.html#roadmap">Roadmap and quiz</a></div>
+</div>
+</header>
+
+<div class="book">
+  <nav class="toc" id="contents" aria-label="Chapters"><!--__TOC__--></nav>
+  <main id="main">
+<!--__CHAPTERS__-->
+  </main>
+</div>
+
+<footer class="band sky">
+<div class="in small">
+  <p>An unofficial study companion to <cite>Build a Large Language Model (From Scratch)</cite> by Sebastian Raschka (Manning, 2025). The summaries are written in our own words and quote no text from the book; numbers from the book are there to check your own runs against. Read them alongside your own copy. The book's code is published by its author under the Apache License 2.0 at github.com/rasbt/LLMs-from-scratch.</p>
+  <p>Built from <code>docs/summaries/</code> by <code>scripts/build_study_assets.py</code>. <a href="index.html">Back to the hub</a>.</p>
+</div>
+</footer>
+<div id="tip" role="tooltip" hidden></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const fmt = n => Math.round(n).toLocaleString('en-US');
+/* a number with a real minus sign; -0.0000 shows as 0.0000 */
+const nf = (v, d = 4) => { const s = Math.abs(v).toFixed(d); return (v < 0 && +s !== 0 ? '−' : '') + s; };
+const vec = (v, d = 4) => '[' + v.map(x => nf(x, d)).join(', ') + ']';
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- tooltip shared by every mark ---------- */
+const tip = $('tip');
+function showTip(text, x, y) {
+  tip.textContent = text; tip.hidden = false;
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.max(8, Math.min(x + 14, innerWidth - w - 8)) + 'px';
+  tip.style.top = (y + 20 + h > innerHeight ? Math.max(8, y - h - 12) : y + 20) + 'px';
+}
+function hideTip() { tip.hidden = true; }
+function tipAt(e) {
+  if (!(e.target instanceof Element) || e.target.closest('svg.ch')) return;
+  const t = e.target.closest('[data-tip]');
+  if (t) showTip(t.dataset.tip || t.getAttribute('data-tip'), e.clientX, e.clientY); else hideTip();
+}
+document.addEventListener('pointermove', tipAt);
+document.addEventListener('pointerdown', tipAt);
+document.addEventListener('focusin', e => { const t = e.target instanceof Element && e.target.closest('[data-tip]'); if (t) { const r = t.getBoundingClientRect(); showTip(t.getAttribute('data-tip'), r.left, r.bottom - 10); } });
+document.addEventListener('focusout', hideTip);
+addEventListener('scroll', hideTip, {passive: true});
+
+/* ---------- line charts (as on the hub): drawn at their width, crosshair + tooltip ---------- */
+function ticks(a, b, n) {
+  const raw = (b - a || 1) / n, p = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map(k => k * p).find(s => s >= raw), out = [];
+  for (let t = Math.ceil(a / step - 1e-9) * step; t <= b + step * 1e-9; t += step) out.push(+t.toFixed(12));
+  return out;
+}
+const niceMax = v => { const p = 10 ** Math.floor(Math.log10(v || 1)); return Math.ceil(v / p * 2) / 2 * p; };
+const charts = new Map();
+function drawChart(svg) {
+  const o = charts.get(svg);
+  if (!o) return;
+  const W = Math.max(260, Math.round(svg.clientWidth || 600)), H = o.h || 280, m = {l: 52, r: o.r ?? 96, t: 20, b: 46};
+  o.w = W;
+  const xs = o.x, x0 = xs[0], x1 = xs[xs.length - 1];
+  const vals = o.s.flatMap(s => s.v).concat((o.dots || []).map(d => d.y)).filter(v => v != null);
+  const y0 = o.y0 ?? 0, y1 = o.y1 ?? niceMax(Math.max(...vals));
+  const X = v => m.l + (v - x0) / (x1 - x0 || 1) * (W - m.l - m.r);
+  const Y = v => m.t + (1 - (v - y0) / (y1 - y0 || 1)) * (H - m.t - m.b);
+  let g = '';
+  for (const t of ticks(y0, y1, 5)) g += `<line class="gl" x1="${m.l}" x2="${W - m.r}" y1="${Y(t)}" y2="${Y(t)}"/><text x="${m.l - 8}" y="${Y(t) + 4}" text-anchor="end">${o.fy(t)}</text>`;
+  g += `<line class="ax" x1="${m.l}" x2="${W - m.r}" y1="${Y(y0)}" y2="${Y(y0)}"/>`;
+  for (const t of (o.xt || ticks(x0, x1, W < 480 ? 4 : 8))) g += `<text x="${X(t)}" y="${H - m.b + 18}" text-anchor="middle">${o.fx(t)}</text>`;
+  if (o.xl) g += `<text x="${(m.l + W - m.r) / 2}" y="${H - 6}" text-anchor="middle">${o.xl}</text>`;
+  for (const k of o.marks || []) {
+    const x = X(k.x), right = x > W * 0.62, ly = m.t + 12 + (k.lv || 0) * 17;
+    g += `<line class="mk" x1="${x}" x2="${x}" y1="${m.t}" y2="${H - m.b}"/><text x="${right ? x - 6 : x + 6}" y="${ly}" text-anchor="${right ? 'end' : 'start'}">${esc(k.label)}</text>`;
+  }
+  const labels = [];
+  for (const s of o.s) {
+    let d = '', pen = false, last = null;
+    s.v.forEach((v, i) => { if (v == null) { pen = false; return; } d += (pen ? 'L' : 'M') + X(xs[i]).toFixed(1) + ' ' + Y(v).toFixed(1); pen = true; last = i; });
+    g += `<path class="${s.c}" d="${d}"/>`;
+    if (o.s.length > 1 && last != null && !s.nl) labels.push({x: X(xs[last]) + 8, y: Y(s.v[last]) + 4, t: s.n});
+  }
+  labels.sort((a, b) => a.y - b.y);
+  for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < 16) labels[i].y = labels[i - 1].y + 16;
+  for (const l of labels) g += `<text class="dl" x="${l.x}" y="${l.y}">${esc(l.t)}</text>`;
+  for (const p of o.dots || []) g += `<circle class="hd ${p.c}" cx="${X(p.x)}" cy="${Y(p.y)}" r="6"/>`;
+  g += `<g class="hov" visibility="hidden"><line class="xh" y1="${m.t}" y2="${H - m.b}"/>${o.s.map(s => `<circle class="hd ${s.c}" r="5"/>`).join('')}</g>`;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('height', H);
+  svg.innerHTML = g;
+  o.X = X; o.Y = Y;
+  if (o.idx != null) hover(svg, o.idx);
+}
+function hover(svg, i, ev) {
+  const o = charts.get(svg), g = svg.querySelector('.hov');
+  if (!o || !g) return;
+  if (i == null) { g.setAttribute('visibility', 'hidden'); hideTip(); o.idx = null; return; }
+  o.idx = i;
+  const x = o.X(o.x[i]), ln = g.querySelector('line');
+  g.setAttribute('visibility', 'visible');
+  ln.setAttribute('x1', x); ln.setAttribute('x2', x);
+  g.querySelectorAll('circle').forEach((c, k) => { const v = o.s[k].v[i]; c.setAttribute('cx', x); c.setAttribute('cy', v == null ? -99 : o.Y(v)); c.style.display = v == null ? 'none' : ''; });
+  const r = svg.getBoundingClientRect(), sc = r.width / o.w, firstY = o.s.map(s => s.v[i]).find(v => v != null) ?? 0;
+  showTip(o.tip(i), ev ? ev.clientX : r.left + x * sc, ev ? ev.clientY : r.top + o.Y(firstY) * sc);
+}
+function nearest(svg, clientX) {
+  const o = charts.get(svg), r = svg.getBoundingClientRect(), x = (clientX - r.left) * o.w / r.width;
+  let best = 0, bd = Infinity;
+  o.x.forEach((v, i) => { const d = Math.abs(o.X(v) - x); if (d < bd) { bd = d; best = i; } });
+  return best;
+}
+/* every drawing that depends on its width is redrawn when the width changes */
+const sized = new Map(), lastW = new WeakMap();
+const ro = new ResizeObserver(entries => { for (const e of entries) { const w = Math.round(e.contentRect.width); if (w && lastW.get(e.target) !== w) { lastW.set(e.target, w); (sized.get(e.target) || (() => {}))(); } } });
+function whenSized(el, fn) { sized.set(el, fn); ro.observe(el); fn(); }
+function lineChart(svg, o) {
+  const old = charts.get(svg); o.idx = old ? old.idx : null; if (o.idx != null && o.idx >= o.x.length) o.idx = null;
+  charts.set(svg, o);
+  if (!sized.has(svg)) {
+    svg.addEventListener('pointermove', e => hover(svg, nearest(svg, e.clientX), e));
+    svg.addEventListener('pointerdown', e => hover(svg, nearest(svg, e.clientX), e));
+    svg.addEventListener('pointerleave', () => hover(svg, null));
+    svg.addEventListener('blur', () => hover(svg, null));
+    svg.addEventListener('keydown', e => {
+      const c = charts.get(svg);
+      if (!c || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+      e.preventDefault();
+      hover(svg, Math.max(0, Math.min(c.x.length - 1, (c.idx ?? -1) + (e.key === 'ArrowRight' ? 1 : -1))));
+    });
+    whenSized(svg, () => drawChart(svg));
+  } else drawChart(svg);
+}
+function seg(box, value) { for (const b of box.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.v === String(value))); }
+const W_ = el => Math.max(260, Math.round(el.clientWidth || 600));
+
+/* ---------- the interactive figures, one per <div class="viz" data-viz="…"> ---------- */
+const VIZ = {};
+
+/* Appendix A: one neuron, x1 = 1.1, w1 = 2.2, b = 0, label 1 (sections A.3 and A.4) */
+VIZ.autograd = el => {
+  const S = {x: 1.1, y: 1, w: 2.2, b: 0};
+  el.innerHTML = `<p class="vk">Try it · sections A.3 and A.4</p><p class="vt">One neuron: forward pass, loss and gradients</p>
+    <p>Move the weight and the bias. The forward pass recomputes the loss, and autograd's three gradients follow. The curve is the loss for every value of w1 at the current bias; its slope at the dot is the gradient for w1.</p>
+    <div class="two">
+      <div>
+        <div class="row"><div class="f"><label for="agW">Weight w1 <output id="agWv"></output></label><input type="range" id="agW" min="-4" max="4" step="0.1"></div>
+        <div class="f"><label for="agB">Bias b <output id="agBv"></output></label><input type="range" id="agB" min="-4" max="4" step="0.1"></div></div>
+        <div class="row"><div class="f narrow"><label for="agX">Input x1</label><input type="number" id="agX" step="0.1" min="-5" max="5"></div>
+        <div class="f narrow"><span class="lab">True label y</span><div class="seg" id="agY"><button data-v="1">1</button><button data-v="0">0</button></div></div></div>
+        <div class="scroll"><table class="calc" id="agT"></table></div>
+        <p class="small" id="agChk" aria-live="polite"></p>
+        <div class="row"><button class="pri" id="agStep">One SGD step, learning rate 0.5</button><button id="agReset">The book's values</button></div>
+      </div>
+      <figure><p class="legend small" style="margin-top:0"><span><span class="sw s1"></span>loss for each w1</span><span><span class="sw s2"></span>tangent at the current w1: its slope is the gradient</span></p><svg class="ch" id="agCh" tabindex="0" role="img" aria-label="The loss for every value of the weight w1, with the tangent at the current weight"></svg><figcaption id="agCap"></figcaption></figure>
+    </div>`;
+  const sig = z => 1 / (1 + Math.exp(-z));
+  const lossAt = (w, b) => { const a = sig(S.x * w + b); return -(S.y * Math.log(Math.max(a, 1e-12)) + (1 - S.y) * Math.log(Math.max(1 - a, 1e-12))); };
+  const grads = () => { const a = sig(S.x * S.w + S.b), dz = a - S.y; return {a, dz, dw: dz * S.x, db: dz}; };
+  function render() {
+    const z = S.x * S.w + S.b, L = lossAt(S.w, S.b), {a, dz, dw, db} = grads();
+    $('agW').value = S.w; $('agB').value = S.b; $('agX').value = S.x;
+    $('agWv').textContent = nf(S.w, 2); $('agBv').textContent = nf(S.b, 2);
+    seg($('agY'), S.y);
+    const rows = [['z', 'x1 · w1 + b', z], ['a', 'σ(z) = 1 / (1 + e<sup>−z</sup>)', a], ['loss', S.y ? '−ln a, because the label is 1' : '−ln(1 − a), because the label is 0', L],
+      ['∂loss/∂z', 'a − y', dz], ['∂loss/∂w1', '(a − y) · x1', dw], ['∂loss/∂b', 'a − y', db]];
+    $('agT').innerHTML = `<thead><tr><th>Value</th><th>Computed as</th><th class="n">Now</th></tr></thead><tbody>${rows.map(([n, f, v], k) => `<tr${k === 3 ? ' class="sep"' : ''}><td>${n}</td><td>${f}</td><td class="n">${nf(v)}</td></tr>`).join('')}</tbody>`;
+    const book = Math.abs(S.w - 2.2) < 1e-9 && S.b === 0 && Math.abs(S.x - 1.1) < 1e-9 && S.y === 1;
+    $('agChk').textContent = book ? 'These are the book\'s numbers: it prints −0.0898 for w1 and −0.0817 for b.'
+      : Math.abs(dw) < 5e-5 ? 'The gradient for w1 is about zero: changing w1 a little no longer changes the loss.'
+      : `The gradient for w1 is ${dw < 0 ? 'negative, so raising' : 'positive, so lowering'} w1 would lower the loss. A step goes against the gradient.`;
+    const xs = [], ys = [], tan = [];
+    for (let k = 0; k <= 80; k++) { const w = +(-4 + k * 0.1).toFixed(1); xs.push(w); ys.push(lossAt(w, S.b)); }
+    for (const w of xs) { const t = L + dw * (w - S.w); tan.push(Math.abs(w - S.w) <= 0.9 && t >= 0 ? t : null); }
+    lineChart($('agCh'), {x: xs, s: [{n: 'loss', c: 's1', v: ys, nl: true}, {n: 'tangent', c: 's2', v: tan, nl: true}], dots: [{x: S.w, y: L, c: 's2'}],
+      y0: 0, fx: v => nf(v, 0), fy: v => String(+v.toFixed(2)), xl: 'Weight w1', r: 20, h: 270,
+      tip: i => `w1 = ${nf(xs[i], 1)}\nloss ${nf(ys[i])}`});
+    $('agCap').textContent = `At w1 = ${nf(S.w, 2)} the loss is ${nf(L)} and its slope is ${nf(dw)}. One step with learning rate 0.5 changes w1 by ${nf(-0.5 * dw)} and b by ${nf(-0.5 * db)}.`;
+  }
+  $('agW').addEventListener('input', e => { S.w = +e.target.value; render(); });
+  $('agB').addEventListener('input', e => { S.b = +e.target.value; render(); });
+  $('agX').addEventListener('input', e => { const v = +e.target.value; if (e.target.value !== '' && v >= -5 && v <= 5) { S.x = v; render(); } });
+  $('agY').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.y = +b.dataset.v; render(); } });
+  $('agStep').addEventListener('click', () => { const {dw, db} = grads(); S.w = Math.max(-4, Math.min(4, S.w - 0.5 * dw)); S.b = Math.max(-4, Math.min(4, S.b - 0.5 * db)); render(); });
+  $('agReset').addEventListener('click', () => { Object.assign(S, {x: 1.1, y: 1, w: 2.2, b: 0}); render(); });
+  render();
+};
+
+/* Chapter 1: GPT-3's training mix (section 1.5); times seen from Brown et al. (2020), table 2.2 */
+VIZ.datamix = el => {
+  const D = [['CommonCrawl (filtered web)', 410, 60, 0.44], ['WebText2', 19, 22, 2.9], ['Books1', 12, 8, 1.9], ['Books2', 55, 8, 0.43], ['Wikipedia', 3, 3, 3.4]];
+  let sel = 4;
+  el.innerHTML = `<p class="vk">Try it · section 1.5</p><p class="vt">Size is not share: GPT-3's training mix</p>
+    <p>Each source has two bars: its share of the 499 billion tokens available, and its share of the 300 billion tokens the model was trained on. Select a source.</p>
+    <p class="legend small"><span><span class="sw s1"></span>share of the tokens available</span><span><span class="sw s2"></span>share of the training mix</span></p>
+    <div id="dmRows" role="group" aria-label="GPT-3's five data sources"></div>
+    <p id="dmOut" aria-live="polite" style="margin-top:12px"></p>
+    <figcaption>Token counts and shares as the book gives them. How often each token was seen comes from the GPT-3 paper (Brown et al., 2020, table 2.2).</figcaption>`;
+  function render() {
+    $('dmRows').innerHTML = D.map(([n, t, s], i) => { const a = 100 * t / 499; return `<button class="dm${i === sel ? ' on' : ''}" data-i="${i}" aria-pressed="${i === sel}">
+      <span class="dmn">${n}</span>
+      <span class="dmb" data-tip="${esc(`${n}: ${t} billion of the 499 billion tokens available, ${a.toFixed(1)}%`)}"><span class="tr"><i style="width:${a.toFixed(2)}%"></i></span><span class="v">${a.toFixed(1)}%</span></span>
+      <span class="dmb" data-tip="${esc(`${n}: ${s}% of the training mix`)}"><span class="tr"><i class="b2" style="width:${s}%"></i></span><span class="v">${s}%</span></span></button>`; }).join('');
+    const [n, t, s, ep] = D[sel], a = 100 * t / 499;
+    $('dmOut').innerHTML = `<b>${esc(n)}</b>: ${t} billion tokens, ${a.toFixed(1)}% of what was available, but ${s}% of the training mix. On average each of its tokens was seen <b>${ep} times</b>: ${ep > 1 ? 'small and high quality, so it was oversampled.' : 'less than once, so much of it was never used.'}`;
+  }
+  $('dmRows').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) { sel = +b.dataset.i; render(); $('dmRows').querySelector(`[data-i="${sel}"]`)?.focus(); } });
+  render();
+};
+
+/* Chapter 2: torch.nn.Embedding(6, 3) after torch.manual_seed(123) (section 2.7) */
+VIZ.embed = el => {
+  const EMB = [[0.3374, -0.1778, -0.1690], [0.9178, 1.5810, 1.3010], [1.2753, -0.2010, -0.1606], [-0.4015, 0.9666, -1.1481], [-1.1589, 0.3255, -0.6315], [-2.8400, -0.7849, -1.4096]];
+  let ids = [2, 3, 5, 1], pick = 0;
+  el.innerHTML = `<p class="vk">Try it · section 2.7</p><p class="vt">An embedding layer is a table you look rows up in</p>
+    <p>The book's tiny embedding layer: 6 token IDs, 3 numbers each. Type token IDs; each one copies its row of the table into the output. Select an output row to see which row it came from.</p>
+    <div class="f" style="max-width:340px"><label for="emIds">Token IDs, from 0 to 5, separated by commas</label><input type="text" id="emIds" value="2, 3, 5, 1" autocomplete="off" inputmode="numeric"></div>
+    <p class="small" id="emErr" aria-live="polite"></p>
+    <div class="two">
+      <div><p class="lab">Weight matrix: one row per token ID</p><div class="scroll"><div class="mx" id="emW"></div></div></div>
+      <div><p class="lab">Output: one row per input ID</p><div class="scroll"><div class="mx" id="emO" role="group" aria-label="Output rows"></div></div></div>
+    </div>
+    <p id="emOne" aria-live="polite"></p>`;
+  function render() {
+    const used = new Set(ids), at = ids[pick];
+    $('emW').innerHTML = EMB.map((row, r) => `<span class="rl">ID ${r}</span>` + row.map(v => `<span class="${r === at ? 'hit' : used.has(r) ? 'use' : 'cl'}">${nf(v)}</span>`).join('')).join('');
+    $('emO').innerHTML = ids.map((id, i) => `<button class="rl" data-i="${i}" aria-pressed="${i === pick}">input ${i + 1}: ID ${id}</button>` + EMB[id].map(v => `<span class="${i === pick ? 'hit' : 'cl'}">${nf(v)}</span>`).join('')).join('');
+    const one = EMB.map((_, r) => r === at ? 1 : 0);
+    $('emOne').innerHTML = ids.length ? `ID ${at} as a one-hot vector, <code>[${one.join(', ')}]</code>, times the weight matrix gives row ${at}: <code>${vec(EMB[at])}</code>. The embedding layer skips the multiplication and copies the row. Output shape: (${ids.length}, 3).${ids.join(',') === '2,3,5,1' ? ' The book looks up the same four IDs.' : ''}` : '';
+  }
+  $('emIds').addEventListener('input', e => {
+    const parts = e.target.value.split(/[\s,]+/).filter(Boolean), nums = parts.map(Number);
+    if (!parts.length) { $('emErr').textContent = 'Type at least one ID.'; return; }
+    if (nums.some(n => !Number.isInteger(n) || n < 0 || n > 5)) { $('emErr').textContent = 'The vocabulary has 6 tokens, so the IDs go from 0 to 5. Asking for ID 6 would fail with an index error.'; return; }
+    $('emErr').textContent = parts.length > 8 ? 'Showing the first 8.' : '';
+    ids = nums.slice(0, 8); pick = Math.min(pick, ids.length - 1); render();
+  });
+  $('emO').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) { pick = +b.dataset.i; render(); $('emO').querySelector(`[data-i="${pick}"]`)?.focus(); } });
+  render();
+};
+
+/* Chapter 3: simplified self-attention on "Your journey starts with one step" (section 3.3.1) */
+VIZ.attnsteps = el => {
+  const WORDS = ['Your', 'journey', 'starts', 'with', 'one', 'step'];
+  const XE = [[0.43, 0.15, 0.89], [0.55, 0.87, 0.66], [0.57, 0.85, 0.64], [0.22, 0.58, 0.33], [0.77, 0.25, 0.10], [0.05, 0.80, 0.55]];
+  let q = 1, causal = false;
+  el.innerHTML = `<p class="vk">Try it · sections 3.3 and 3.5</p><p class="vt">Attention by hand: scores, softmax, weighted sum</p>
+    <p>No trainable weights yet, as in section 3.3. Pick the query word and follow its three steps; every number is recomputed.</p>
+    <span class="lab">Query word</span><div class="seg" id="asQ">${WORDS.map((w, i) => `<button data-v="${i}">${w}</button>`).join('')}</div>
+    <label class="chk"><input type="checkbox" id="asC"> Causal mask (section 3.5): hide the words after the query</label>
+    <p class="stp"><b>1</b>Scores: the query's dot product with every word</p><div class="scroll"><table class="calc" id="asT1"></table></div>
+    <p class="stp"><b>2</b>Weights: softmax turns the scores into shares that sum to 1</p><div class="scroll"><table class="calc" id="asT2"></table></div>
+    <p class="stp"><b>3</b>Context vector: every word's vector, multiplied by its weight, added up</p><div class="scroll"><table class="calc" id="asT3"></table></div>
+    <p class="small" id="asChk" aria-live="polite"></p>`;
+  function render() {
+    const x = XE[q], vis = j => !causal || j <= q;
+    const sc = XE.map(v => v.reduce((s, a, k) => s + a * x[k], 0));
+    const ex = sc.map((s, j) => vis(j) ? Math.exp(s) : 0), sum = ex.reduce((a, b) => a + b, 0), w = ex.map(e => e / sum);
+    const parts = XE.map((v, j) => v.map(a => w[j] * a)), z = [0, 1, 2].map(k => parts.reduce((s, p) => s + p[k], 0));
+    seg($('asQ'), q);
+    const hid = () => `<td colspan="2" class="mute">hidden by the causal mask</td>`;
+    $('asT1').innerHTML = `<thead><tr><th>Word</th><th>Its vector</th><th>Query · word</th><th class="n">Score</th></tr></thead><tbody>${WORDS.map((wd, j) => `<tr${vis(j) ? '' : ' class="off"'}><td>${wd}</td><td class="m">${vec(XE[j], 2)}</td>${vis(j) ? `<td class="m">${x.map((a, k) => `${a.toFixed(2)}×${XE[j][k].toFixed(2)}`).join(' + ')}</td><td class="n m">${nf(sc[j])}</td>` : hid(j)}</tr>`).join('')}</tbody>`;
+    $('asT2').innerHTML = `<thead><tr><th>Word</th><th class="n">e<sup>score</sup></th><th class="n">÷ sum</th><th>Weight</th><th class="n"></th></tr></thead><tbody>${WORDS.map((wd, j) => `<tr${vis(j) ? '' : ' class="off"'}><td>${wd}</td>${vis(j) ? `<td class="n m">${nf(ex[j])}</td><td class="n m">÷ ${nf(sum)}</td><td class="wb"><i style="width:${(100 * w[j]).toFixed(1)}%"></i></td><td class="n m">${nf(w[j])}</td>` : `<td class="n m">0</td><td></td><td class="wb"></td><td class="n m">0</td>`}</tr>`).join('')}</tbody><tfoot><tr><td>Sum</td><td class="n m">${nf(sum)}</td><td></td><td></td><td class="n m">${nf(w.reduce((a, b) => a + b, 0))}</td></tr></tfoot>`;
+    $('asT3').innerHTML = `<thead><tr><th>Word</th><th class="n">Weight × vector</th><th class="n">Contribution</th></tr></thead><tbody>${WORDS.map((wd, j) => `<tr${vis(j) ? '' : ' class="off"'}><td>${wd}</td><td class="n m">${nf(w[j])} × ${vec(XE[j], 2)}</td><td class="n m">${vec(parts[j])}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="2">Context vector for ${WORDS[q]}</td><td class="n m">${vec(z)}</td></tr></tfoot>`;
+    $('asChk').textContent = q === 1 && !causal ? 'Matches the book: scores 0.9544 to 1.0865, weights 0.1385 to 0.1581, and the context vector [0.4419, 0.6515, 0.5683].'
+      : causal && q === 0 ? 'The first word can only attend to itself: its weight is 1 and its context vector is its own vector.' : `${WORDS[q]} attends most to ${WORDS[w.indexOf(Math.max(...w))]}.`;
+  }
+  $('asQ').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { q = +b.dataset.v; render(); } });
+  $('asC').addEventListener('change', e => { causal = e.target.checked; render(); });
+  render();
+};
+
+/* Chapter 4: layer normalization of the book's first example row (section 4.2) */
+VIZ.layernorm = el => {
+  const BOOK = [0.2260, 0.3470, 0.0000, 0.2216, 0.0000, 0.0000];
+  const S = {v: BOOK.slice(), unb: true, g: 1, b: 0};
+  el.innerHTML = `<p class="vk">Try it · section 4.2</p><p class="vt">Layer normalization on one token's numbers</p>
+    <p>The book's first example: six activations after a linear layer and ReLU. Normalization moves them to mean 0 and scales them to variance 1. The trainable scale and shift can then move them again. Edit any number.</p>
+    <div class="grid6">${S.v.map((x, i) => `<div class="f"><label for="ln${i}">x${i + 1}</label><input type="number" id="ln${i}" step="0.01"></div>`).join('')}</div>
+    <div class="row"><div class="f"><label for="lnG">Scale <output id="lnGv"></output></label><input type="range" id="lnG" min="0" max="3" step="0.1"></div>
+    <div class="f"><label for="lnB">Shift <output id="lnBv"></output></label><input type="range" id="lnB" min="-2" max="2" step="0.1"></div></div>
+    <span class="lab">The variance divides by</span><div class="seg" id="lnU"><button data-v="1">n − 1, like the book's first example</button><button data-v="0">n, like LayerNorm and GPT-2</button></div>
+    <div class="two"><figure><svg class="vb" id="lnA" role="img" aria-label="The six numbers before normalization"></svg><figcaption id="lnAc"></figcaption></figure>
+    <figure><svg class="vb" id="lnZ" role="img" aria-label="The six numbers after normalization, scale and shift"></svg><figcaption id="lnZc"></figcaption></figure></div>
+    <div class="row"><button id="lnBook">The book's example</button><button id="lnRand">Random numbers</button></div>
+    <p class="small" id="lnChk" aria-live="polite"></p>`;
+  const stats = v => { const n = v.length, mean = v.reduce((a, b) => a + b, 0) / n, ss = v.reduce((a, b) => a + (b - mean) ** 2, 0); return {mean, varB: ss / n, varU: ss / (n - 1)}; };
+  function out() {
+    const {mean, varB, varU} = stats(S.v), va = S.unb ? varU : varB, den = Math.sqrt(va + (S.unb ? 0 : 1e-5));
+    return {mean, va, flat: va < 1e-12 && S.unb, z: S.v.map(x => (den > 0 ? (x - mean) / den : 0) * S.g + S.b)};
+  }
+  function bars(svg, vals, mean, lim, cls) {
+    const W = W_(svg), H = 190, m = {l: 40, r: 8, t: 14, b: 26}, n = vals.length, bw = (W - m.l - m.r) / n;
+    const Y = v => m.t + (1 - (v + lim) / (2 * lim)) * (H - m.t - m.b);
+    let g = '';
+    for (const t of [-lim, -lim / 2, 0, lim / 2, lim]) g += `<line class="${t === 0 ? 'ax' : 'gl'}" x1="${m.l}" x2="${W - m.r}" y1="${Y(t)}" y2="${Y(t)}"/><text x="${m.l - 6}" y="${Y(t) + 4}" text-anchor="end">${+t.toFixed(2)}</text>`;
+    vals.forEach((v, i) => {
+      const x = m.l + i * bw + bw * 0.18, w = bw * 0.64, y = Math.min(Y(v), Y(0)), h = Math.max(1, Math.abs(Y(v) - Y(0)));
+      g += `<rect class="${cls}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="3" tabindex="0" data-tip="x${i + 1}: ${nf(v)}"/><text x="${(x + w / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle">x${i + 1}</text>`;
+    });
+    g += `<line class="mk" x1="${m.l}" x2="${W - m.r}" y1="${Y(mean)}" y2="${Y(mean)}"/><text class="dl" x="${W - m.r}" y="${Y(mean) - 6}" text-anchor="end">mean ${nf(mean)}</text>`;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('height', H); svg.innerHTML = g;
+  }
+  function draw() {
+    const {mean, va, flat, z} = out(), after = stats(z);
+    const nice = v => [0.25, 0.5, 1, 2, 3, 5, 10, 20, 50, 100, 200].find(t => t >= v * 1.05) || 200;
+    bars($('lnA'), S.v, mean, nice(Math.max(...S.v.map(Math.abs), 0.1)), 'b1');
+    bars($('lnZ'), z, after.mean, nice(Math.max(2.5, ...z.map(Math.abs))), 'bac');
+    $('lnAc').textContent = `Before: mean ${nf(mean)}, variance ${nf(va)}.`;
+    $('lnZc').textContent = flat ? 'All six numbers are equal, so the variance is 0 and dividing by its square root fails. LayerNorm adds a tiny eps (1e-5) to avoid this.'
+      : `After: mean ${nf(after.mean)}, variance ${nf(S.unb ? after.varU : after.varB)}${S.g === 1 && S.b === 0 ? '' : `, which is the scale squared (${nf(S.g * S.g, 2)}) and the shift (${nf(S.b, 1)})`}.`;
+  }
+  function render() {
+    S.v.forEach((x, i) => { if (document.activeElement !== $('ln' + i)) $('ln' + i).value = x; });
+    $('lnG').value = S.g; $('lnB').value = S.b; $('lnGv').textContent = nf(S.g, 1); $('lnBv').textContent = nf(S.b, 1);
+    seg($('lnU'), S.unb ? 1 : 0);
+    const isBook = S.v.every((x, i) => x === BOOK[i]);
+    $('lnChk').innerHTML = isBook && S.unb && S.g === 1 && S.b === 0 ? `Normalized: <code>${vec(out().z)}</code>. The book prints [0.6159, 1.4126, −0.8719, 0.5872, −0.8719, −0.8719]: it starts from the unrounded activations, so the last digit can differ.`
+      : `Normalized: <code>${vec(out().z)}</code>`;
+    draw();
+  }
+  S.v.forEach((_, i) => $('ln' + i).addEventListener('input', e => { const v = parseFloat(e.target.value); if (Number.isFinite(v) && Math.abs(v) <= 100) { S.v[i] = v; render(); } }));
+  $('lnG').addEventListener('input', e => { S.g = +e.target.value; render(); });
+  $('lnB').addEventListener('input', e => { S.b = +e.target.value; render(); });
+  $('lnU').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.unb = b.dataset.v === '1'; render(); } });
+  $('lnBook').addEventListener('click', () => { Object.assign(S, {v: BOOK.slice(), g: 1, b: 0}); render(); });
+  $('lnRand').addEventListener('click', () => { S.v = S.v.map(() => +(Math.random() * 2 - 0.5).toFixed(2)); render(); });
+  whenSized($('lnA'), draw);
+  render();
+};
+
+/* Chapter 4: mean absolute gradient per layer, five-layer network, input [1, 0, −1] (section 4.4) */
+VIZ.shortcut = el => {
+  const G = {without: [0.00020173587836325169, 0.0001201116101583466, 0.0007152041653171182, 0.001398873864673078, 0.005049646366387606],
+             with: [0.22169792652130127, 0.20694105327129364, 0.32896995544433594, 0.2665732502937317, 1.3258541822433472]};
+  let show = 'both';
+  el.innerHTML = `<p class="vk">Try it · section 4.4</p><p class="vt">Gradients with and without shortcuts</p>
+    <p>One backward pass through the book's five-layer network. Each dot is the average size of one layer's weight gradients. The axis is logarithmic: each gridline is ten times the one before.</p>
+    <div class="seg" id="scShow"><button data-v="both">Both</button><button data-v="without">Without shortcuts</button><button data-v="with">With shortcuts</button></div>
+    <p class="legend small"><span><span class="sw s2"></span>without shortcuts</span><span><span class="sw s1"></span>with shortcuts</span></p>
+    <svg class="vb" id="scSvg" role="img" aria-label="Average gradient size for each of the five layers, with and without shortcut connections, on a logarithmic axis"></svg>
+    <p id="scOut" aria-live="polite"></p>`;
+  const sig3 = v => v >= 0.01 ? v.toFixed(3) : v.toPrecision(3);
+  function draw() {
+    const svg = $('scSvg'), W = W_(svg), narrow = W < 520, rows = 5, rh = 46, m = {l: narrow ? 104 : 118, r: narrow ? 48 : 70, t: 10, b: 34}, H = m.t + rows * rh + m.b;
+    const X = v => m.l + (Math.log10(v) + 4) / 5 * (W - m.l - m.r);
+    // A label like 0.0001 needs about 44px: on a narrow screen, label every other gridline.
+    const every = (W - m.l - m.r) / 5 < 44 ? 2 : 1;
+    let g = '';
+    for (let p = -4; p <= 1; p++) { const x = X(10 ** p); g += `<line class="gl" x1="${x}" x2="${x}" y1="${m.t}" y2="${H - m.b}"/>${(p + 4) % every ? '' : `<text x="${x}" y="${H - m.b + 18}" text-anchor="middle">${String(10 ** p)}</text>`}`; }
+    for (let i = 0; i < rows; i++) {
+      const y = m.t + i * rh + rh / 2, a = G.without[i], b = G.with[i];
+      g += `<text x="${m.l - 12}" y="${y + 4}" text-anchor="end">Layer ${i + 1}${i === 0 ? ', first' : i === 4 ? ', last' : ''}</text>`;
+      if (show === 'both') g += `<line class="join" x1="${X(a)}" x2="${X(b)}" y1="${y}" y2="${y}"/>`;
+      if (show !== 'with') g += `<circle class="d2" cx="${X(a)}" cy="${y}" r="7" tabindex="0" data-tip="Layer ${i + 1} without shortcuts: ${sig3(a)}"/><text class="dl" x="${X(a) + (show === 'both' ? -12 : 12)}" y="${y - 10}" text-anchor="${show === 'both' ? 'end' : 'start'}">${sig3(a)}</text>`;
+      if (show !== 'without') g += `<circle class="d1" cx="${X(b)}" cy="${y}" r="7" tabindex="0" data-tip="Layer ${i + 1} with shortcuts: ${sig3(b)}"/><text class="dl" x="${X(b) + 12}" y="${y - 10}">${sig3(b)}</text>`;
+    }
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('height', H); svg.innerHTML = g;
+  }
+  function render() {
+    seg($('scShow'), show);
+    const r0 = G.with[0] / G.without[0];
+    $('scOut').innerHTML = show === 'without' ? `Without shortcuts the gradient shrinks on its way back: the first layer gets ${fmt(G.without[4] / G.without[0])} times less than the last, so it barely learns.`
+      : show === 'with' ? `With shortcuts every layer gets a gradient of a similar size: the first layer gets about a sixth of the last layer's, ${sig3(G.with[0])} against ${sig3(G.with[4])}.`
+      : `In the first layer the gradient is <b>${fmt(r0)} times larger</b> with shortcuts: ${sig3(G.with[0])} instead of ${sig3(G.without[0])}. These are the ten values the book prints.`;
+    draw();
+  }
+  $('scShow').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { show = b.dataset.v; render(); } });
+  whenSized($('scSvg'), draw);
+  render();
+};
+
+/* Chapter 5: cross-entropy for one token, −ln p, and perplexity (section 5.1) */
+VIZ.xent = el => {
+  const MARKS = [[Math.log10(1 / 50257), 'uniform guess', 'A uniform guess over 50,257 tokens: about what the untrained model does (the book measures 10.7940)'],
+                 [-6.452 / Math.LN10, 'validation', 'The validation loss at the end of chapter 5, 6.452: the model learned little that carries over to new text'],
+                 [-0.391 / Math.LN10, 'training', 'The training loss at the end of chapter 5, 0.391: on text it has memorised, the model is nearly sure']];
+  let lp = MARKS[1][0];
+  el.innerHTML = `<p class="vk">Try it · section 5.1</p><p class="vt">The loss is −ln p, the perplexity is 1 / p</p>
+    <p>Slide the probability the model gives to the correct next token. Cross-entropy is minus its natural logarithm. Averaged over every position of every batch, that is the loss that training lowers.</p>
+    <div class="f"><label for="xeP">Probability of the correct token <output id="xePv"></output></label><input type="range" id="xeP" min="-5" max="0" step="0.01"></div>
+    <div class="kpis"><div><b id="xeA"></b><span>probability p</span></div><div><b id="xeL"></b><span>loss, −ln p</span></div><div><b id="xeX"></b><span>perplexity, 1 / p</span></div></div>
+    <div class="row" id="xeB">${MARKS.map(([v, n], i) => `<button data-i="${i}">${n[0].toUpperCase() + n.slice(1)}</button>`).join('')}</div>
+    <figure><svg class="ch" id="xeCh" tabindex="0" role="img" aria-label="The loss −ln p for probabilities from 0.00001 to 1, on a logarithmic axis"></svg><figcaption id="xeCap"></figcaption></figure>`;
+  const xs = []; for (let k = 0; k <= 100; k++) xs.push(+(-5 + k * 0.05).toFixed(2));
+  const pText = p => p >= 0.01 ? p.toFixed(3) : p.toPrecision(2);
+  function render() {
+    const p = 10 ** lp, L = -Math.log(p);
+    $('xeP').value = lp; $('xePv').textContent = pText(p);
+    $('xeA').textContent = pText(p); $('xeL').textContent = L.toFixed(3); $('xeX').textContent = 1 / p < 100 ? (1 / p).toFixed(2) : fmt(1 / p);
+    lineChart($('xeCh'), {x: xs, s: [{n: 'loss', c: 's1', v: xs.map(v => -v * Math.LN10)}], dots: [{x: lp, y: L, c: 's2'}], y0: 0, y1: 12, r: 24, h: 260,
+      xt: [-5, -4, -3, -2, -1, 0], fx: v => String(10 ** v >= 1 ? 1 : +(10 ** v).toPrecision(1)), fy: v => String(v), xl: 'Probability of the correct token (log scale)',
+      marks: MARKS.map(([v, n], i) => ({x: v, label: n, lv: i === 1 ? 1 : 0})),
+      tip: i => `p = ${pText(10 ** xs[i])}\nloss ${(-xs[i] * Math.LN10).toFixed(3)} · perplexity ${10 ** -xs[i] < 100 ? (10 ** -xs[i]).toFixed(2) : fmt(10 ** -xs[i])}`});
+    const near = MARKS.find(([v]) => Math.abs(v - lp) < 0.006);
+    $('xeCap').textContent = (near ? near[2] + '. ' : '') + `A perplexity of ${1 / p < 100 ? (1 / p).toFixed(1) : fmt(1 / p)} means the model is as unsure as if it chose among that many equally likely tokens.`;
+  }
+  $('xeP').addEventListener('input', e => { lp = +e.target.value; render(); });
+  $('xeB').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) { lp = MARKS[+b.dataset.i][0]; render(); } });
+  render();
+};
+
+/* Chapter 6: which output position the classifier reads (section 6.5) */
+VIZ.lasttoken = el => {
+  let words = ['Do', 'you', 'have', 'time'], pad = false, row = null;
+  el.innerHTML = `<p class="vk">Try it · section 6.5</p><p class="vt">Why the classifier reads the last token</p>
+    <p>Under the causal mask, each position attends only to itself and the tokens before it. Select a position to see what it has read. Only the last one has read the whole message.</p>
+    <div class="f" style="max-width:420px"><label for="ltIn">Message (split at spaces here; GPT-2 uses its BPE tokens)</label><input type="text" id="ltIn" value="Do you have time" autocomplete="off"></div>
+    <label class="chk"><input type="checkbox" id="ltPad"> Pad with end-of-text tokens (50256), as section 6.3 does</label>
+    <div class="scroll"><div class="lt" id="ltG" role="group" aria-label="Which tokens each position can attend to"></div></div>
+    <p id="ltOut" aria-live="polite"></p>
+    <figcaption>Each row is an output position and each column a token. Filled cells are the tokens that position attends to; hatched cells are hidden by the mask. Reading the first position instead (exercise 6.3) drops test accuracy from 95.67% to 75.00%.</figcaption>`;
+  function render() {
+    const toks = words.concat(pad ? ['50256', '50256', '50256'] : []), n = toks.length, last = n - 1, r = row == null || row > last ? last : row;
+    const isPad = i => i >= words.length;
+    let h = `<span></span>` + toks.map((t, j) => `<span class="hd${isPad(j) ? ' pad' : ''}">${esc(t)}</span>`).join('') + '<span></span>';
+    toks.forEach((t, i) => {
+      h += `<button class="rh${isPad(i) ? ' pad' : ''}" data-i="${i}" aria-pressed="${i === r}">${i + 1} · ${esc(t)}</button>`;
+      h += toks.map((_, j) => `<span class="c${j <= i ? (i === r ? ' on' : '') : ' m'}" data-tip="${esc(j <= i ? `position ${i + 1} attends to ${toks[j]}` : `position ${i + 1} cannot see ${toks[j]}`)}">${j <= i && i === r ? '✓' : ''}</span>`).join('');
+      h += i === last ? '<span class="tag2">read here</span>' : '<span></span>';
+    });
+    const g = $('ltG');
+    g.style.gridTemplateColumns = `auto repeat(${n}, minmax(34px, 1fr)) auto`;
+    g.innerHTML = h;
+    const seen = toks.slice(0, r + 1).filter((_, j) => !isPad(j)).length;
+    $('ltOut').innerHTML = r === last
+      ? `Position ${r + 1} has attended to all ${n} tokens${pad ? `, padding included. It is a padding token itself, but it has read every real word before it` : ''}. The model outputs 2 scores at every position, a (1, ${n}, 2) tensor; the classifier keeps this row, <code>[:, -1, :]</code>, shape (1, 2).`
+      : `Position ${r + 1} (${esc(toks[r])}) has read ${r + 1} of ${n} tokens: ${toks.slice(0, r + 1).map(esc).join(', ')}. ${seen < words.length ? `It knows nothing about the ${words.length - seen === 1 ? 'last word' : `last ${words.length - seen} words`}.` : 'It has seen every word of the message.'}`;
+  }
+  $('ltIn').addEventListener('input', e => { const w = e.target.value.trim().split(/\s+/).filter(Boolean).slice(0, 10); if (w.length) { words = w; row = null; render(); } });
+  $('ltPad').addEventListener('change', e => { pad = e.target.checked; row = null; render(); });
+  $('ltG').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) { row = +b.dataset.i; render(); $('ltG').querySelector(`[data-i="${row}"]`)?.focus(); } });
+  render();
+};
+
+/* Chapter 7: the Alpaca and Phi-3 prompt templates (section 7.2, exercises 7.1 and 7.2) */
+VIZ.template = el => {
+  const PRE = [['Give the plural of the word.', 'mouse', "The plural of 'mouse' is 'mice'."],
+               ['Translate the sentence into French.', 'The cat is sleeping.', 'Le chat dort.'],
+               ['Name three planets of the solar system.', '', 'Mercury, Venus and Earth.']];
+  const S = {style: 'alpaca', mask: false, ins: PRE[0][0], inp: PRE[0][1], out: PRE[0][2]};
+  el.innerHTML = `<p class="vk">Try it · section 7.2</p><p class="vt">One entry, written into a prompt template</p>
+    <p>Change the entry or the template and watch the training text change. The highlighted part is the response the model learns to write; the end-of-text token after it teaches the model to stop.</p>
+    <div class="row" id="tpP">${PRE.map((p, i) => `<button data-i="${i}">${esc(p[0].split(' ').slice(0, 3).join(' '))}…</button>`).join('')}</div>
+    <div class="tplf"><div class="f"><label for="tpI">Instruction</label><textarea id="tpI" rows="2"></textarea></div><div class="f"><label for="tpN">Input (optional)</label><textarea id="tpN" rows="2"></textarea></div><div class="f"><label for="tpO">Response</label><textarea id="tpO" rows="2"></textarea></div></div>
+    <span class="lab">Template</span><div class="seg" id="tpS"><button data-v="alpaca">Alpaca, as in the chapter</button><button data-v="phi3">Phi-3, as in exercise 7.1</button></div>
+    <label class="chk"><input type="checkbox" id="tpM"> Leave the prompt out of the loss, as exercise 7.2 does</label>
+    <p class="legend small"><span><span class="sw ac"></span>response the model learns to write</span><span id="tpLeg"></span></p>
+    <pre class="tpl" id="tpOut"></pre>
+    <p class="small" id="tpNote" aria-live="polite"></p>`;
+  const alpaca = (i, n) => `Below is an instruction that describes a task. Write a response that appropriately completes the request.\n\n### Instruction:\n${i}` + (n ? `\n\n### Input:\n${n}` : '') + '\n\n### Response:\n';
+  const phi3 = (i, n) => `<|user|>\n${i}` + (n ? `\n${n}` : '') + '\n<|assistant|>\n';
+  function render() {
+    for (const [id, k] of [['tpI', 'ins'], ['tpN', 'inp'], ['tpO', 'out']]) if (document.activeElement !== $(id)) $(id).value = S[k];
+    seg($('tpS'), S.style);
+    const prompt = (S.style === 'alpaca' ? alpaca : phi3)(S.ins.trim(), S.inp.trim()), resp = S.out.trim();
+    const pre = $('tpOut');
+    pre.className = 'tpl' + (S.mask ? ' mask' : '');
+    pre.innerHTML = `<span class="pp">${esc(prompt)}</span><span class="rp">${esc(resp)}</span><span class="eot">&lt;|endoftext|&gt;</span>`;
+    $('tpLeg').innerHTML = S.mask ? '<span class="sw ig"></span>prompt, left out of the loss' : 'with the chapter\'s settings the prompt counts in the loss too';
+    const a = alpaca(S.ins.trim(), S.inp.trim()).length + resp.length, p = phi3(S.ins.trim(), S.inp.trim()).length + resp.length;
+    $('tpNote').textContent = `This entry is ${a} characters in the Alpaca template and ${p} in Phi-3's. Shorter inputs are why the book found training with Phi-3's template about 17% faster, for a similar judge score.`;
+  }
+  $('tpP').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) { [S.ins, S.inp, S.out] = PRE[+b.dataset.i]; render(); } });
+  for (const [id, k] of [['tpI', 'ins'], ['tpN', 'inp'], ['tpO', 'out']]) $(id).addEventListener('input', e => { S[k] = e.target.value.slice(0, 300); render(); });
+  $('tpS').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.style = b.dataset.v; render(); } });
+  $('tpM').addEventListener('change', e => { S.mask = e.target.checked; render(); });
+  render();
+};
+
+/* Appendix D: gradient clipping by norm (section D.3) */
+VIZ.clip = el => {
+  const S = {x: 3, y: 4, max: 1};
+  el.innerHTML = `<p class="vk">Try it · section D.3</p><p class="vt">Gradient clipping keeps the direction and caps the length</p>
+    <p>A gradient with two numbers, drawn as an arrow. If its length (the L2 norm) is above the limit, every number is divided by the same factor so the length equals the limit. The book's matrix [[1, 2], [2, 4]] has norm 5 too, so it is also divided by 5.</p>
+    <div class="two">
+      <div>
+        <div class="f"><label for="clX">First number <output id="clXv"></output></label><input type="range" id="clX" min="-6" max="6" step="0.1"></div>
+        <div class="f"><label for="clY">Second number <output id="clYv"></output></label><input type="range" id="clY" min="-6" max="6" step="0.1"></div>
+        <div class="f"><label for="clM">max_norm <output id="clMv"></output></label><input type="range" id="clM" min="0.2" max="6" step="0.1"></div>
+        <div class="kpis"><div><b id="clN"></b><span>norm before</span></div><div><b id="clF"></b><span>scaling factor</span></div><div><b id="clC"></b><span>after clipping</span></div></div>
+        <p class="legend small"><span><span class="sw s2"></span>gradient</span><span><span class="sw s1"></span>clipped gradient</span><span><span class="sw ig"></span>circle of radius max_norm</span></p>
+        <button id="clBook">Back to norm 5, max_norm 1</button>
+      </div>
+      <figure><svg class="vb" id="clSvg" role="img" aria-label="The gradient and the clipped gradient as arrows, with a circle whose radius is max_norm"></svg><figcaption id="clCap"></figcaption></figure>
+    </div>`;
+  const clipped = () => { const n = Math.hypot(S.x, S.y), f = n > S.max ? S.max / n : 1; return {n, f, cx: S.x * f, cy: S.y * f}; };
+  function draw() {
+    const svg = $('clSvg'), W = Math.min(W_(svg), 420), H = W, lim = 6.5, c = W / 2, s = (W / 2 - 14) / lim, {cx, cy} = clipped();
+    const P = (x, y) => [c + x * s, c - y * s];
+    let g = `<defs><marker id="clA1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="b2"/></marker><marker id="clA2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="b1"/></marker></defs>`;
+    for (let t = -6; t <= 6; t += 2) { const [x] = P(t, 0), [, y] = P(0, t); g += `<line class="${t ? 'gl' : 'ax'}" x1="${x}" x2="${x}" y1="${c - lim * s}" y2="${c + lim * s}"/><line class="${t ? 'gl' : 'ax'}" y1="${y}" y2="${y}" x1="${c - lim * s}" x2="${c + lim * s}"/>${t ? `<text x="${x}" y="${c + 16}" text-anchor="middle">${nf(t, 0)}</text><text x="${c - 6}" y="${y + 4}" text-anchor="end">${nf(t, 0)}</text>` : ''}`; }
+    g += `<circle class="ring" cx="${c}" cy="${c}" r="${S.max * s}"/>`;
+    const [ox, oy] = P(S.x, S.y), [kx, ky] = P(cx, cy);
+    g += `<line x1="${c}" y1="${c}" x2="${ox}" y2="${oy}" class="l2" marker-end="url(#clA1)" tabindex="0" data-tip="gradient (${nf(S.x, 2)}, ${nf(S.y, 2)}), norm ${nf(Math.hypot(S.x, S.y), 2)}"/>`;
+    g += `<line x1="${c}" y1="${c}" x2="${kx}" y2="${ky}" class="l1" marker-end="url(#clA2)" tabindex="0" data-tip="clipped (${nf(cx, 2)}, ${nf(cy, 2)}), norm ${nf(Math.hypot(cx, cy), 2)}"/>`;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('height', H); svg.style.maxWidth = W + 'px'; svg.style.marginInline = 'auto'; svg.innerHTML = g;
+  }
+  function render() {
+    const {n, f, cx, cy} = clipped();
+    $('clX').value = S.x; $('clY').value = S.y; $('clM').value = S.max;
+    $('clXv').textContent = nf(S.x, 1); $('clYv').textContent = nf(S.y, 1); $('clMv').textContent = nf(S.max, 1);
+    $('clN').textContent = nf(n, 2); $('clF').textContent = f === 1 ? '1, none' : nf(f, 3); $('clC').textContent = `(${nf(cx, 2)}, ${nf(cy, 2)})`;
+    $('clCap').textContent = f === 1 ? `The norm, ${nf(n, 2)}, is within the limit, so the gradient is left unchanged.`
+      : `The norm is ${nf(n, 2)}, above the limit of ${nf(S.max, 1)}: both numbers are multiplied by ${nf(S.max, 1)} / ${nf(n, 2)} = ${nf(f, 3)}. Same direction, length ${nf(S.max, 1)}.`;
+    draw();
+  }
+  for (const [id, k] of [['clX', 'x'], ['clY', 'y'], ['clM', 'max']]) $(id).addEventListener('input', e => { S[k] = +e.target.value; render(); });
+  $('clBook').addEventListener('click', () => { Object.assign(S, {x: 3, y: 4, max: 1}); render(); });
+  whenSized($('clSvg'), draw);
+  render();
+};
+
+/* figures live in figures/ on the published site and in ../figures/ next to site/ in a clone of the repository */
+if (location.protocol === 'file:') for (const img of document.querySelectorAll('.fig img')) { const s = img.getAttribute('src'); if (s.startsWith('figures/')) img.src = '../' + s; }
+
+for (const el of document.querySelectorAll('.viz[data-viz]')) {
+  const make = VIZ[el.dataset.viz];
+  try { if (make) make(el); } catch (e) { el.innerHTML = '<p class="small mute">This demo could not start in this browser.</p>'; console.error(e); }
+}
+
+/* ---------- reading progress and the current chapter in the contents ---------- */
+const prog = $('prog'), chaps = [...document.querySelectorAll('.chap')];
+const tocLi = new Map([...document.querySelectorAll('.toc li[data-key]')].map(li => [li.dataset.key, li]));
+const subA = new Map([...document.querySelectorAll('.toc .sub a')].map(a => [a.getAttribute('href').slice(1), a]));
+const heads = new Map(chaps.map(c => [c.id, [...c.querySelectorAll('h4[id]')].filter(h => subA.has(h.id))]));
+const topList = document.querySelector('.toc .top');
+let curKey = null, curSub = null, queued = false;
+function where() {
+  queued = false;
+  const h = document.documentElement, max = h.scrollHeight - innerHeight, line = innerHeight * 0.38;
+  prog.style.width = (max > 0 ? Math.min(100, 100 * scrollY / max) : 0) + '%';
+  let cur = null;
+  for (const c of chaps) if (c.getBoundingClientRect().top <= line) cur = c;
+  const key = cur ? cur.dataset.key : null;
+  if (key !== curKey) {
+    if (curKey) tocLi.get(curKey)?.classList.remove('on');
+    curKey = key;
+    const li = key && tocLi.get(key);
+    if (li) {
+      li.classList.add('on');
+      if (topList.scrollWidth > topList.clientWidth + 4) topList.scrollTo({left: li.offsetLeft - 16, behavior: reduced ? 'auto' : 'smooth'});
+    }
+  }
+  let sub = null;
+  if (cur) for (const hd of heads.get(cur.id) || []) if (hd.getBoundingClientRect().top <= line) sub = hd.id;
+  if (sub !== curSub) { if (curSub) subA.get(curSub)?.classList.remove('on'); curSub = sub; if (sub) subA.get(sub)?.classList.add('on'); }
+}
+addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(where); } }, {passive: true});
+addEventListener('resize', where);
+where();
+}
+</script>
+</body>
+</html>

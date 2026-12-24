@@ -2,6 +2,8 @@
 
 **A study system for Sebastian Raschka's *Build a Large Language Model (From Scratch)* (Manning, 2025).** The
 370-page book becomes:
+- a summary of every chapter, told as one story, which the site also shows as one illustrated scroll with
+  interactive figures;
 - ten runnable notebooks;
 - 45 diagrams, animations and result plots;
 - an interactive study site;
@@ -19,6 +21,7 @@ copy. Credits and licences are in [NOTICE.md](NOTICE.md).
 | You have | Start with |
 |---|---|
 | 5 minutes | [The book on one page](docs/BOOK_IN_ONE_PAGE.md) |
+| 10 minutes per chapter | the [chapter summaries](docs/summaries/): what each chapter does and why, section by section, with its figures, the numbers to remember, the usual mistakes and questions to check yourself. Online they form [one illustrated scroll](https://rouaaguesmi1.github.io/undrestanding-llms/book.html) with ten figures you can change |
 | 20 minutes and a browser | the study site, online at <https://rouaaguesmi1.github.io/undrestanding-llms/>: change attention inputs, model sizes and sampling settings to watch the book's numbers move. Offline, open [`site/index.html`](site/index.html) from your own copy (GitHub shows the page's source, so download the file first with *Download raw file*) |
 | an evening per chapter | the [notebooks](notebooks/), one per chapter, each with predictions to make before you run a cell |
 | a question | `python study/search.py <words>` |
@@ -49,24 +52,27 @@ run.
 
 ## Chapter map
 
-| Book | Notebook | Diagrams and animations | Drill |
-|---|---|---|---|
-| Appendix A · PyTorch | [00_pytorch_primer](notebooks/00_pytorch_primer.ipynb) | [graph](figures/appA_computation_graph.png), [training loop](figures/appA_training_loop.png) | |
-| 1 · Understanding LLMs | [01_understanding_llms](notebooks/01_understanding_llms.ipynb) | [AI hierarchy](figures/ch1_ai_hierarchy.png), [transformer family](figures/ch1_transformer_family.png), [GPT-3 data](figures/ch1_gpt3_data.png) | |
-| 2 · Working with text | [02_working_with_text](notebooks/02_working_with_text.ipynb) | [pipeline](figures/ch2_text_pipeline.png), [sliding window](figures/ch2_sliding_window.gif), [BPE merges](figures/ch2_bpe_merges.gif), [embeddings](figures/ch2_embedding_lookup.png) | [drill](study/drills/drill_02_text.py) |
-| 3 · Attention | [03_attention](notebooks/03_attention.ipynb) | [Q, K, V recipe](figures/ch3_qkv_recipe.png), [heatmaps](figures/ch3_attention_heatmaps.png), [causal mask](figures/ch3_causal_mask.gif), [heads](figures/ch3_multihead_split.png) | [drill](study/drills/drill_03_attention.py) |
-| 4 · The GPT model | [04_gpt_model](notebooks/04_gpt_model.ipynb) | [architecture](figures/gpt_architecture.png), [layer norm](figures/ch4_layernorm.png), [GELU](figures/ch4_gelu_relu.png), [shortcuts](figures/ch4_shortcut_gradients.png), [parameters](figures/ch4_param_breakdown.png), [generation](figures/ch4_generation.gif) | [drill](study/drills/drill_04_gpt.py) |
-| 5 · Pretraining | [05_pretraining](notebooks/05_pretraining.ipynb) | [loss](figures/ch5_loss_pipeline.png), [temperature](figures/ch5_temperature.gif), [top-k](figures/ch5_topk.png), [weight mapping](figures/ch5_weight_mapping.png), [our run](figures/result_ch5_pretraining_loss.png) | [drill](study/drills/drill_05_training.py) |
-| 6 · Classification | [06_finetune_classification](notebooks/06_finetune_classification.ipynb) | [classifier head](figures/ch6_classifier_head.png), [our run](figures/result_ch6_classifier.png) | [drill](study/drills/drill_06_classify.py) |
-| 7 · Instructions | [07_finetune_instructions](notebooks/07_finetune_instructions.ipynb) | [prompt formats](figures/ch7_prompt_formats.png), [collate](figures/ch7_collate.png), [our run](figures/result_ch7_instruction_loss.png) | [drill](study/drills/drill_07_instruct.py) |
-| Appendix D · Training loop | [08_training_loop_extras](notebooks/08_training_loop_extras.ipynb) | [schedule](figures/appD_lr_schedule.png), [clipping](figures/appD_grad_clipping.png), [our run](figures/result_appD_training.png) | [drill](study/drills/drill_D_schedule.py) |
-| Appendix E · LoRA | [09_lora](notebooks/09_lora.ipynb) | [LoRA](figures/appE_lora.png), [our run](figures/result_appE_lora_loss.png) | [drill](study/drills/drill_E_lora.py) |
+| Book | Summary | Notebook | Diagrams and animations | Drill |
+|---|---|---|---|---|
+| Appendix A · PyTorch | [summary](docs/summaries/A-pytorch.md) | [00_pytorch_primer](notebooks/00_pytorch_primer.ipynb) | [graph](figures/appA_computation_graph.png), [training loop](figures/appA_training_loop.png) | |
+| 1 · Understanding LLMs | [summary](docs/summaries/1-understanding-llms.md) | [01_understanding_llms](notebooks/01_understanding_llms.ipynb) | [AI hierarchy](figures/ch1_ai_hierarchy.png), [transformer family](figures/ch1_transformer_family.png), [GPT-3 data](figures/ch1_gpt3_data.png) | |
+| 2 · Working with text | [summary](docs/summaries/2-working-with-text.md) | [02_working_with_text](notebooks/02_working_with_text.ipynb) | [pipeline](figures/ch2_text_pipeline.png), [sliding window](figures/ch2_sliding_window.gif), [BPE merges](figures/ch2_bpe_merges.gif), [embeddings](figures/ch2_embedding_lookup.png) | [drill](study/drills/drill_02_text.py) |
+| 3 · Attention | [summary](docs/summaries/3-attention.md) | [03_attention](notebooks/03_attention.ipynb) | [Q, K, V recipe](figures/ch3_qkv_recipe.png), [heatmaps](figures/ch3_attention_heatmaps.png), [causal mask](figures/ch3_causal_mask.gif), [heads](figures/ch3_multihead_split.png) | [drill](study/drills/drill_03_attention.py) |
+| 4 · The GPT model | [summary](docs/summaries/4-gpt-model.md) | [04_gpt_model](notebooks/04_gpt_model.ipynb) | [architecture](figures/gpt_architecture.png), [layer norm](figures/ch4_layernorm.png), [GELU](figures/ch4_gelu_relu.png), [shortcuts](figures/ch4_shortcut_gradients.png), [parameters](figures/ch4_param_breakdown.png), [generation](figures/ch4_generation.gif) | [drill](study/drills/drill_04_gpt.py) |
+| 5 · Pretraining | [summary](docs/summaries/5-pretraining.md) | [05_pretraining](notebooks/05_pretraining.ipynb) | [loss](figures/ch5_loss_pipeline.png), [temperature](figures/ch5_temperature.gif), [top-k](figures/ch5_topk.png), [weight mapping](figures/ch5_weight_mapping.png), [our run](figures/result_ch5_pretraining_loss.png) | [drill](study/drills/drill_05_training.py) |
+| 6 · Classification | [summary](docs/summaries/6-classification.md) | [06_finetune_classification](notebooks/06_finetune_classification.ipynb) | [classifier head](figures/ch6_classifier_head.png), [our run](figures/result_ch6_classifier.png) | [drill](study/drills/drill_06_classify.py) |
+| 7 · Instructions | [summary](docs/summaries/7-instructions.md) | [07_finetune_instructions](notebooks/07_finetune_instructions.ipynb) | [prompt formats](figures/ch7_prompt_formats.png), [collate](figures/ch7_collate.png), [our run](figures/result_ch7_instruction_loss.png) | [drill](study/drills/drill_07_instruct.py) |
+| Appendix D · Training loop | [summary](docs/summaries/D-training-loop.md) | [08_training_loop_extras](notebooks/08_training_loop_extras.ipynb) | [schedule](figures/appD_lr_schedule.png), [clipping](figures/appD_grad_clipping.png), [our run](figures/result_appD_training.png) | [drill](study/drills/drill_D_schedule.py) |
+| Appendix E · LoRA | [summary](docs/summaries/E-lora.md) | [09_lora](notebooks/09_lora.ipynb) | [LoRA](figures/appE_lora.png), [our run](figures/result_appE_lora_loss.png) | [drill](study/drills/drill_E_lora.py) |
 
 Chapters 2–7 and appendices A, D and E also have a "you are here" road map (`figures/roadmap_ch02.png` and so
 on). The two remaining appendices are folded in:
 - **Appendix B** (references) became [RESOURCES.md](docs/RESOURCES.md) and each notebook's "Go deeper" list.
 - **Appendix C** (solutions) lives in the notebooks' exercise sections: each exercise is restated in a line,
   with the answer in a collapsible block.
+
+One more summary goes past the book: [what changed after GPT-2](docs/summaries/X-beyond-gpt2.md), from RoPE and
+grouped-query attention to mixtures of experts and reasoning models.
 
 | Notebook | Training time on our laptop CPU | Book's time |
 |---|---|---|
@@ -102,6 +108,9 @@ pytest study/drills -k attention             # rebuild attention from memory; th
   - live explorers for next-token sampling, attention, model sizes, tokenization, training curves and LoRA;
   - the same quiz in the browser;
   - a look-up with an A–Z glossary.
+- **Scroll:** [`site/book.html`](site/book.html) puts the eleven summaries on one page, with a contents bar, a
+  quiz button and a notebook link for each chapter, and ten interactive figures built on the book's own examples,
+  from one neuron's gradients to gradient clipping. Open it from a clone to see the figures offline.
 
 ## What the reproduction found
 
@@ -125,6 +134,7 @@ random draws, lists nine errata with fixes, and covers what changed in LLMs afte
 
 | Document | What it is |
 |---|---|
+| [summaries/](docs/summaries/) | each chapter as one story: section by section, with figures, numbers to remember, pitfalls and questions |
 | [PAPER.md](docs/PAPER.md) | the study paper: pipeline, parameter derivation, reproduction, errata, what came after GPT-2 |
 | [BOOK_IN_ONE_PAGE.md](docs/BOOK_IN_ONE_PAGE.md) | each chapter as one sentence, three things to remember, one number and one line of code |
 | [SHAPES.md](docs/SHAPES.md) | every tensor shape through GPT-2 small, the first thing to check when code breaks |
@@ -141,13 +151,15 @@ python scripts/build_notebooks.py --execute           # build and run all (about
 python scripts/build_notebooks.py --execute --only 05 # one notebook
 python scripts/build_notebooks.py --execute --quick   # smoke run with short trainings
 python scripts/make_figures.py                        # every diagram and animation in figures/
-python scripts/build_study_assets.py                  # glossary, flashcards.csv, site/index.html, site/kb.json
+python scripts/build_study_assets.py                  # glossary, flashcards.csv, site/index.html, site/kb.json, site/book.html
+python scripts/summaries.py                           # check the chapter summaries without building
 pytest                                                # the book's numbers as tests
 DRILLS_REFERENCE=1 pytest study/drills                # check the drill tests against the reference code
 ```
 
-Edit the notebook sources in `notebooks/src/`, not the `.ipynb` files. Edit the knowledge base in `study/kb.py`
-and the site in `site/template.html`, then rerun `build_study_assets.py`.
+Edit the notebook sources in `notebooks/src/`, not the `.ipynb` files. Edit the knowledge base in `study/kb.py`,
+the site in `site/template.html`, and the summaries in `docs/summaries/` (the scroll's layout and figures are in
+`site/book_template.html`), then rerun `build_study_assets.py`.
 
 ## Layout
 
@@ -155,14 +167,14 @@ and the site in `site/template.html`, then rerun `build_study_assets.py`.
 llm_from_scratch/   the book's code as one package: tokenizers, attention, GPT model, training, fine-tuning, LoRA
 notebooks/          00–09, executed (sources in notebooks/src/)
 figures/            diagrams, animations and plots of our training runs
-docs/               paper, one-page summary, shapes, diagrams, glossary, study method, resources
+docs/               chapter summaries, paper, one-page summary, shapes, diagrams, glossary, study method, resources
 study/              quiz.py, search.py, kb.py (the knowledge base), flashcards.csv, drills/
-site/               the interactive study site (template.html is the source)
+site/               the study site and the scroll (sources: template.html and book_template.html)
 tests/              pytest suite
-scripts/            builders for notebooks, figures and study assets
+scripts/            builders for notebooks, figures, study assets and the scroll
 data/               the-verdict.txt (public domain); downloaded datasets land here and are git-ignored
 licenses/           the licence of the book's code, which llm_from_scratch/ adapts
-.github/workflows/  publishes site/ to GitHub Pages
+.github/workflows/  publishes the site and its figures to GitHub Pages
 ```
 
 ## Credits

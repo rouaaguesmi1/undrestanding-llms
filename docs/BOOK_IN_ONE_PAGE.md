@@ -2,7 +2,8 @@
 
 *Build a Large Language Model (From Scratch)*, Sebastian Raschka (Manning, 2025), condensed. Each chapter:
 the idea in one sentence, three things to remember, the number to know, and the one line of code that
-captures it. Written in our own words; the notebooks in [`../notebooks`](../notebooks) expand every line.
+captures it. Written in our own words; the [chapter summaries](summaries/) tell each chapter as one story, and the
+notebooks in [`../notebooks`](../notebooks) expand every line.
 
 **The book in one sentence:** a GPT is a stack of identical transformer blocks that turns token IDs into a
 score for every possible next token; you build it, pretrain it to predict the next token, load OpenAI's

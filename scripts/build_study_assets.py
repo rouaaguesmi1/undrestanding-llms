@@ -7,6 +7,7 @@ writes
     study/flashcards.csv    the cards as an Anki deck (File → Import; fields: Front, Back, Tags)
     site/index.html         the interactive study site, from site/template.html with the knowledge base inlined
     site/kb.json            the same knowledge base as a file, for a hosted copy of site/template.html
+    site/book.html          "the book as a scroll": every chapter summary in docs/summaries/, from site/book_template.html
 """
 from __future__ import annotations
 
@@ -97,6 +98,14 @@ def main() -> None:
     if template.exists():
         write_site(template, ROOT / "site" / "index.html", ROOT / "site" / "kb.json")
         print("wrote site/index.html (knowledge base inlined) and site/kb.json")
+    book = ROOT / "site" / "book_template.html"
+    if book.exists() and template.exists():
+        import summaries
+        found = summaries.problems()
+        if found:
+            raise SystemExit("chapter summary problems:\n  " + "\n  ".join(found))
+        summaries.write_book(book, template, ROOT / "site" / "book.html")
+        print(f"wrote site/book.html ({len(summaries.STOPS)} chapter summaries)")
 
 
 if __name__ == "__main__":

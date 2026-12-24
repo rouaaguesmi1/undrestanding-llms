@@ -4,6 +4,9 @@ One notebook per chapter of *Build a Large Language Model (From Scratch)*. Each 
 read the outputs on GitHub without running anything. To run one yourself, see the
 [quick start](../README.md#quick-start), then `jupyter lab notebooks/`.
 
+Each notebook's top table links to its [chapter summary](../docs/summaries/), which tells the whole chapter as one
+story. Read the summary before the notebook to know where it is going, and again after it to connect what you ran.
+
 | # | Notebook | Book | You build | Study | Training on a laptop CPU |
 |---|---|---|---|---|---|
 | 00 | [PyTorch in one sitting](00_pytorch_primer.ipynb) | App. A | tensors, autograd, a training loop, a 2,213-parameter network | 40 min | seconds |

@@ -7,6 +7,7 @@
 # | | |
 # |---|---|
 # | **Book** | Chapter 5, sections 5.1–5.5 |
+# | **Summary** | [the chapter as one story](../docs/summaries/5-pretraining.md), also on [the illustrated scroll](https://rouaaguesmi1.github.io/undrestanding-llms/book.html#ch-5) |
 # | **Video** | Raschka's free course, video 5 "Pretraining LLMs on unlabeled data" (2 h 36 min, [playlist](https://www.youtube.com/playlist?list=PLTKMiZHVd_2IIEsoJrWACkIxLRdfMlw11)) |
 # | **Code** | `llm_from_scratch/train.py`, `generation.py`, `gpt2_weights.py` |
 # | **Time** | ~90 min; training takes ~5–10 min on a laptop CPU (set `LLMFS_QUICK=1` for a 1-epoch run) |

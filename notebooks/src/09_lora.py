@@ -7,6 +7,7 @@
 # | | |
 # |---|---|
 # | **Book** | Appendix E, sections E.1–E.5 |
+# | **Summary** | [the chapter as one story](../docs/summaries/E-lora.md), also on [the illustrated scroll](https://rouaaguesmi1.github.io/undrestanding-llms/book.html#ch-E) |
 # | **Code** | `llm_from_scratch/lora.py` |
 # | **Time** | ~45 min; training ~40 min on a laptop CPU (12 min on the book's M3 MacBook Air; `LLMFS_QUICK=1`: 1 epoch) |
 #

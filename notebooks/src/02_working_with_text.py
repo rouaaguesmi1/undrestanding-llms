@@ -7,6 +7,7 @@
 # | | |
 # |---|---|
 # | **Book** | Chapter 2, sections 2.1–2.8 |
+# | **Summary** | [the chapter as one story](../docs/summaries/2-working-with-text.md), also on [the illustrated scroll](https://rouaaguesmi1.github.io/undrestanding-llms/book.html#ch-2) |
 # | **Video** | Raschka's free course, video 2 "Working with text data" ([playlist](https://www.youtube.com/playlist?list=PLTKMiZHVd_2IIEsoJrWACkIxLRdfMlw11)) |
 # | **Code** | `llm_from_scratch/tokenizers.py`, `llm_from_scratch/data.py` |
 # | **Time** | ~60 min, runs in seconds |

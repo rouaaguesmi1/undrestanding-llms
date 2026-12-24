@@ -5,8 +5,8 @@
     python study/search.py --explain lora          # everything about one concept
     python study/search.py --list                  # every concept, by chapter
 
-Results come in three groups: DEFINITIONS (the knowledge base), WHERE TO READ (notebook sections, docs,
-code with file:line) and PRACTICE (quiz cards). Abbreviations such as qkv, mha, ffn, lr or bpe are expanded,
+Results come in three groups: DEFINITIONS (the knowledge base), WHERE TO READ (notebook sections, chapter
+summaries, docs, code with file:line) and PRACTICE (quiz cards). Abbreviations such as qkv, mha, ffn, lr or bpe are expanded,
 and typos get a "did you mean".
 
 Ranking uses BM25, the classic search-engine formula: a word counts more when it is frequent in a document but
@@ -109,9 +109,22 @@ def _notebook_sections():
             yield path, start, title, "\n".join(buf)
 
 
+def _doc_paths() -> list[Path]:
+    # the chapter summaries count as docs; their README is only an index of them
+    summaries = [p for p in sorted((ROOT / "docs" / "summaries").glob("*.md")) if p.name != "README.md"]
+    return [ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md")), *summaries]
+
+
+def chapter_of_doc(path: Path) -> str | None:
+    """A chapter summary such as docs/summaries/3-attention.md belongs to its chapter; other docs to none."""
+    if path.parent.name != "summaries":
+        return None
+    key = path.stem.split("-", 1)[0]
+    return key if key in CHAPTERS else None
+
+
 def _doc_sections():
-    paths = [ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md"))]
-    for path in paths:
+    for path in _doc_paths():
         if not path.exists() or path.name == "GLOSSARY.md":   # the glossary repeats the concepts
             continue
         lines = path.read_text(encoding="utf-8").splitlines()
@@ -121,13 +134,19 @@ def _doc_sections():
                 in_code = not in_code
             heading = None if in_code else re.match(r"^#{1,4} (.+)", line)
             if heading and buf:
-                yield path, start, title, "\n".join(buf)
+                yield path, start, title, _doc_text(path, buf)
                 buf = []
             if heading:
                 title, start = heading.group(1).strip(), i
             buf.append(line)
         if buf:
-            yield path, start, title, "\n".join(buf)
+            yield path, start, title, _doc_text(path, buf)
+
+
+def _doc_text(path: Path, lines: list[str]) -> str:
+    text = "\n".join(lines)
+    # the summaries hold HTML for their questions (<details>) and markers for the site's figures (<!-- viz -->)
+    return re.sub(r"<[^>]+>", " ", text) if chapter_of_doc(path) else text
 
 
 def _code_units():
@@ -162,7 +181,7 @@ def build_corpus():
         docs.append({"kind": "notebook", "ch": chapter_of_notebook(path.stem), "title": title, "text": text,
                      "path": path, "line": line, "title_tokens": set(tokenize(title))})
     for path, line, title, text in _doc_sections():
-        docs.append({"kind": "doc", "ch": None, "title": title, "text": text, "path": path, "line": line,
+        docs.append({"kind": "doc", "ch": chapter_of_doc(path), "title": title, "text": text, "path": path, "line": line,
                      "title_tokens": set(tokenize(title))})
     for path, line, title, text in _code_units():
         docs.append({"kind": "code", "ch": None, "title": title, "text": text, "path": path, "line": line,

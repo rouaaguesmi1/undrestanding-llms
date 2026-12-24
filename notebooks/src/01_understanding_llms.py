@@ -7,6 +7,7 @@
 # | | |
 # |---|---|
 # | **Book** | Chapter 1, sections 1.1–1.7 (no code in the book; this notebook adds a hands-on mini project) |
+# | **Summary** | [the chapter as one story](../docs/summaries/1-understanding-llms.md), also on [the illustrated scroll](https://rouaaguesmi1.github.io/undrestanding-llms/book.html#ch-1) |
 # | **Time** | ~30 min |
 # | **Key idea** | An LLM is a next-token predictor trained on a huge amount of text, then fine-tuned |
 #

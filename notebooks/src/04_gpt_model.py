@@ -7,6 +7,7 @@
 # | | |
 # |---|---|
 # | **Book** | Chapter 4, sections 4.1–4.7 |
+# | **Summary** | [the chapter as one story](../docs/summaries/4-gpt-model.md), also on [the illustrated scroll](https://rouaaguesmi1.github.io/undrestanding-llms/book.html#ch-4) |
 # | **Video** | Raschka's free course, video 4 "Coding the LLM architecture" ([playlist](https://www.youtube.com/playlist?list=PLTKMiZHVd_2IIEsoJrWACkIxLRdfMlw11)) |
 # | **Code** | `llm_from_scratch/model.py`, `llm_from_scratch/generation.py` |
 # | **Time** | ~75 min, runs in under a minute |
